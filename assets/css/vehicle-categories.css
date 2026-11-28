@@ -139,9 +139,35 @@ html[data-theme="dark"] .vehicle-noncar-brands .vehicle-brand-chip:hover img {
 }
 .vehicle-location-grid{margin-bottom:12px}
 
-body[data-page="home"] #filterPanel .quick-filters > #applyFilters,
-body[data-page="home"] #filterPanel .vehicle-category-search{
+body[data-page="home"] #filterPanel .quick-filters > :is(#applyFilters,.vehicle-category-search){
   box-sizing:border-box;
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  align-self:end;
   height:42px!important;
   min-height:42px!important;
+  padding:0 15px!important;
+  gap:8px;
+  white-space:nowrap;
+  background:linear-gradient(135deg,#c5091b,#9f0b16)!important;
+  color:#fff!important;
 }
+body[data-page="home"] #filterPanel .quick-filters :is(.field > label,.vehicle-field > span),
+#vehicleAdvancedSection .vehicle-field > span{
+  font-size:11px!important;
+  font-weight:750!important;
+  color:var(--av-muted,var(--muted))!important;
+}
+#filterPanel .vehicle-primary-grid{margin:0}
+#filterPanel .vehicle-advanced-section{margin-top:10px;padding-top:10px}
+#vehicleAdvancedSection .vehicle-extra-grid{margin:0}
+#vehicleAdvancedSection .equipment-filter-grid{margin:0}
+#vehicleAdvancedSection .vehicle-reset-actions{margin-top:0}
+@media(max-width:900px){
+  #filterPanel .quick-filters :is(.field > label,.vehicle-field > span),
+  #vehicleAdvancedSection .vehicle-field > span{font-size:10px!important}
+  #filterPanel .vehicle-primary-grid .vehicle-quick-location{display:none}
+  #vehicleAdvancedSection .vehicle-extra-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#filterPanel #vehicleAdvancedSection[hidden]{display:none!important}

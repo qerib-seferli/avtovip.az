@@ -61,21 +61,28 @@ const geoLabels = {
   tr:['Konum','Bölge / Eyalet','İlçe / Bölge'],
   ka:['მდებარეობა','რეგიონი / შტატი','რაიონი']
 };
-const narrowFilters = matchMedia('(max-width:900px)');
 async function setupGeo(state = {}) {
   const country = extra.querySelector('[name="country"]');
   const region = extra.querySelector('[name="region"]');
   const city = extra.querySelector('[name="city"]');
   const language = document.documentElement.lang || 'az';
+  const syncQuick = select => {
+    const mirror = extra.querySelector(`[data-location-mirror="${select.name}"]`);
+    if (!mirror) return;
+    mirror.replaceChildren(...Array.from(select.options, option=>option.cloneNode(true)));
+    mirror.value = select.value;
+  };
   const preferred = state.country ?? defaultCountry();
   country.dataset.default = preferred;
   fillOptions(country,preferred?[{value:preferred,label:intl.countryName(preferred,language,preferred)}]:[],t().all);
   country.value = preferred;
+  syncQuick(country);
   const countries = await intl.countries(language);
   if (!country.isConnected) return;
   fillOptions(country,countries.map(row=>({label:(row.emoji?row.emoji+' ':'')+row.displayName,value:row.iso2})),t().all);
   if (preferred && !Array.from(country.options).some(option=>option.value===preferred)) country.add(new Option(intl.countryName(preferred,language,preferred),preferred));
   country.value = preferred;
+  syncQuick(country);
   delete country.dataset.default;
   let request = 0, hierarchy = null;
   const updateCities = async (savedCity = '') => {
@@ -86,6 +93,7 @@ async function setupGeo(state = {}) {
     if (!city.isConnected || sequence !== request || iso !== country.value) return;
     fillOptions(city,rows,t().city);
     city.value = savedCity;
+    syncQuick(city);
   };
   let regionRequest = 0;
   const updateRegions = async (savedRegion='', savedCity='') => {
@@ -94,6 +102,7 @@ async function setupGeo(state = {}) {
     hierarchy = null;
     fillOptions(region,[],t().all);
     fillOptions(city,[],t().city);
+    syncQuick(city);
     const data = iso ? await intl.countryHierarchy(iso,language) : null;
     if (!country.isConnected || sequence !== regionRequest) return;
     hierarchy = data;
@@ -101,11 +110,12 @@ async function setupGeo(state = {}) {
     region.value = savedRegion;
     await updateCities(savedCity);
   };
-  country.addEventListener('change',()=>updateRegions());
+  country.addEventListener('change',()=>{syncQuick(country);updateRegions()});
+  city.addEventListener('change',()=>syncQuick(city));
   region.addEventListener('change',()=>updateCities());
   await updateRegions(state.region,state.city);
 }
-const renderFilters=(state={})=>{if(selected==='car')return;const L=t(),fields=L.fields[selected]||[];extra.innerHTML='';const primary=document.createElement('div');primary.className='vehicle-extra-grid vehicle-primary-grid';const make=makeField('make',L.make,'text', [['',L.all],...DATA.find(x=>x.id===selected).brands.map(b=>[b,b])]);const model=makeField('model',L.model,'text', [['',L.select]]);
+const renderFilters=(state={})=>{if(selected==='car')return;const L=t(),fields=L.fields[selected]||[];extra.innerHTML='';const primary=document.createElement('div');primary.className='quick-filters vehicle-extra-grid vehicle-primary-grid';const make=makeField('make',L.make,'text', [['',L.all],...DATA.find(x=>x.id===selected).brands.map(b=>[b,b])]);const model=makeField('model',L.model,'text', [['',L.select]]);
 const modelSelect=model.querySelector('select');
 // A single model control is used for all seven non-car categories.
 // When a make has no catalog models, allow a manual model name without losing the filter.
@@ -122,22 +132,59 @@ const districtField = makeField('district',labels[2]);
 districtField.querySelector('input').value = state.district || '';
 const search = document.createElement('button');
 search.type = 'button';
-search.className = 'btn btn-primary vehicle-category-search';
-search.innerHTML = '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>';
-search.append(document.createTextNode(' '+L.search));
+search.className = 'btn vehicle-category-search';
+search.innerHTML = '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span></span>';
+search.querySelector('span').textContent = apply.querySelector('span').textContent;
 search.addEventListener('click',runCategorySearch);
-primary.append(make,model,countryField,cityField,search);
+primary.append(make,model);
+for (const [name,field,label] of [['country',countryField,L.country],['city',cityField,L.city]]) {
+  const quickField = makeField(name,label,'text',[['',L.all]]);
+  quickField.classList.add('vehicle-quick-location');
+  const select = quickField.querySelector('select');
+  const source = field.querySelector('select');
+  select.removeAttribute('name');
+  select.dataset.locationMirror = name;
+  select.addEventListener('change',()=>{
+    source.value = select.value;
+    source.dispatchEvent(new Event('change'));
+  });
+  primary.append(quickField);
+}
+primary.append(search);
 extra.append(primary);
-const section=document.createElement('div');section.className='vehicle-advanced-section';section.hidden=true;section.id='vehicleAdvancedSection';
-const geoHeading=document.createElement('h4');geoHeading.textContent=labels[0];
-const geoGrid=document.createElement('div');geoGrid.className='vehicle-extra-grid vehicle-location-grid';
-geoGrid.append(regionField,districtField);
-section.append(geoHeading,geoGrid);
-const arrangeLocation = () => {
-  if (narrowFilters.matches) geoGrid.replaceChildren(countryField,regionField,cityField,districtField);
-  else search.before(countryField,cityField);
+const section=document.createElement('div');
+section.className='advanced open vehicle-advanced-section';
+section.hidden=true;
+section.id='vehicleAdvancedSection';
+const addGroup = (title, icon, grid) => {
+  const group = document.createElement('div');
+  group.className='filter-group';
+  const heading=document.createElement('h4');
+  const symbol=document.createElement('i');
+  symbol.className='fa-solid '+icon;
+  symbol.setAttribute('aria-hidden','true');
+  heading.append(symbol,' '+title);
+  group.append(heading,grid);
+  section.append(group);
 };
-arrangeLocation();
+const geoGrid=document.createElement('div');
+geoGrid.className='vehicle-extra-grid vehicle-location-grid';
+geoGrid.append(countryField,regionField,cityField,districtField);
+addGroup(labels[0],'fa-location-dot',geoGrid);
+const headings = {
+  az:['Qiymət və il','Texniki göstəricilər','Əlavə şərtlər','Təchizat'],
+  en:['Price and year','Technical specifications','Additional conditions','Equipment'],
+  ru:['Цена и год','Технические характеристики','Дополнительные условия','Оснащение'],
+  tr:['Fiyat ve yıl','Teknik özellikler','Ek koşullar','Donanım'],
+  ka:['ფასი და წელი','ტექნიკური მახასიათებლები','დამატებითი პირობები','აღჭურვილობა']
+};
+const [priceTitle,technicalTitle,conditionsTitle,equipmentTitle] = headings[document.documentElement.lang] || headings.en;
+const priceGrid=document.createElement('div');
+priceGrid.className='vehicle-extra-grid';
+[['priceMin',L.priceMin],['priceMax',L.priceMax],['yearMin',L.yearMin],['yearMax',L.yearMax]]
+  .forEach(([key,label])=>priceGrid.append(makeField(key,label,'number')));
+priceGrid.append(makeField('condition',L.condition,'text',[['',L.all],['new',L.new],['used',L.used]]));
+addGroup(priceTitle,'fa-coins',priceGrid);
 const fieldsGrid=document.createElement('div');fieldsGrid.className='vehicle-extra-grid';
 const typeField = makeField('vehicle_type', fields[0] || L.type, 'text', [['',L.all],...(intl.CATEGORY_TYPES[selected]||[]).map(x=>[x,localCategoryType(x)])]);
 fieldsGrid.append(typeField);
@@ -160,7 +207,44 @@ typeField.addEventListener('change', () => {
     control.querySelector('input').disabled = control.hidden;
   }
 });
-[['priceMin',L.priceMin],['priceMax',L.priceMax],['yearMin',L.yearMin],['yearMax',L.yearMax]].forEach(([key,label])=>fieldsGrid.append(makeField(key,label,'number')));fieldsGrid.append(makeField('condition',L.condition,'text',[['',L.all],['new',L.new],['used',L.used]]));section.append(fieldsGrid);const features=document.createElement('div');features.className='vehicle-features';for(const feature of intl.CATEGORY_EXTRAS[selected]||[]){const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.name='feature_'+feature;check.value='1';label.append(check,document.createTextNode(' '+localFeature(feature)));features.append(label)}section.append(features);const actions=document.createElement('div');actions.className='filter-actions vehicle-reset-actions';const spacer=document.createElement('span');spacer.className='vehicle-reset-spacer';const reset=document.createElement('button');reset.type='button';reset.className='btn btn-outline btn-sm vehicle-reset-button';reset.innerHTML='<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span></span>';reset.querySelector('span').textContent=L.reset;reset.addEventListener('click',()=>{extra.querySelectorAll('input,select').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''});const mk=extra.querySelector('[name="make"]');if(mk)mk.dispatchEvent(new Event('change',{bubbles:true}));const country=extra.querySelector('[name="country"]');if(country){country.value=defaultCountry();country.dispatchEvent(new Event('change',{bubbles:true}))}extra.querySelector('[name="vehicle_type"]')?.dispatchEvent(new Event('change'));custom.querySelectorAll('.vehicle-brand-chip').forEach(x=>x.classList.remove('active'));if(vip){vip.dataset.on='0';vip.classList.remove('active');vip.setAttribute('aria-pressed','false')}runCategorySearch()});actions.append(spacer,reset);section.append(actions);extra.append(section);setupGeo(state)};
+addGroup(technicalTitle,'fa-gauge-high',fieldsGrid);
+const conditions=document.createElement('div');
+conditions.className='row-wrap';
+const equipment=document.createElement('div');
+equipment.className='check-grid equipment-filter-grid';
+for (const feature of intl.CATEGORY_EXTRAS[selected] || []) {
+  const label=document.createElement('label');
+  label.className='check-chip';
+  const check=document.createElement('input');
+  check.type='checkbox';
+  check.name='feature_'+feature;
+  check.value='1';
+  const title=document.createElement('span');
+  title.textContent=localFeature(feature);
+  label.append(check,title);
+  const isCondition = feature==='Kredit' || feature==='Barter' || intl.CATEGORY_CONDITIONS.has(feature);
+  (isCondition ? conditions : equipment).append(label);
+}
+if (conditions.childElementCount) addGroup(conditionsTitle,'fa-circle-check',conditions);
+if (equipment.childElementCount) addGroup(equipmentTitle,'fa-toolbox',equipment);
+const actions=document.createElement('div');actions.className='filter-actions vehicle-reset-actions';const spacer=document.createElement('span');spacer.className='vehicle-reset-spacer';const reset=document.createElement('button');reset.type='button';reset.className='btn btn-outline btn-sm vehicle-reset-button';reset.innerHTML='<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span></span>';reset.querySelector('span').textContent=L.reset;reset.addEventListener('click',()=>{extra.querySelectorAll('input,select').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''});const mk=extra.querySelector('[name="make"]');if(mk)mk.dispatchEvent(new Event('change',{bubbles:true}));const country=extra.querySelector('[name="country"]');if(country){country.value=defaultCountry();country.dispatchEvent(new Event('change',{bubbles:true}))}extra.querySelector('[name="vehicle_type"]')?.dispatchEvent(new Event('change'));custom.querySelectorAll('.vehicle-brand-chip').forEach(x=>x.classList.remove('active'));if(vip){vip.dataset.on='0';vip.classList.remove('active');vip.setAttribute('aria-pressed','false')}runCategorySearch()});actions.append(spacer,reset);section.append(actions);extra.append(section);
+if(state.make) {
+  make.querySelector('select').value=state.make;
+  make.querySelector('select').dispatchEvent(new Event('change'));
+}
+if(state.model) {
+  const listed = Array.from(modelSelect.options).some(option=>option.value===state.model);
+  modelSelect.value=listed?state.model:otherModelValue;
+  modelSelect.dispatchEvent(new Event('change'));
+  if(!listed) manualModel.value=state.model;
+}
+for (const control of section.querySelectorAll('input,select')) {
+  if (['country','region','city'].includes(control.name) || !(control.name in state)) continue;
+  if (control.type==='checkbox') control.checked=state[control.name];
+  else control.value=state[control.name];
+}
+typeField.querySelector('select').dispatchEvent(new Event('change'));
+setupGeo(state)};
 const runCategorySearch=()=>{
   if(selected==='car')return;
   const filters=formState();
@@ -199,7 +283,7 @@ document.addEventListener('avtovip:category-filters-ready',()=>{
   $('vehicleAdvancedSection').hidden=toggle?.getAttribute('aria-expanded')!=='true';
   runCategorySearch();
 });
-narrowFilters.addEventListener('change',()=>{if(selected!=='car')translate()});
+
 const observer=new MutationObserver(()=>{if(document.documentElement.lang!==observer.last){observer.last=document.documentElement.lang;translate()}});observer.last=document.documentElement.lang;observer.observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-lang']});
 rail.addEventListener('pointerdown',()=>holdUntil=performance.now()+1800,{passive:true});rail.addEventListener('pointerup',()=>holdUntil=performance.now()+1500,{passive:true});
 function tick(ts){if(selected!=='car'&&ts>brandPause&&!document.hidden&&custom.scrollWidth>custom.clientWidth){const dt=brandPrev?Math.min(40,ts-brandPrev):16;custom.scrollLeft+=dt*.025;normalizeBrandScroll()}brandPrev=ts;if(!prev)prev=ts;const dt=Math.min(40,ts-prev);prev=ts;if(selected&&ts>holdUntil&&!document.hidden&&rail.scrollWidth>rail.clientWidth){rail.scrollLeft+=dt*.025;if(categoryCycleWidth&&rail.scrollLeft>=categoryCycleWidth)rail.scrollLeft-=categoryCycleWidth}requestAnimationFrame(tick)}

@@ -1709,7 +1709,6 @@
       ['Mühərrik',x.engine_volume?`${x.engine_volume} L`:'-'],['Güc',x.engine_power?`${x.engine_power} a.g.`:'-'],['Yanacaq',x.fuel||'-'],
       ['Sürətlər qutusu',x.transmission||'-'],['Ötürücü',x.drivetrain||'-'],['Yürüş',`${Number(x.mileage||0).toLocaleString(locale())} km`],
       ['Oturacaq sayı',x.seats??'-'],['Sahib sayı',x.owners_count??'-'],['Bazar mənşəyi',x.market_origin||'-'],
-      ['Ölkə',`${flag} ${x.country_code||'-'}`.trim()],['Region / Ştat',x.state_name||'-'],['Şəhər',x.city||'-'],['Rayon / Bölgə',x.district||'-'],
       ['Vuruğu var',x.has_accident?'Bəli':'Xeyr'],['Rənglənib',x.is_painted?'Bəli':'Xeyr']
     ];
     const specs = x.vehicle_specs || {};
@@ -1720,17 +1719,39 @@
       ...intl.SPEC_FIELDS[x.vehicle_category].flatMap(key=>{
         const value = specs[key] ?? (key==='mileage_km' && x.mileage>0 ? x.mileage : null);
         return value == null ? [] : [[intl.specLabel(key,x.vehicle_category,lang),value]];
-      }),
-      ...carDetailSpecs.slice(-6,-2)
+      })
     ] : carDetailSpecs;
     const identifier = specialist ? (x.vehicle_specs?.identifier || x.vin) : x.vin;
     const idLabel = intl.identifierLabel(x.vehicle_category,x.vehicle_specs?.vehicle_type,lang);
-    const identifierLink = identifier ? `<a class="gallery-vin-code" href="${esc(intl.identifierLookupUrl(x,identifier))}" target="_blank" rel="noopener noreferrer" aria-label="${esc(idLabel+': '+identifier)}" title="${esc(idLabel+': '+identifier)}">${esc(identifier)}</a>` : '';
+    const lookup = identifier ? intl.identifierLookupUrl(x,identifier) : '';
+    const vinApi = lookup.startsWith('https://vpic.nhtsa.dot.gov/api/');
+    const copyLabel = ({az:'Kopyala',en:'Copy',ru:'Копировать',tr:'Kopyala',ka:'კოპირება'})[lang];
+    const identifierLink = identifier ? `<a class="gallery-vin-code" href="${esc(vinApi?'https://vpic.nhtsa.dot.gov/decoder/':lookup)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(idLabel+': '+identifier)}" title="${esc(idLabel+': '+identifier)}">${esc(identifier)}</a><button type="button" class="gallery-vin-copy" title="${esc(copyLabel)}" aria-label="${esc(copyLabel+' '+idLabel)}"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>` : '';
     const lowerActions='';
     root.innerHTML=`<div class="detail-layout"><div class="stack"><section class="panel gallery"><div class="gallery-main" id="galleryMain"><img id="mainPhoto" src="${esc(photos[0])}" alt="${esc(x.title||`${x.brand} ${x.model}`)}"><div class="gallery-vin"><span class="gallery-country-flag">${esc(flag||x.country_code||'')}</span>${identifierLink}</div><button type="button" class="gallery-fav ${isFav?'active':''}" id="detailPhotoFav" aria-label="Sevimlilər"><i class="fa-${isFav?'solid':'regular'} fa-heart"></i></button><button class="gallery-nav gallery-prev" type="button" aria-label="Əvvəlki şəkil"><i class="fa-solid fa-chevron-left"></i></button><button class="gallery-nav gallery-next" type="button" aria-label="Növbəti şəkil"><i class="fa-solid fa-chevron-right"></i></button><div class="gallery-photo-actions">${lowerActions}</div><div class="gallery-zoom-tools"><button type="button" data-gallery-zoom="out" aria-label="Kiçilt"><i class="fa-solid fa-minus"></i></button><button type="button" data-gallery-full aria-label="Tam ekran"><i class="fa-solid fa-expand"></i></button><button type="button" data-gallery-zoom="in" aria-label="Böyüt"><i class="fa-solid fa-plus"></i></button></div></div><div class="gallery-thumbs">${photos.map((p,i)=>`<button class="gallery-thumb ${i===0?'active':''}" data-photo="${esc(p)}" data-index="${i}"><img src="${esc(p)}" alt=""></button>`).join('')}</div></section>${x.video_url?`<section class="panel" style="padding:12px"><div class="section-head"><h3><i class="fa-solid fa-video" aria-hidden="true"></i> Video</h3></div><video controls playsinline preload="metadata" style="display:block;width:100%;max-height:65vh;background:#000;border-radius:10px" src="${esc(x.video_url)}" aria-label="Video"></video></section>`:''}
       <section class="panel detail-main"><div class="detail-title"><div><h1>${esc(x.brand)} ${esc(x.model)}</h1><div class="muted small">${esc([x.generation,x.trim].filter(Boolean).join(' • '))}${(x.generation||x.trim)?' • ':''}${x.year}${specialist&&!x.mileage?'':` • ${Number(x.mileage||0).toLocaleString(locale())} km`}</div><div class="detail-location-line">${esc(detailLocation)}</div></div><div class="card-badges" style="position:static;max-width:none">${listingBadges(x)}</div></div><div class="detail-price">${money(x.price,x.currency)}</div>${insight?`<div class="price-insight"><span class="badge ${priceClass}">${esc(priceLabel)}</span><span>Median: <strong>${money(insight.median,x.currency)}</strong> • ${insight.count} elan</span></div>`:''}<div class="divider"></div><div class="detail-actions detail-actions-compact"><button class="btn btn-outline" id="detailCompare"><i class="fa-solid fa-code-compare"></i>${t('compare')}</button><button class="btn btn-outline" id="detailShare"><i class="fa-solid fa-share-nodes"></i>${t('share')}</button></div><div class="divider"></div><div class="spec-grid">${detailSpecs.map(([a,b])=>`<div class="spec"><span>${esc(staticText(a))}</span><strong>${esc(staticText(b??'-'))}</strong></div>`).join('')}</div>${x.equipment?.length?`<div class="divider"></div><h3>Təchizat</h3><div class="equipment-list">${x.equipment.map(y=>`<span class="equipment-tag"><i class="fa-solid fa-circle-check"></i> ${esc(equipmentLabel(y))}</span>`).join('')}</div>`:''}</section></div>
-      <aside class="detail-sidebar stack"><section class="panel seller-card"><div class="row"><span class="seller-avatar-shell avatar-shell ${seller?.membership_tier||'free'}${avatarVerifiedClass(seller?.is_verified)}"><img class="seller-avatar" src="${esc(seller?.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${seller?.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown" aria-label="VIP"></i>':seller?.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem" aria-label="Premium"></i>':''}</span><div class="grow"><strong class="seller-name-line">${seller?.is_verified?verifiedBadge():''}<span class="seller-name-text">${esc(name)}</span></strong><div class="muted small">${seller?.role==='dealer'?'Diler':'Şəxsi satıcı'}</div><div class="detail-trust-inline"><span class="detail-trust-stars" aria-label="Etibar ulduzları">${Array.from({length:5},(_,i)=>`<i class="fa-solid fa-star ${i<Math.max(0,Math.min(5,Math.floor(Number(seller?.trust_score??50)/20)))?'earned':''}"></i>`).join('')}</span><div class="detail-trust-circle-wrap"><span class="detail-trust-circle" style="--score:${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))};--trust:${Number(seller?.trust_score??50)>=80?'#37d38a':Number(seller?.trust_score??50)>=60?'#e2b83c':Number(seller?.trust_score??50)>=40?'#ff9f43':'#ef4d56'}" aria-label="Etibar ${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%"><b>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%</b></span><span class="detail-trust-copy"><strong>Etibar</strong><small>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}/100</small></span></div></div></div></div><div class="contact-grid contact-grid-three"><a class="btn contact-call" href="tel:${esc(phone)}"><i class="fa-solid fa-phone"></i>${t('call')}</a>${wa?`<a class="btn btn-whatsapp contact-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Salam. AvtoVİP-da ${x.brand} ${x.model} (${x.year}) elanınızla maraqlanıram: ${location.href}`)}"><i class="fa-brands fa-whatsapp"></i>${t('whatsapp')}</a>`:'<button class="btn btn-outline contact-whatsapp" disabled>WhatsApp</button>'}${currentUser?.id===x.user_id?`<button class="btn btn-outline contact-message" disabled><i class="fa-regular fa-comment-dots"></i>Mesaj</button>`:`<a class="btn contact-message" href="mesajlar.html?with=${x.user_id}&listing=${x.id}"><i class="fa-regular fa-comment-dots"></i>Mesaj</a>`}</div><div class="seller-description"><h3>Açıqlama</h3><p>${esc(x.description||'Açıqlama əlavə edilməyib.')}</p></div></section>${hist.length?`<section class="panel panel-pad sidebar-price-history"><div class="section-head"><h3>Qiymət tarixçəsi</h3></div><div class="price-history">${hist.map(h=>`<div class="price-row"><span>${dateText(h.created_at)}</span><span class="price-history-values">${h.old_price!=null?`<del>${money(h.old_price,h.currency)}</del>`:''}<strong>${money(h.new_price,h.currency)}</strong></span></div>`).join('')}</div></section>`:''}<section class="panel panel-pad"><div class="section-head"><h3>Təhlükəsiz alış</h3></div><p class="muted small">Ödəniş etməzdən əvvəl avtomobili və sənədləri yerində yoxlayın. Şübhəli elanları bizə bildirin.</p><button class="btn btn-outline btn-block" id="reportBtn"><i class="fa-regular fa-flag"></i>${t('report')}</button></section></aside></div>`;
+      <aside class="detail-sidebar stack"><section class="panel seller-card"><div class="row"><span class="seller-avatar-shell avatar-shell ${seller?.membership_tier||'free'}${avatarVerifiedClass(seller?.is_verified)}"><img class="seller-avatar" src="${esc(seller?.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${seller?.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown" aria-label="VIP"></i>':seller?.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem" aria-label="Premium"></i>':''}</span><div class="grow"><strong class="seller-name-line">${seller?.is_verified?verifiedBadge():''}<span class="seller-name-text">${esc(name)}</span></strong><div class="muted small">${seller?.role==='dealer'?'Diler':'Şəxsi satıcı'}</div><div class="detail-trust-inline"><span class="detail-trust-stars" aria-label="Etibar ulduzları">${Array.from({length:5},(_,i)=>`<i class="fa-solid fa-star ${i<Math.max(0,Math.min(5,Math.floor(Number(seller?.trust_score??50)/20)))?'earned':''}"></i>`).join('')}</span><div class="detail-trust-circle-wrap"><span class="detail-trust-circle" style="--score:${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))};--trust:${Number(seller?.trust_score??50)>=80?'#37d38a':Number(seller?.trust_score??50)>=60?'#e2b83c':Number(seller?.trust_score??50)>=40?'#ff9f43':'#ef4d56'}" aria-label="Etibar ${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%"><b>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%</b></span><span class="detail-trust-copy"><strong>Etibar</strong><small>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}/100</small></span></div></div></div></div><div class="contact-grid contact-grid-three"><a class="btn contact-call" href="tel:${esc(phone)}"><i class="fa-solid fa-phone"></i>${t('call')}</a>${wa?`<a class="btn btn-whatsapp contact-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Salam. AvtoVİP-da ${x.brand} ${x.model} (${x.year}) elanınızla maraqlanıram: ${location.href}`)}"><i class="fa-brands fa-whatsapp"></i>${t('whatsapp')}</a>`:'<button class="btn btn-outline contact-whatsapp" disabled>WhatsApp</button>'}${currentUser?.id===x.user_id?`<button class="btn btn-outline contact-message" disabled><i class="fa-regular fa-comment-dots"></i>Mesaj</button>`:`<a class="btn contact-message" href="mesajlar.html?with=${x.user_id}&listing=${x.id}"><i class="fa-regular fa-comment-dots"></i>Mesaj</a>`}</div><div class="seller-description"><h3>Açıqlama</h3><p>${esc(x.description||'Açıqlama əlavə edilməyib.')}</p></div></section>${hist.length?`<section class="panel panel-pad sidebar-price-history"><div class="section-head"><h3>Qiymət tarixçəsi</h3></div><div class="price-history">${hist.map(h=>`<div class="price-row"><span>${dateText(h.created_at)}</span><span class="price-history-values">${h.old_price!=null?`<del>${money(h.old_price,h.currency)}</del>`:''}<strong>${money(h.new_price,h.currency)}</strong></span></div>`).join('')}</div></section>`:''}<section class="panel panel-pad"><div class="section-head"><h3>Təhlükəsiz alış</h3></div><p class="muted small">${esc(purchaseAdvice(x.vehicle_category))}</p><button class="btn btn-outline btn-block" id="reportBtn"><i class="fa-regular fa-flag"></i>${t('report')}</button></section></aside></div>`;
     const gallery=$('#galleryMain'),mainPhoto=$('#mainPhoto'),thumbs=$$('.gallery-thumb');
+    gallery.querySelector('.gallery-vin-copy')?.addEventListener('click',async()=>{
+      try {
+        await navigator.clipboard.writeText(identifier);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(gallery.querySelector('.gallery-vin-code'));
+        const selection = window.getSelection();
+        if(!selection) return;
+        selection.removeAllRanges();
+        selection.addRange(range);
+        if(!document.execCommand?.('copy')) return;
+        selection.removeAllRanges();
+      }
+      toast(({az:'Kod kopyalandı.',en:'Code copied.',ru:'Код скопирован.',tr:'Kod kopyalandı.',ka:'კოდი დაკოპირდა.'})[lang],'success');
+    });
+    if(vinApi) gallery.querySelector('.gallery-vin-code').addEventListener('click',event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
+      event.preventDefault();
+      showVinResult(identifier,lookup,x.brand,x.year);
+    });
     let galleryIndex=0,galleryScale=1,galleryX=0,galleryY=0,startX=0,startY=0,startDist=0,startScale=1,dragging=false,moved=false;
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
     const applyGalleryTransform=()=>{mainPhoto.style.transform=`translate3d(${galleryX}px,${galleryY}px,0) scale(${galleryScale})`;mainPhoto.classList.toggle('is-zoomed',galleryScale>1.01)};
@@ -1756,6 +1777,66 @@
     $('#detailCompare').onclick=()=>toggleCompare(x.id);
     $('#reportBtn').onclick=()=>reportListing(x.id);
   }
+  function purchaseAdvice(category) {
+    const subjects = {
+      car:['avtomobili','the car','автомобиль','otomobili','ავტომობილი'],
+      motorcycle:['motosikleti','the motorcycle','мотоцикл','motosikleti','მოტოციკლი'],
+      watercraft:['su nəqliyyatı vasitəsini','the watercraft','судно','deniz taşıtını','წყლის სატრანსპორტო საშუალება'],
+      aircraft:['hava nəqliyyatı vasitəsini','the aircraft','воздушное судно','hava aracını','საჰაერო ხომალდი'],
+      agriculture:['kənd təsərrüfatı texnikasını','the agricultural equipment','сельхозтехнику','tarım makinesini','სასოფლო-სამეურნეო ტექნიკა'],
+      construction:['inşaat texnikasını','the construction equipment','строительную технику','inşaat makinesini','სამშენებლო ტექნიკა'],
+      commercial:['kommersiya nəqliyyatı vasitəsini','the commercial vehicle','коммерческий транспорт','ticari aracı','კომერციული სატრანსპორტო საშუალება'],
+      caravan:['karavanı və ya digər nəqliyyat vasitəsini','the caravan or other vehicle','автодом или другое транспортное средство','karavanı veya diğer aracı','ავტოსახლი ან სხვა სატრანსპორტო საშუალება']
+    };
+    const index = Math.max(0,['az','en','ru','tr','ka'].indexOf(lang));
+    const subject = (subjects[category] || subjects.car)[index];
+    return [
+      `Ödəniş etməzdən əvvəl ${subject} və sənədləri yerində yoxlayın. Şübhəli elanları bizə bildirin.`,
+      `Inspect ${subject} and its documents in person before paying. Report suspicious listings to us.`,
+      `Перед оплатой осмотрите ${subject} и проверьте документы на месте. Сообщайте нам о подозрительных объявлениях.`,
+      `Ödeme yapmadan önce ${subject} ve belgelerini yerinde kontrol edin. Şüpheli ilanları bize bildirin.`,
+      `გადახდამდე ადგილზე შეამოწმეთ ${subject} და დოკუმენტები. შეგვატყობინეთ საეჭვო განცხადებების შესახებ.`
+    ][index];
+  }
+
+  async function showVinResult(identifier,url,brand,year) {
+    const wording = {
+      az:['VIN yoxlaması','Bağla','Nəticə yüklənir…','Nəticə alınmadı. VIN-i rəsmi dekoderdə yoxlaya bilərsiniz.','Nəticə natamamdır və ya VIN-də uyğunsuzluq var.','Dekoderin marka və ya il məlumatı elandakı məlumatdan fərqlənir.','Marka','Model','Model ili','İstehsalçı','İstehsal ölkəsi'],
+      en:['VIN lookup','Close','Loading result…','No result available. You can check the VIN in the official decoder.','The result is partial or the VIN has an inconsistency.','The decoded make or year differs from the listing.','Make','Model','Model year','Manufacturer','Plant country'],
+      ru:['Проверка VIN','Закрыть','Загрузка результата…','Результат недоступен. Проверьте VIN в официальном декодере.','Результат неполный или в VIN есть несоответствие.','Марка или год выпуска отличаются от объявления.','Марка','Модель','Модельный год','Производитель','Страна производства'],
+      tr:['VIN sorgulama','Kapat','Sonuç yükleniyor…','Sonuç alınamadı. VIN’i resmî sorgulama sayfasından kontrol edebilirsiniz.','Sonuç eksik veya VIN’de tutarsızlık var.','Marka veya model yılı ilandaki bilgiden farklı.','Marka','Model','Model yılı','Üretici','Üretim ülkesi'],
+      ka:['VIN-ის შემოწმება','დახურვა','შედეგი იტვირთება…','შედეგი მიუწვდომელია. VIN შეგიძლიათ ოფიციალურ დეკოდერში შეამოწმოთ.','შედეგი არასრულია ან VIN-ში შეუსაბამობაა.','მარკა ან მოდელის წელი განცხადების მონაცემებისგან განსხვავდება.','მარკა','მოდელი','მოდელის წელი','მწარმოებელი','წარმოების ქვეყანა']
+    };
+    const [title,close,loading,unavailable,partial,mismatch,...labels] = wording[lang] || wording.en;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'panel vin-result-dialog';
+    dialog.setAttribute('aria-label',title);
+    dialog.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3><button class="btn btn-outline btn-sm" autofocus aria-label="${esc(close)}">×</button></form><p><strong>${esc(identifier)}</strong></p><p class="muted" role="status">${esc(loading)}</p><dl></dl><a href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noopener noreferrer">NHTSA VIN Decoder <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`;
+    document.body.append(dialog);
+    const request = new AbortController();
+    const timeout = setTimeout(()=>request.abort(),10000);
+    dialog.addEventListener('close',()=>{request.abort();dialog.remove()},{once:true});
+    dialog.showModal();
+    const status = dialog.querySelector('[role="status"]');
+    try {
+      const response = await fetch(url,{signal:request.signal});
+      if(!response.ok) throw new Error('VIN lookup unavailable');
+      const result = (await response.json()).Results?.[0];
+      const fields = ['Make','Model','ModelYear','Manufacturer','PlantCountry'];
+      const details = fields.flatMap((key,i)=>result?.[key] ? [[labels[i],result[key]]] : []);
+      if(!details.length) throw new Error('VIN result empty');
+      dialog.querySelector('dl').innerHTML = details.map(([key,value])=>`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('');
+      const norm = value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
+      const differs = (result.Make && brand && norm(result.Make)!==norm(brand)) || (result.ModelYear && year && String(result.ModelYear)!==String(year));
+      status.textContent = [(!result.Make || !result.Model || result.ErrorCode!=='0') && partial,differs && mismatch].filter(Boolean).join(' ');
+      status.hidden = !status.textContent;
+    } catch {
+      status.textContent = unavailable;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function reportListing(id){
     const reason=await uiDialog({title:'Şikayət',message:'Şikayətin səbəbini qısa yazın:',input:true,confirmText:'Göndər'}); if(!reason?.trim())return; const {error}=await sb.from('listing_reports').insert({listing_id:id,reporter_id:currentUser?.id||null,reason:reason.trim()}); if(error)toast(error.message,'error');else toast('Şikayət admin yoxlamasına göndərildi.','success');
   }
@@ -1816,7 +1897,7 @@
     const specialistTitle = {az:'Elan yerləşdir',en:'Post a listing',ru:'Подать объявление',tr:'İlan ver',ka:'განცხადების დამატება'};
     const specialistEquipmentTitle = {az:'Təchizat',en:'Equipment',ru:'Оснащение',tr:'Donanım',ka:'აღჭურვილობა'};
     const choose = {az:'Seçin',en:'Select',ru:'Выберите',tr:'Seçin',ka:'აირჩიეთ'};
-    const financeOrDocuments = new Set(['Lizinq','Sənədləri qaydasında','Qeydiyyat sənədi','Uçuşa yararlılıq sertifikatı','Texniki baxış','Servis tarixçəsi','Zəmanət','Gömrük sənədi']);
+    const financeOrDocuments = intl.CATEGORY_CONDITIONS;
     const checkbox = feature => {
       const label = document.createElement('label');
       label.className = 'check-chip';
@@ -2200,7 +2281,7 @@
       const identifierNames = [...new Set(listings.map(row=>intl.identifierLabel(category,row.vehicle_specs?.vehicle_type,lang)))];
       const rows=[...common,...(category==='car'?carRows:specialistRows),['Kredit',x=>x.is_credit?'Bəli':'Xeyr'],['Barter',x=>x.is_barter?'Bəli':'Xeyr'],
         ...identifierNames.map(name=>[name,row=>intl.identifierLabel(category,row.vehicle_specs?.vehicle_type,lang)===name?(row.vehicle_specs?.identifier||row.vin):null])];
-      return `<div class="compare-wrap panel"><table class="compare-table"><thead><tr><th>${esc(staticText('Parametr'))}</th>${listings.map(x=>`<th><img class="compare-photo" src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt=""><div><a href="elan.html?id=${esc(x.id)}"><strong>${esc(x.brand)} ${esc(x.model)}</strong></a></div><button class="btn btn-outline btn-sm" data-remove-compare="${esc(x.id)}">${esc(staticText('Sil'))}</button></th>`).join('')}</tr></thead><tbody>${rows.map(([n,f])=>`<tr><td>${esc(staticText(n))}</td>${listings.map(x=>`<td>${esc(staticText(f(x)??'-'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      return `<div class="compare-wrap panel"><table class="compare-table"><thead><tr><th>${esc(staticText('Parametr'))}</th>${listings.map(x=>`<th><div class="compare-photo-wrap"><img class="compare-photo" src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt=""><button type="button" class="compare-remove" data-remove-compare="${esc(x.id)}" aria-label="${esc(staticText('Sil')+': '+x.brand+' '+x.model)}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div><a href="elan.html?id=${esc(x.id)}"><strong>${esc(x.brand)} ${esc(x.model)}</strong></a></div></th>`).join('')}</tr></thead><tbody>${rows.map(([n,f])=>`<tr><td>${esc(staticText(n))}</td>${listings.map(x=>`<td>${esc(staticText(f(x)??'-'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }).join('');
     root.onclick=e=>{const b=e.target.closest('[data-remove-compare]');if(b){setCompareIds(compareIds().filter(x=>x!==b.dataset.removeCompare));initCompare()}};
   }

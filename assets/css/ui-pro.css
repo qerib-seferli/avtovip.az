@@ -3624,7 +3624,7 @@ body[data-page="compare"] .compare-photo{max-width:100%;height:auto;aspect-ratio
   body[data-page="explore"] .explore-feed{align-items:stretch!important}
 }
 body[data-page="create-listing"] #listingVehicleSpecs .listing-specialist-identifier{
-  grid-column:span 2;
+  grid-column:span 1;
   min-width:0;
   margin-top:4px;
 }
@@ -3632,3 +3632,16 @@ body[data-page="create-listing"] .listing-specialist-identifier input{width:100%
 @media (max-width:900px){
   body[data-page="create-listing"] #listingVehicleSpecs .listing-specialist-identifier{grid-column:1/-1}
 }
+
+.compare-photo-wrap{position:relative;width:fit-content;max-width:100%}
+.compare-photo-wrap .compare-photo{display:block}
+.compare-remove{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:#a91727;color:#fff;cursor:pointer}
+.compare-remove:hover{background:#81111e}
+.vin-result-dialog{width:min(30rem,calc(100% - 24px));max-height:85dvh;overflow:auto;background:var(--surface);color:var(--text);padding:16px;border:1px solid var(--line)}
+.vin-result-dialog::backdrop{background:rgba(0,0,0,.65)}
+.vin-result-dialog form{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.vin-result-dialog dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0;overflow-wrap:anywhere}
+.vin-result-dialog dt{color:var(--muted)}
+.vin-result-dialog dd{margin:0}
+.vin-result-dialog a,.av-comment-author:hover{text-decoration:underline}
+.av-comment-author{color:inherit}

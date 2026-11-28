@@ -490,8 +490,7 @@ function loadBrandLogos() {
     const kind = identifierKind(listing.vehicle_category,listing.vehicle_specs?.vehicle_type);
     if (kind==='vin' && /^[A-HJ-NPR-Z0-9]{17}$/i.test(code)) {
       const url = new URL('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(code.toUpperCase()));
-      url.searchParams.set('format','xml');
-      if (/^\d{4}$/.test(String(listing.year))) url.searchParams.set('modelyear',listing.year);
+      url.searchParams.set('format','json');
       return url.href;
     }
     const context = {
@@ -530,5 +529,6 @@ function loadBrandLogos() {
     return [listing.year,type&&((CATEGORY_TYPE_LABELS[lang]?.[type])||extraTypeLabels[type]?.[lang]||type),
       ...ordered.slice(0,3).map(([,label,value])=>label+' '+value)].filter(Boolean);
   }
-  window.AvtoVIPInternational={listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||value,typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||value,GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
+  const CATEGORY_CONDITIONS = new Set(['Lizinq','Sənədləri qaydasında','Qeydiyyat sənədi','Uçuşa yararlılıq sertifikatı','Texniki baxış','Servis tarixçəsi','Zəmanət','Gömrük sənədi']);
+  window.AvtoVIPInternational={CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||value,typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||value,GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
 })();
