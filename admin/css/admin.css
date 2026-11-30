@@ -57,3 +57,36 @@ button.admin-stat:hover,.admin-media-button:hover{border-color:var(--brand)!impo
   .admin-user-cell{grid-template-columns:46px minmax(0,1fr)!important}
   .admin-table .action-row,.admin-table .member-admin-controls{display:flex;flex-wrap:wrap}
 }
+
+/* Tables scroll with the document, including when the pointer is over a row. */
+.admin-table-wrap{overscroll-behavior-y:auto!important;max-height:none!important}
+[data-tab="users"] .admin-table-wrap,[data-tab="posts"] .admin-table-wrap{overflow:visible!important}
+[data-tab="users"] .admin-table,[data-tab="posts"] .admin-table{min-width:0!important}
+.admin-table :is(th,.status-pill,.btn,.admin-money){white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.admin-table .action-row{display:flex;flex-wrap:nowrap;align-items:center;gap:5px}
+.admin-person,.admin-place-row,.admin-media-text{display:flex;align-items:center;gap:8px;min-width:0}
+.admin-person>span,.admin-place-row>span,.admin-media-text>div{min-width:0}
+.admin-person strong{display:inline;white-space:normal;overflow-wrap:normal}
+.admin-person-avatar,.admin-place-row .admin-person-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover}
+.admin-person .admin-blue-tick{width:16px;height:16px;display:inline-block;vertical-align:middle}
+.admin-user-identity .tiny{margin-inline-start:42px;overflow-wrap:anywhere}
+.admin-media-round{width:44px;height:44px;flex:0 0 44px;position:relative;display:grid;place-items:center;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);color:var(--text);cursor:pointer}
+.admin-media-round :is(img,video){width:100%;height:100%;object-fit:cover}
+.admin-media-round i{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);padding:5px;background:#000a;color:#fff;border-radius:50%;font-size:10px}
+.admin-caption{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;color:inherit}
+.admin-place-row{border:0;background:none;color:inherit;text-align:start;padding:0;cursor:pointer}
+.admin-place-row small{display:block}
+.admin-place-title{display:flex;align-items:center;gap:12px}
+.admin-place-title img{width:64px;height:64px;object-fit:contain;border-radius:14px;background:var(--surface-2)}
+.admin-place-dialog dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.admin-place-dialog dd{margin:0;font-weight:650}
+.admin-place-dialog dt{color:var(--muted)}
+.admin-place-gallery{display:flex;gap:8px;overflow-x:auto;margin:8px 0;scrollbar-width:thin}
+.admin-place-gallery .admin-media-round{width:105px;height:80px;flex-basis:105px;border-radius:8px}
+@media(min-width:1050px){
+ [data-tab="posts"] .admin-table{table-layout:fixed;width:100%}
+ [data-tab="posts"] th:nth-child(2){width:21%}
+ [data-tab="posts"] th:nth-child(3){width:15%}
+ [data-tab="posts"] th:nth-child(4){width:180px}
+}
+@media(max-width:820px){.admin-table .action-row{flex-wrap:wrap}}

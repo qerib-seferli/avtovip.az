@@ -3663,3 +3663,16 @@ body[data-page="messages"] .chat-media[data-private-media]:not([src]){
   min-height:110px;aspect-ratio:16/9;background:var(--surface-2)
 }
 body[data-page="explore"] .explore-actions button[data-save].active{color:var(--brand)!important}
+
+body[data-page="messages"] .chat-head{flex-wrap:wrap}
+.chat-listing-topic[hidden]{display:none!important}
+.chat-listing-topic{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.chat-listing-topic>div{min-width:0}
+.chat-listing-topic>div>small{display:block;color:var(--muted);font-size:10px}
+.chat-listing-card{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);text-decoration:none}
+.chat-listing-card:hover{border-color:var(--brand)}
+.chat-listing-card img{width:36px;height:30px;object-fit:cover;border-radius:5px;flex:none}
+.chat-listing-card span{min-width:0;overflow-wrap:anywhere}
+.chat-listing-card strong,.chat-listing-card small{display:block}
+.chat-listing-card small{color:var(--muted)}
+.bubble>.chat-listing-card{margin-bottom:5px}
