@@ -1564,7 +1564,7 @@
     const ownerIdentity=`<span class="story-owner-name">${ownerVerified}<span>${ownerName}</span></span>`;
     const viewerFrame=s.media_type==='video'?loadStoryViewerFrame(s.id):null;
     const storyCaption=String(s.caption||'').trim().slice(0,50);
-    modal.innerHTML=`<div class="story-shell"><div class="story-card"><div class="story-progress"></div>${s.media_type==='video'?`<video class="story-media" ${privateMediaPattern.test(s.media_url)?'data-private-story="1"':`src="${esc(s.media_url)}"`} playsinline preload="metadata"></video>`:`<img class="story-media" ${privateMediaPattern.test(s.media_url)?'data-private-story="1"':`src="${esc(s.media_url)}"`} alt="story">`}<div class="story-top"><a class="story-owner-link" href="user.html?id=${encodeURIComponent(s.user_id)}">${ownerIdentity}</a><button class="story-close" aria-label="Bağla"><i class="fa-solid fa-xmark"></i></button></div>${storyCaption?`<div class="story-caption">${esc(storyCaption)}</div>`:''}</div><aside class="story-social"><div class="story-social-head"><div><a class="story-owner-link story-owner-side" href="user.html?id=${encodeURIComponent(s.user_id)}">${ownerAvatar}${ownerIdentity}</a><span>Avto Hekayə</span></div><button class="story-close story-close-side" aria-label="Bağla"><i class="fa-solid fa-xmark"></i></button></div><div class="story-social-actions"><button type="button" id="storyLikeBtn" class="story-action"><i class="fa-regular fa-heart"></i><span id="storyLikeCount">0</span></button><button type="button" id="storyCommentFocus" class="story-action"><i class="fa-regular fa-comment"></i><span id="storyCommentCount">0</span></button><div class="story-action story-view-action" aria-label="Baxış"><i class="fa-regular fa-eye"></i><span id="storyViewCount">0</span></div>${s.listing_id?`<a class="story-action" href="elan.html?id=${s.listing_id}"><i class="fa-solid fa-car"></i><span>↗</span><small>Elana bax</small></a>`:''}</div><div id="storyComments" class="story-comments"><div class="muted small">Şərhlər yüklənir...</div></div><form id="storyCommentForm" class="story-comment-form"><div class="story-comment-compose"><button type="button" id="storyEmojiBtn" class="story-emoji-btn" aria-label="İfadələr"><i class="fa-regular fa-face-smile"></i></button><input id="storyCommentInput" maxlength="500" placeholder="Şərh yazın..."><div id="storyEmojiPicker" class="story-emoji-picker" hidden></div></div><button type="submit" aria-label="Göndər"><i class="fa-solid fa-paper-plane"></i></button></form></aside></div>`;
+    modal.innerHTML=`<div class="story-shell"><div class="story-card"><div class="story-progress"></div>${s.media_type==='video'?`<video class="story-media" ${privateMediaPattern.test(s.media_url)?'data-private-story="1"':`src="${esc(s.media_url)}"`} playsinline preload="metadata"></video>`:`<img class="story-media" ${privateMediaPattern.test(s.media_url)?'data-private-story="1"':`src="${esc(s.media_url)}"`} alt="story">`}<div class="story-top"><a class="story-owner-link" href="user.html?id=${encodeURIComponent(s.user_id)}">${ownerIdentity}</a><button class="story-close" aria-label="Bağla"><i class="fa-solid fa-xmark"></i></button></div>${storyCaption?`<div class="story-caption">${esc(storyCaption)}</div>`:''}</div><aside class="story-social"><div class="story-social-head"><div><a class="story-owner-link story-owner-side" href="user.html?id=${encodeURIComponent(s.user_id)}">${ownerAvatar}${ownerIdentity}</a><span>Avto Hekayə</span></div><button class="story-close story-close-side" aria-label="Bağla"><i class="fa-solid fa-xmark"></i></button></div><div class="story-social-actions"><button type="button" id="storyLikeBtn" class="story-action"><i class="fa-regular fa-heart"></i><span id="storyLikeCount">0</span></button><button type="button" id="storyCommentFocus" class="story-action"><i class="fa-regular fa-comment"></i><span id="storyCommentCount">0</span></button><div class="story-action story-view-action" aria-label="Baxış"><i class="fa-regular fa-eye"></i><span id="storyViewCount">0</span></div>${s.listing_id?`<a class="story-action" href="elan.html?id=${s.listing_id}"><i class="fa-solid fa-car"></i><span>↗</span><small>Elana bax</small></a>`:''}</div><div id="storyComments" class="story-comments"><div class="muted small">Şərhlər yüklənir...</div></div><form id="storyCommentForm" class="story-comment-form"><div class="story-comment-compose"><button type="button" id="storyEmojiBtn" class="story-emoji-btn" aria-label="İfadələr"><i class="fa-regular fa-face-smile"></i></button><input id="storyCommentInput" maxlength="500" placeholder="Şərh yazın..."><div id="storyEmojiPicker" class="av-story-emoji-panel" hidden></div></div><button type="submit" aria-label="Göndər"><i class="fa-solid fa-paper-plane"></i></button></form></aside></div>`;
     const opening=++storyOpening;
     const generation=storySessionGeneration;
     let mainMedia=modal.querySelector('.story-media');
@@ -1664,6 +1664,8 @@
     const closeComments=()=>{
       if(!modal.classList.contains('story-comments-open'))return false;
       modal.classList.remove('story-comments-open');
+      const emojiPanel=modal.querySelector('#storyEmojiPicker');
+      if(emojiPanel&&!emojiPanel.hidden)modal.querySelector('#storyEmojiBtn').click();
       storyInteraction=false;
       requestAnimationFrame(()=>requestAnimationFrame(fitStoryMedia));
       if(video){video.controls=false;video.play().catch(()=>{})}
@@ -1676,7 +1678,7 @@
        The comments panel remains independently scrollable. */
     let storyTouchY=0,storyTouchX=0,storyTouchId=null;
     modal.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1||e.target.closest('button,a,input,textarea,.story-comments')){storyTouchId=null;return}
+      if(e.touches.length!==1||e.target.closest('button,a,input,textarea,.story-comments,.av-comment-emoji-panel')){storyTouchId=null;return}
       const touch=e.touches[0];
       storyTouchId=touch.identifier;
       storyTouchY=touch.clientY;
@@ -1686,6 +1688,7 @@
     modal.addEventListener('touchcancel',()=>{storyTouchId=null;imageHeld=false;resumeImage()});
     if(!video)storyMedia.addEventListener('contextmenu',event=>event.preventDefault());
     modal.addEventListener('touchmove',e=>{
+      if(e.target.closest?.('.av-emoji-scroll'))return;
       const scroller=e.target.closest?.('.story-comments');
       if(!scroller){e.preventDefault();return}
       const y=e.touches?.[0]?.clientY||storyTouchY,dy=y-storyTouchY;
@@ -1743,31 +1746,8 @@
     };
     likeBtn.onclick=async()=>{if(!currentUser){toast('Bəyənmək üçün giriş edin.','info');return}const active=likeBtn.classList.contains('active');const q=active?sb.from('story_likes').delete().eq('story_id',s.id).eq('user_id',currentUser.id):sb.from('story_likes').insert({story_id:s.id,user_id:currentUser.id});const {error}=await q;if(error)toast(error.message,'error');else await loadSocial()};
     modal.querySelector('#storyCommentFocus').onclick=()=>{holdStory();commentInput.focus()};commentInput.addEventListener('focus',holdStory);modal.querySelector('.story-card')?.addEventListener('click',e=>{if(modal.classList.contains('story-comments-open')&&!e.target.closest('.story-top')){e.preventDefault();closeComments()}});if(video){video.addEventListener('click',e=>{if(modal.classList.contains('story-comments-open')){e.preventDefault();e.stopPropagation();closeComments();return}if(window.matchMedia('(max-width:760px)').matches){e.preventDefault();e.stopPropagation();if(video.paused)video.play().catch(()=>{});else video.pause()}},true);}modal.querySelector('.story-social')?.addEventListener('click',e=>{if(!modal.classList.contains('story-comments-open'))return;if(e.target.closest('.story-comments,.story-comment-form,.story-social-actions,.story-social-head'))return;e.preventDefault();closeComments()});
-    const emojiBtn=modal.querySelector('#storyEmojiBtn'),emojiPicker=modal.querySelector('#storyEmojiPicker'),storyEmojis=['😀','😂','😍','🥰','😎','🤩','👍','👏','🔥','❤️','💯','🎉','😢','😮','🤔','🙏','🚗','🏁'];
-    if(emojiBtn&&emojiPicker){
-      let emojiSelStart=commentInput.value.length,emojiSelEnd=emojiSelStart;
-      const rememberEmojiSelection=()=>{emojiSelStart=commentInput.selectionStart??commentInput.value.length;emojiSelEnd=commentInput.selectionEnd??emojiSelStart};
-      ['click','keyup','select','input'].forEach(type=>commentInput.addEventListener(type,rememberEmojiSelection));
-      emojiPicker.innerHTML=storyEmojis.map(x=>`<button type="button" data-story-emoji="${x}">${x}</button>`).join('');
-      emojiBtn.addEventListener('pointerdown',e=>e.preventDefault(),{passive:false});
-      emojiBtn.onclick=()=>{
-        const opening=emojiPicker.hidden;
-        if(opening){
-          rememberEmojiSelection();
-          if(document.activeElement===commentInput)commentInput.blur();
-          emojiPicker.hidden=false;
-        }else emojiPicker.hidden=true;
-      };
-      emojiPicker.addEventListener('pointerdown',e=>{if(e.target.closest('[data-story-emoji]'))e.preventDefault()},{passive:false});
-      emojiPicker.onclick=e=>{
-        const b=e.target.closest('[data-story-emoji]');if(!b)return;
-        const start=Math.min(emojiSelStart,commentInput.value.length),end=Math.min(emojiSelEnd,commentInput.value.length);
-        commentInput.value=commentInput.value.slice(0,start)+b.dataset.storyEmoji+commentInput.value.slice(end);
-        const pos=start+b.dataset.storyEmoji.length;emojiSelStart=emojiSelEnd=pos;
-        try{commentInput.setSelectionRange(pos,pos)}catch{}
-        emojiPicker.hidden=false;
-      };
-    }
+    const emojiPicker=modal.querySelector('#storyEmojiPicker');
+    window.avCommentEmoji?.(emojiPicker,modal.querySelector('#storyEmojiBtn'),commentInput);
     modal.querySelector('#storyCommentForm').onsubmit=async e=>{e.preventDefault();if(!currentUser){toast('Şərh yazmaq üçün giriş edin.','info');return}const body=commentInput.value.trim();if(!body)return;const {error}=await sb.from('story_comments').insert({story_id:s.id,user_id:currentUser.id,body});if(error)toast(error.message,'error');else{commentInput.value='';if(emojiPicker)emojiPicker.hidden=true;await loadSocial();commentsRoot.scrollTop=commentsRoot.scrollHeight;holdStory()}};
     commentsRoot.onclick=async e=>{const del=e.target.closest('[data-story-delete]'),edit=e.target.closest('[data-story-edit]');if(del){const ok=await uiDialog({title:'Şərhi sil',message:'Bu şərh silinsin?',confirmText:'Sil'});if(!ok)return;let q=sb.from('story_comments').delete().eq('id',del.dataset.storyDelete);if(s.user_id!==currentUser?.id)q=q.eq('user_id',currentUser?.id||'');const {error}=await q;if(error)toast(error.message,'error');else await loadSocial()}if(edit){const row=edit.closest('.story-comment'),old=row?.querySelector('p')?.textContent||'';const text=await uiDialog({title:'Şərhi redaktə et',message:'Şərhi dəyişin:',input:true,inputValue:old,confirmText:'Yadda saxla'});if(text===null||!String(text).trim())return;const {error}=await sb.from('story_comments').update({body:String(text).trim(),edited_at:new Date().toISOString()}).eq('id',edit.dataset.storyEdit).eq('user_id',currentUser.id);if(error)toast(error.message,'error');else await loadSocial()}};
     await loadSocial();

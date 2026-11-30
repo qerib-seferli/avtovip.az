@@ -1,9 +1,9 @@
-body[data-page="messages"] #chatEmojiPicker:not([hidden]) {
-  --emoji-row: 36px;
+:is(body[data-page="messages"] #chatEmojiPicker, .av-comment-emoji-panel):not([hidden]) {
+  --emoji-row: var(--av-emoji-cell-height, 36px);
   --emoji-scroll-thumb: var(--accent, #e73548);
   position: absolute;
-  inset: auto auto calc(100% + 8px) 0;
-  z-index: 120;
+  inset: auto auto var(--av-emoji-bottom, calc(100% + 8px)) var(--av-emoji-left, 0);
+  z-index: var(--av-emoji-layer, 120);
   display: block;
   box-sizing: border-box;
   width: min(370px, calc(100vw - 36px));
@@ -14,7 +14,7 @@ body[data-page="messages"] #chatEmojiPicker:not([hidden]) {
   box-shadow: var(--shadow);
 }
 
-#chatEmojiPicker[hidden] { display: none; }
+:is(#chatEmojiPicker, .av-comment-emoji-panel)[hidden] { display: none; }
 
 .av-emoji-categories, .av-emoji-grid {
   display: grid;
@@ -40,7 +40,7 @@ body[data-page="messages"] #chatEmojiPicker:not([hidden]) {
   scrollbar-color: var(--emoji-scroll-thumb) var(--surface-2);
 }
 
-#chatEmojiPicker button {
+:is(#chatEmojiPicker, .av-comment-emoji-panel) button {
   appearance: none;
   display: grid;
   place-items: center;
@@ -57,16 +57,16 @@ body[data-page="messages"] #chatEmojiPicker:not([hidden]) {
   cursor: pointer;
 }
 
-#chatEmojiPicker .av-emoji-categories button { font-size: clamp(15px, 4.8vw, 20px); }
+:is(#chatEmojiPicker, .av-comment-emoji-panel) .av-emoji-categories button { font-size: clamp(15px, 4.8vw, 20px); }
 
-#chatEmojiPicker button[aria-pressed="true"] {
+:is(#chatEmojiPicker, .av-comment-emoji-panel) button[aria-pressed="true"] {
   background: var(--surface-2);
   border-bottom-color: var(--emoji-scroll-thumb);
 }
 
-#chatEmojiPicker button:hover { background: var(--surface-2); }
+:is(#chatEmojiPicker, .av-comment-emoji-panel) button:hover { background: var(--surface-2); }
 
-#chatEmojiPicker :focus-visible {
+:is(#chatEmojiPicker, .av-comment-emoji-panel) :focus-visible {
   outline: 2px solid var(--emoji-scroll-thumb);
   outline-offset: -2px;
 }
@@ -75,4 +75,17 @@ body[data-page="messages"] #chatEmojiPicker:not([hidden]) {
   .av-emoji-scroll::-webkit-scrollbar { width: 7px; }
   .av-emoji-scroll::-webkit-scrollbar-track { background: var(--surface-2); }
   .av-emoji-scroll::-webkit-scrollbar-thumb { background: var(--emoji-scroll-thumb); border-radius: 8px; }
+}
+
+.av-comment-emoji-panel:not([hidden]) { --av-emoji-layer: 110; max-width: calc(100% - 20px); }
+:is(.av-feed-emoji-panel, .av-explore-emoji-panel):not([hidden]) {
+  --av-emoji-bottom: calc(66px + env(safe-area-inset-bottom));
+  --av-emoji-left: 10px;
+}
+.av-story-emoji-panel:not([hidden]) { max-width: 100%; }
+.av-post-comments-card:has(> .av-comment-emoji-panel:not([hidden])) {
+  min-height: min(282px, 76dvh);
+}
+@media (max-height: 520px) {
+  .av-comment-emoji-panel:not([hidden]) { --av-emoji-cell-height: 28px; }
 }

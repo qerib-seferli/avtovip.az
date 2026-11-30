@@ -1,7 +1,10 @@
-const CACHE = 'avtovip-shell-e80790c2603a';
+const CACHE = 'avtovip-shell-75a1183cbfcd';
 const STATIC = [
-  "./assets/css/chat-emoji.css?av=4053f95726e5",
-  "./assets/js/chat-emoji.js?av=c4c9464ad567",
+  "./assets/js/feed-v20.js?av=5b611dfb2c00",
+  "./assets/js/social.js?av=3623e7a38800",
+  "./assets/js/app.js?av=2e313bf86cc4",
+  "./assets/css/chat-emoji.css?av=214056f56358",
+  "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
   "./admin/js/admin.js?av=62bb5103387d",
