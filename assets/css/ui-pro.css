@@ -3703,3 +3703,16 @@ body[data-page="messages"] :is(.chat-media-open,.av-chat-video-wrap):has(.chat-m
 @media(max-width:900px){
   body[data-page="messages"] .chat-head>.chat-listing-topic{flex:0 0 100%;max-width:none;width:100%}
 }
+
+body[data-page="messages"] #chatEmojiPicker:not([hidden]){
+  max-height:min(34dvh,240px);overflow-y:auto;overscroll-behavior:contain;
+}
+@media(pointer:coarse){
+  body[data-page="messages"] #chatEmojiPicker button{min-width:28px;min-height:36px}
+}
+
+#settingsPolicies{display:grid;gap:7px}
+#settingsPolicies h3{margin:0 0 3px}
+#settingsPolicies details{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+#settingsPolicies summary{padding:11px 12px;font-weight:700;cursor:pointer}
+#settingsPolicies p{margin:0;padding:0 12px 12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}

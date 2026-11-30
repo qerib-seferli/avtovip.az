@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-1a9e1438e7e5';
+const CACHE = 'avtovip-shell-08509f293d19';
 const STATIC = [
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
@@ -9,6 +9,7 @@ const STATIC = [
   "./assets/css/places/places.css?av=cf70c7430ebe",
   "./assets/css/profile-final.css?av=84a2b26d2a85",
   "./assets/css/ui-pro.css?av=f707894a1bf6",
+  "./assets/css/ui-pro.css?av=85a1bf9aa620",
   "./assets/css/vehicle-categories.css?av=996c2945047b",
   "./assets/data/places/categories.js?av=a4cbb381928a",
   "./assets/img/brand/icon-192.png",
@@ -16,6 +17,7 @@ const STATIC = [
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
   "./assets/js/app.js?av=1fffba9e7c4d",
+  "./assets/js/app.js?av=5b51cc4afcb3",
   "./assets/js/feed-v20.js?av=33b140eb9506",
   "./assets/js/international.js?av=b06bfa5e6395",
   "./assets/js/patch11.js?av=d50b31fd410a",
@@ -32,6 +34,7 @@ const STATIC = [
 ];
 const scope = self.registration.scope;
 const shellUrls = new Set([
+  "./assets/js/settings-policies.js?av=e225eb0a42ac",
   "./ayarlar.html",
   "./elan-ver.html",
   "./elan.html",
