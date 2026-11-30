@@ -115,20 +115,60 @@
     if(error||!data?.session?.access_token)throw new Error('R2 üçün aktiv giriş tələb olunur');
     return data.session.access_token;
   }
-  async function r2Upload(file,category,jwt,onProgress){
+  let messageMediaRefresh = null;
+  async function withMessageMediaSession(request, expectedUserId) {
+    const { data, error } = await client.auth.getSession();
+    const session = data?.session;
+    const userId = session?.user?.id;
+    if (error || !session?.access_token || !userId || (expectedUserId && expectedUserId !== userId)) {
+      throw new Error('R2 üçün aktiv giriş tələb olunur');
+    }
+
+    const first = await request(session.access_token);
+    if (first.status !== 401) return first;
+
+    const { data: latest } = await client.auth.getSession();
+    const current = latest?.session;
+    if (current?.user?.id !== userId || !current.access_token) return first;
+
+    let retryToken = current.access_token;
+    if (retryToken === session.access_token) {
+      if (messageMediaRefresh?.userId !== userId || messageMediaRefresh?.token !== retryToken) {
+        const pending = { userId, token: retryToken };
+        pending.result = client.auth.refreshSession()
+          .then(({ data: refreshed, error: refreshError }) => {
+            const next = refreshed?.session;
+            return !refreshError && next?.user?.id === userId ? next.access_token : null;
+          }).catch(() => null);
+        messageMediaRefresh = pending;
+        setTimeout(() => {
+          if (messageMediaRefresh === pending) messageMediaRefresh = null;
+        }, 15000);
+      }
+      retryToken = await messageMediaRefresh.result;
+    }
+
+    if (!retryToken || retryToken === session.access_token) return first;
+    const { data: verified } = await client.auth.getSession();
+    if (verified?.session?.user?.id !== userId || verified.session.access_token !== retryToken) return first;
+    return request(retryToken);
+  }
+
+  async function r2Upload(file,category,jwt,onProgress,userId){
     const url = `${R2_API}/v1/media?category=${encodeURIComponent(category)}`;
-    const result = onProgress ? await new Promise((resolve,reject)=>{
+    const request = token => onProgress ? new Promise((resolve,reject)=>{
       const upload = new XMLHttpRequest();
       upload.open('POST',url);
       upload.responseType = 'json';
-      upload.setRequestHeader('Authorization',`Bearer ${jwt}`);
+      upload.setRequestHeader('Authorization',`Bearer ${token}`);
       upload.setRequestHeader('Content-Type',file.type);
       upload.upload.onprogress = event => {if(event.lengthComputable&&event.total)onProgress(event.loaded/event.total)};
       upload.onload = () => resolve({status:upload.status,ok:upload.status>=200&&upload.status<300,data:upload.response});
       upload.onerror = upload.onabort = () => reject(new Error('R2 upload interrupted'));
       upload.send(file);
-    }) : await fetch(url,{method:'POST',headers:{Authorization:`Bearer ${jwt}`,'Content-Type':file.type},body:file})
+    }) : fetch(url,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':file.type},body:file})
       .then(async response=>({status:response.status,ok:response.ok,data:await response.json().catch(()=>null)}));
+    const result = category === 'message' ? await withMessageMediaSession(request,userId) : await request(jwt);
     const {data}=result;
     if(!result.ok||!data?.id||!data.url)throw new Error(data?.error||`R2 upload HTTP ${result.status}`);
     return {path:`r2:${data.id}`,url:data.url,provider:'r2',mediaId:data.id};
@@ -367,11 +407,11 @@
   // Caller must revoke returned object URL when the preview is closed.
   // Download private R2 media with the same authenticated endpoint as previews.
   // Do not place access tokens in query strings, download links or browser history.
-  async function downloadR2Media(mediaUrl){
+  async function downloadR2Media(mediaUrl, { message = false } = {}){
     const match=R2_URL_RE.exec(String(mediaUrl||''));
     if(!match)throw new Error('Invalid R2 media URL');
-    const jwt=await r2Token();
-    const response=await fetch(mediaUrl,{headers:{Authorization:`Bearer ${jwt}`},cache:'no-store'});
+    const request = jwt => fetch(mediaUrl,{headers:{Authorization:`Bearer ${jwt}`},cache:'no-store'});
+    const response = message ? await withMessageMediaSession(request) : await request(await r2Token());
     if(!response.ok)throw new Error(`Media download failed (${response.status})`);
     const declared=Number(response.headers.get('Content-Length'));
     if(declared>50*1024*1024)throw new Error('Media exceeds 50 MB');
@@ -380,12 +420,12 @@
     return {blob,filename:`avtovip-${match[1]}.${blob.type.includes('video/mp4')?'mp4':blob.type.includes('video/webm')?'webm':blob.type.includes('png')?'png':blob.type.includes('webp')?'webp':blob.type.includes('gif')?'gif':'jpg'}`};
   }
 
-  async function privateR2ObjectUrl(mediaUrl){
+  async function privateR2ObjectUrl(mediaUrl, { message = false } = {}){
     const m=R2_URL_RE.exec(String(mediaUrl||''));
     if(!m)throw new Error('Invalid R2 media URL');
-    const jwt=await r2Token();
-    const response=await fetch(mediaUrl,{headers:{Authorization:`Bearer ${jwt}`},cache:'no-store'});
-    if(!response.ok)throw new Error(`Private media access failed (${response.status})`);
+    const request = jwt => fetch(mediaUrl,{headers:{Authorization:`Bearer ${jwt}`},cache:'no-store'});
+    const response = message ? await withMessageMediaSession(request) : await request(await r2Token());
+    if(!response.ok)throw Object.assign(new Error(`Private media access failed (${response.status})`),{httpStatus:response.status});
     const declared=Number(response.headers.get('Content-Length'));
     if(declared>50*1024*1024)throw new Error('Private media exceeds 50 MB');
     const blob=await response.blob();
@@ -421,6 +461,7 @@
       if(file.size>50*1024*1024)throw new Error('R2 fayl ölçüsü maksimum 50 MB ola bilər.');
       if(!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'].includes(file.type))
         throw new Error('R2 bu media formatını qəbul etmir.');
+      if(category==='message')return r2Upload(file,category,null,onProgress,userId);
       const {data}=await client.auth.getSession();
       if(data?.session?.user?.id!==userId)throw new Error('R2 istifadəçi təsdiqi uğursuz oldu.');
       return r2Upload(file,category,data.session.access_token,onProgress);

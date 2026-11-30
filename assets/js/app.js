@@ -10,11 +10,23 @@
   // Authenticated R2 URLs cannot be used directly as <img>/<video> sources.
   // Keep blob URLs only while their owning viewer is alive; never expose JWTs in URLs.
   const privateMediaUrls = new Map();
+  const chatMediaAuthFailures = new Map();
   const privateMediaPattern = /^https:\/\/avtovip-media-api\.seferovqerib09\.workers\.dev\/v1\/media\/[0-9a-f-]{36}$/i;
   async function resolvePrivateMedia(url){
     if(!privateMediaPattern.test(String(url||'')))return url;
+    const message=document.body?.dataset.page==='messages';
+    const blockedUntil=chatMediaAuthFailures.get(url);
+    if(message&&blockedUntil>Date.now())throw Object.assign(new Error('Private media access failed (401)'),{httpStatus:401,muted:true});
+    chatMediaAuthFailures.delete(url);
     if(!privateMediaUrls.has(url)){
-      const pending=db.privateR2ObjectUrl(url).catch(error=>{privateMediaUrls.delete(url);throw error});
+      const pending=db.privateR2ObjectUrl(url,{message}).catch(error=>{
+        privateMediaUrls.delete(url);
+        if(message&&error.httpStatus===401){
+          chatMediaAuthFailures.set(url,Date.now()+15000);
+          setTimeout(()=>{if(chatMediaAuthFailures.get(url)<=Date.now())chatMediaAuthFailures.delete(url)},15000);
+        }
+        throw error;
+      });
       privateMediaUrls.set(url,pending);
     }
     return privateMediaUrls.get(url);
@@ -34,7 +46,7 @@
       if(el.isConnected)el.src=url;
     }catch(error){
       delete el.dataset.mediaHydrated;
-      console.warn('[AvtoVIP chat media]',error);
+      if(!error.muted)console.warn('[AvtoVIP chat media]',error);
     }
   }
   const chatMediaObserver=new IntersectionObserver(entries=>{
@@ -2871,7 +2883,7 @@
         const item=items[index];try{
           let blob,filename;
           if(privateMediaPattern.test(item.url)){
-            ({blob,filename}=await db.downloadR2Media(item.url));
+            ({blob,filename}=await db.downloadR2Media(item.url,{message:true}));
           }else{
             const u=new URL(item.url,location.href);
             const marker='/storage/v1/object/public/chat-media/';
