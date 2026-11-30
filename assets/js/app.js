@@ -983,26 +983,59 @@
   }
   function renderThemeIcon(){const b=$('#themeBtn');if(b)b.innerHTML=`<i class="fa-solid ${document.documentElement.dataset.theme==='dark'?'fa-sun':'fa-moon'}"></i>`}
   function initBottomNav(){ const map={home:'home',explore:'explore',favorites:'explore',messages:'messages',profile:'profile','create-listing':'create','create-story':'create',detail:'home',compare:'explore'}; $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===map[page])); }
-  let messageBadgeTask=null, messageBadgeDirty=false;
+  let messageBadgeTask=null, messageBadgeDirty=false, messageBadgeOwner=null;
+  const messageBadgeCache='avtovip-message-badge';
+  const unreadMessageLabels={az:'Oxunmamış mesajlar',en:'Unread messages',ru:'Непрочитанные сообщения',tr:'Okunmamış mesajlar',ka:'წაუკითხავი შეტყობინებები'};
+  function messageBadges(){
+    return $$(':is(.bottom-nav,.side-nav) a:is([data-nav="messages"],[href="mesajlar.html"])').map(link=>{
+      let badge=link.querySelector('[id="messageBadge"],[data-message-nav-badge]');
+      if(!badge){
+        badge=document.createElement('b');
+        badge.dataset.messageNavBadge='';
+        badge.hidden=true;
+        link.append(badge);
+      }
+      return badge;
+    });
+  }
+  function paintMessageBadge(count){
+    for(const badge of messageBadges()){
+      badge.textContent=count>99?'99+':count||'';
+      badge.hidden=!count;
+      badge.setAttribute('aria-label',`${unreadMessageLabels[lang]||unreadMessageLabels.az}: ${count}`);
+    }
+  }
   function updateMessageBadge(){
-    if(!currentUser||!$('#messageBadge'))return;
+    const uid=currentUser?.id;
+    if(!messageBadges().length)return;
+    if(!uid){messageBadgeOwner=null;paintMessageBadge(0);return}
+    if(messageBadgeOwner!==uid){
+      messageBadgeOwner=uid;
+      let cached;
+      try{cached=JSON.parse(sessionStorage.getItem(messageBadgeCache))}catch{}
+      paintMessageBadge(cached?.uid===uid&&Number.isSafeInteger(cached.count)&&cached.count>=0?cached.count:0);
+    }
     messageBadgeDirty=true;
     if(messageBadgeTask)return messageBadgeTask;
-    const uid=currentUser.id;
     messageBadgeTask=(async()=>{
       while(messageBadgeDirty&&currentUser?.id===uid){
         messageBadgeDirty=false;
         const {count,error}=await sb.from('messages').select('id',{count:'exact',head:true})
           .eq('receiver_id',uid).eq('is_read',false).is('deleted_at',null);
-        if(error||currentUser?.id!==uid)continue;
-        for(const badge of $$('[id="messageBadge"]')){
-          badge.textContent=count>99?'99+':count||'';
-          badge.hidden=!count;
-        }
+        if(error||currentUser?.id!==uid||count==null)continue;
+        paintMessageBadge(count);
+        try{sessionStorage.setItem(messageBadgeCache,JSON.stringify({uid,count}))}catch{}
       }
     })().catch(error=>console.warn('[AvtoVIP message badge]',error)).finally(()=>{messageBadgeTask=null;if(messageBadgeDirty)updateMessageBadge()});
     return messageBadgeTask;
   }
+
+  window.addEventListener('avtovip:language',()=>{
+    const label=unreadMessageLabels[lang]||unreadMessageLabels.az;
+    for(const badge of messageBadges()){
+      if(!badge.hidden)badge.setAttribute('aria-label',`${label}: ${badge.textContent}`);
+    }
+  });
 
   function startMessageRealtime(uid,onMessage=()=>{},onReaction=()=>{},catchUp=()=>{}){
     let channel,reconnect,poll,closed=false,connected=false;

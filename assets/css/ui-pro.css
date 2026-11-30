@@ -3677,11 +3677,18 @@ body[data-page="messages"] .chat-head{flex-wrap:wrap}
 .chat-listing-card small{color:var(--muted)}
 .bubble>.chat-listing-card{margin-bottom:5px}
 
-:is(.bottom-nav,.side-nav,[data-nav="messages"]) [id="messageBadge"]:not([hidden]){
+:is(.bottom-nav,.side-nav,[data-nav="messages"]) :is([id="messageBadge"],[data-message-nav-badge]):not([hidden]){
   display:grid!important;place-items:center;background:#ed344b!important;color:#fff!important;
   border:none!important;border-radius:999px;z-index:3;font-weight:800;
 }
-[id="messageBadge"][hidden]{display:none!important}
+a:has(>[data-message-nav-badge]){position:relative}
+[data-message-nav-badge]{position:absolute;right:8px;top:2px;height:16px;min-width:16px;padding:0 4px;font-size:10px;line-height:1}
+:is([id="messageBadge"],[data-message-nav-badge])[hidden]{display:none!important}
+.explore-comment-dialog{margin:auto;color:var(--text);max-height:90dvh}
+.explore-comment-dialog::backdrop{background:rgba(0,0,0,.58)}
+.explore-comment-dialog .av-post-comment-actions{justify-content:flex-end}
+.explore-comment-dialog [role="alert"]{color:var(--text);overflow-wrap:anywhere}
+
 body[data-page="messages"] .chat-listing-topic{
   position:relative;display:block;min-width:0;max-width:min(100%,360px);
 }

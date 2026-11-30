@@ -241,10 +241,19 @@
     button.setAttribute('aria-pressed',String(!active));
     button.querySelector('i').className=`fa-${active?'regular':'solid'} fa-bookmark`;
   })}catch(error){console.warn('[AvtoVIP explore save]',error)}finally{save.disabled=false}}}
+  const exploreCommentCopy={
+    az:['Redaktə et','Sil','Şərhi redaktə et','Bu şərh silinsin?','Yadda saxla','Ləğv et','Şərhi dəyişmək alınmadı.','Bağla','Şərhi yazın'],
+    en:['Edit','Delete','Edit comment','Delete this comment?','Save','Cancel','Could not change the comment.','Close','Enter your comment'],
+    ru:['Редактировать','Удалить','Редактировать комментарий','Удалить этот комментарий?','Сохранить','Отмена','Не удалось изменить комментарий.','Закрыть','Введите комментарий'],
+    tr:['Düzenle','Sil','Yorumu düzenle','Bu yorum silinsin mi?','Kaydet','İptal','Yorum değiştirilemedi.','Kapat','Yorumunuzu yazın'],
+    ka:['რედაქტირება','წაშლა','კომენტარის რედაქტირება','წაიშალოს ეს კომენტარი?','შენახვა','გაუქმება','კომენტარის შეცვლა ვერ მოხერხდა.','დახურვა','შეიყვანეთ კომენტარი']
+  };
   async function openComments(id){
+    const ownerId=me?.id;
+    const [editLabel,deleteLabel,editTitle,deleteTitle,saveLabel,cancelLabel,failedLabel,closeLabel,editInputLabel]=exploreCommentCopy[lang()]||exploreCommentCopy.az;
     let m=$('#commentsModal');if(m)m.remove();
     m=document.createElement('div');m.id='commentsModal';m.className='av-post-comments-modal explore-post-comments';
-    m.innerHTML=`<div class="av-post-comments-card explore-comments-card"><header><strong>${L().comments}</strong><button type="button" class="modal-close" aria-label="Bağla">×</button></header><div class="av-post-comments-list comments-list"></div>${me?`<div class="av-explore-emoji-panel" hidden></div><form class="av-post-comments-form explore-comment-form" novalidate><div class="explore-comment-compose"><button class="av-comment-emoji explore-comment-emoji-btn" type="button" aria-label="İfadələr"><i class="fa-regular fa-face-smile"></i></button><input maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="${L().comment}"></div><button type="submit" class="explore-comment-send" aria-label="Göndər"><i class="fa-solid fa-paper-plane"></i></button></form>`:''}</div>`;
+    m.innerHTML=`<div class="av-post-comments-card explore-comments-card"><header><strong>${L().comments}</strong><button type="button" class="modal-close" aria-label="${esc(closeLabel)}">×</button></header><div class="av-post-comments-list comments-list"></div>${me?`<div class="av-explore-emoji-panel" hidden></div><form class="av-post-comments-form explore-comment-form" novalidate><div class="explore-comment-compose"><button class="av-comment-emoji explore-comment-emoji-btn" type="button" aria-label="İfadələr"><i class="fa-regular fa-face-smile"></i></button><input maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="${L().comment}"></div><button type="submit" class="explore-comment-send" aria-label="Göndər"><i class="fa-solid fa-paper-plane"></i></button></form>`:''}</div>`;
     document.body.append(m);document.documentElement.classList.add('modal-open','av-comments-open');
     m.addEventListener('touchmove',e=>{if(!e.target.closest('.av-post-comments-card'))e.preventDefault();e.stopPropagation()},{passive:false});
     m.addEventListener('wheel',e=>{if(e.target.closest('.av-post-comments-card'))e.stopPropagation()},{passive:true});
@@ -256,8 +265,51 @@
     m.querySelector('.modal-close').onclick=e=>{e.preventDefault();e.stopPropagation();close()};
     m.onclick=e=>{if(e.target===m){e.preventDefault();close()}};
     const list=m.querySelector('.comments-list');
-    const fmt=v=>{if(!v)return'';try{const d=new Date(v);if(!Number.isFinite(d.getTime()))return'';return new Intl.DateTimeFormat('az-AZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}catch{return''}};
-    async function load(){const {data}=await sb.from('listing_comments').select('*').eq('listing_id',id).order('created_at',{ascending:true}).limit(100);const u=[...new Set((data||[]).map(x=>x.user_id))];let ps={};if(u.length){const {data:p}=await sb.from('users').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',u);(p||[]).forEach(x=>ps[x.id]=x)}list.innerHTML=(data||[]).length?(data||[]).map(c=>{const p=ps[c.user_id]||{},tier=p.membership_tier||'free',tierIcon=tier==='vip'?'<i class="fa-solid fa-crown comment-avatar-crown"></i>':tier==='premium'?'<i class="fa-solid fa-gem comment-avatar-gem"></i>':'';return `<div class="comment-row av-post-comment"><a class="comment-avatar-shell ${tier}${avatarVerifiedClass(p?.is_verified)}" href="user.html?id=${c.user_id}"><img src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierIcon}</a><div class="comment-main"><div class="comment-meta"><a href="user.html?id=${c.user_id}"><strong>${verifiedIcon(p)}<span class="comment-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||L().user)}</span></strong></a><time>${esc(fmt(c.created_at))}</time></div><p>${esc(c.body)}</p></div></div>`}).join(''):`<div class="empty-notice">${L().noComments}</div>`}
+    async function load(){const {data}=await sb.from('listing_comments').select('*').eq('listing_id',id).order('created_at',{ascending:true}).limit(100);const u=[...new Set((data||[]).map(x=>x.user_id))];let ps={};if(u.length){const {data:p}=await sb.from('users').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',u);(p||[]).forEach(x=>ps[x.id]=x)}list.innerHTML=(data||[]).length?(data||[]).map(c=>{const p=ps[c.user_id]||{},tier=p.membership_tier||'free',tierIcon=tier==='vip'?'<i class="fa-solid fa-crown comment-avatar-crown"></i>':tier==='premium'?'<i class="fa-solid fa-gem comment-avatar-gem"></i>':'';return `<div class="comment-row av-post-comment" data-explore-comment-id="${esc(c.id)}"><a class="comment-avatar-shell ${tier}${avatarVerifiedClass(p?.is_verified)}" href="user.html?id=${c.user_id}"><img src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierIcon}</a><div class="comment-main"><div class="comment-meta"><a href="user.html?id=${c.user_id}"><strong>${verifiedIcon(p)}<span class="comment-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||L().user)}</span></strong></a><time>${esc(fmtDate(c.created_at))}</time></div><p>${esc(c.body)}</p>${ownerId===c.user_id?`<div class="av-post-comment-actions"><button type="button" data-explore-comment-action="edit">${esc(editLabel)}</button><button type="button" data-explore-comment-action="delete">${esc(deleteLabel)}</button></div>`:''}</div></div>`}).join(''):`<div class="empty-notice">${L().noComments}</div>`}
+    list.addEventListener('click',event=>{
+      const button=event.target.closest('[data-explore-comment-action]');
+      if(!button||!ownerId||me?.id!==ownerId||m.querySelector('dialog[open]'))return;
+      const row=button.closest('[data-explore-comment-id]');
+      if(!row)return;
+      const editing=button.dataset.exploreCommentAction==='edit';
+      const dialog=document.createElement('dialog');
+      dialog.className='av-comment-dialog-card explore-comment-dialog';
+      dialog.setAttribute('aria-labelledby','exploreCommentTitle');
+      dialog.innerHTML=`<strong id="exploreCommentTitle">${esc(editing?editTitle:deleteTitle)}</strong>
+        ${editing?`<textarea maxlength="500" aria-label="${esc(editInputLabel)}"></textarea>`:''}
+        <p role="alert" hidden></p><div><button type="button" data-cancel>${esc(cancelLabel)}</button>
+        <button type="button" class="primary">${esc(editing?saveLabel:deleteLabel)}</button></div>`;
+      const input=dialog.querySelector('textarea');
+      if(input)input.value=row.querySelector('p').textContent;
+      const confirm=dialog.querySelector('.primary');
+      const status=dialog.querySelector('[role="alert"]');
+      dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+      dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+      confirm.onclick=async()=>{
+        const body=input?.value.trim();
+        if(editing&&!body){input.focus();return}
+        confirm.disabled=true;
+        try{
+          const table=sb.from('listing_comments');
+          const {data,error}=await (editing?table.update({body}):table.delete())
+            .eq('id',row.dataset.exploreCommentId).eq('listing_id',id).eq('user_id',ownerId).select('id').maybeSingle();
+          if(error||!data)throw error||new Error(failedLabel);
+          if(!editing){
+            const counter=document.querySelector(`[data-comments="${CSS.escape(String(id))}"] b`);
+            if(counter)counter.textContent=String(Math.max(0,(Number(counter.textContent)||0)-1));
+          }
+          if(!closed){
+            dialog.close();
+            await load();
+          }
+        }catch{
+          status.textContent=failedLabel;
+          status.hidden=false;
+        }finally{confirm.disabled=false}
+      };
+      m.append(dialog);
+      dialog.showModal();
+    });
     await load();
     const form=m.querySelector('.explore-comment-form'),input=form?.querySelector('input');
     window.avCommentEmoji?.(m.querySelector('.av-explore-emoji-panel'),m.querySelector('.explore-comment-emoji-btn'),input);
