@@ -3034,3 +3034,13 @@ body[data-page="profile"] #myPlacesList>.my-place-card .place-card-actions>.btn{
    height:24px!important;min-height:24px!important;max-height:24px!important;
  }
 }
+
+body[data-page="profile"] .pf-detail-person > .pf-detail-avatar > img{
+  min-width:0!important;min-height:0!important;aspect-ratio:1;object-fit:cover;object-position:center
+}
+body[data-page="profile"] .pf-detail-person > .pf-detail-avatar:not(.vip,.premium) > img{
+  width:40px!important;height:40px!important
+}
+body[data-page="profile"] .pf-detail-person > .pf-detail-avatar:is(.vip,.premium) > img{
+  width:72%!important;height:72%!important
+}

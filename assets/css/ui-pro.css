@@ -3645,3 +3645,21 @@ body[data-page="create-listing"] .listing-specialist-identifier input{width:100%
 .vin-result-dialog dd{margin:0}
 .vin-result-dialog a,.av-comment-author:hover{text-decoration:underline}
 .av-comment-author{color:inherit}
+
+body[data-page="messages"] .conversation-item[hidden],
+.public-content-panel [data-public-pane][hidden]{display:none!important}
+.public-content-panel{touch-action:pan-y pinch-zoom}
+body[data-page="messages"] .av-message-tools button{position:relative}
+body[data-page="messages"] .av-message-tools button[data-has-unread="true"]::after{
+  content:"";position:absolute;inset:4px 4px auto auto;width:6px;height:6px;
+  border-radius:50%;background:#31ed87;box-shadow:0 0 6px #31ed87;
+  animation:av-chat-unread 1.4s ease-in-out infinite alternate
+}
+@keyframes av-chat-unread{from{opacity:.5}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  body[data-page="messages"] .av-message-tools button[data-has-unread="true"]::after{animation:none}
+}
+body[data-page="messages"] .chat-media[data-private-media]:not([src]){
+  min-height:110px;aspect-ratio:16/9;background:var(--surface-2)
+}
+body[data-page="explore"] .explore-actions button[data-save].active{color:var(--brand)!important}
