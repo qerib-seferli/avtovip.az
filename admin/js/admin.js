@@ -35,7 +35,7 @@
     return keys[value]?T(keys[value]):String(value||'—');
   };
   const NAV=[['dashboard','fa-chart-pie','dashboard'],['listings','fa-car','listings'],['users','fa-users','users'],['stories','fa-circle-play','stories'],['places','fa-location-dot','places'],['posts','fa-images','posts'],['payments','fa-credit-card','payments'],['reports','fa-flag','reports']];
-  function renderNav(){const h=NAV.map(([id,ic,key])=>`<button data-admin-tab="${id}" class="${id===currentTab?'active':''}"><i class="fa-solid ${ic}"></i>${T(key)}</button>`).join('');$('#adminNav').innerHTML=h;$('#adminMobileNav').innerHTML=h;$$('[data-admin-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.adminTab))}
+  function renderNav(){const h=NAV.map(([id,ic,key])=>`<button type="button" data-admin-tab="${id}" aria-pressed="${id===currentTab}" class="${id===currentTab?'active':''}"><i class="fa-solid ${ic}" aria-hidden="true"></i><span>${T(key)}</span></button>`).join('');$('#adminNav').innerHTML=h;$('#adminMobileNav').innerHTML=h;$$('[data-admin-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.adminTab))}
   function showTab(id){currentTab=id;$$('.admin-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));renderNav();window.scrollTo(0,0);loadTab(id)}
   function translateStatic(){document.documentElement.lang=lang();
     const l=lang(),dict={
@@ -53,6 +53,8 @@
     }[l];
     if(translated)labels.forEach((label,i)=>dict[label]=translated[i]);
     const walletOption=$('#paymentStatus option[value=wallet]');if(walletOption)walletOption.textContent=panelText(6);
+    const siteLabel=$('#adminSiteLabel');
+    if(siteLabel){siteLabel.textContent=({az:'Sayta bax',en:'View site',ru:'На сайт',tr:'Siteye git',ka:'საიტზე გადასვლა'})[l]||'View site';siteLabel.parentElement.setAttribute('aria-label',siteLabel.textContent)}
     const placeSearch=$('#placeAdminSearch');
     if(placeSearch)placeSearch.placeholder=({az:'Məkan, şəhər, ölkə…',en:'Place, city, country…',ru:'Место, город, страна…',tr:'Mekân, şehir, ülke…',ka:'ადგილი, ქალაქი, ქვეყანა…'})[l]||'';
     $$('h1,h2,h3,p,button,a,option,th,strong,small,#adminGate').forEach(el=>{if(el.children.length)return;const raw=el.dataset.adminOriginal||(el.dataset.adminOriginal=el.textContent.trim());if(el.dataset.adminKey)el.textContent=T(el.dataset.adminKey);else if(el.hasAttribute('data-refresh'))el.textContent=T('refresh');else el.textContent=dict[raw]||raw});
@@ -167,7 +169,7 @@
     });
     const [{data:pending},{data:users},{data:payments}]=await Promise.all([sb.from('elanlar').select('id,brand,model,year,created_at').eq('status','pending').order('created_at',{ascending:false}).limit(5),sb.from('users').select('id,name,surname,email,created_at,status,is_verified,avatar_url').order('created_at',{ascending:false}).limit(5),sb.from('payment_requests').select('id,target_type,amount,currency,status,created_at').order('created_at',{ascending:false}).limit(5)]);
     $('#dashboardPending').innerHTML=(pending||[]).map(x=>`<div class="admin-activity"><a href="../elan.html?id=${x.id}" target="_blank"><strong>${esc(x.brand)} ${esc(x.model)}</strong> ${x.year||''}</a><span>${date(x.created_at)}</span></div>`).join('')||`<div class="muted">${T('noResult')}</div>`;
-    $('#dashboardUsers').innerHTML=(users||[]).map(x=>`<div class="admin-activity"><div>${profileLink(x)}<small>${esc(x.status||'active')}</small></div><span>${date(x.created_at)}</span></div>`).join('')||`<div class="muted">${T('noResult')}</div>`;
+    $('#dashboardUsers').innerHTML=(users||[]).map(x=>`<div class="admin-activity"><div>${profileLink(x)}<small>${esc(localizedStatus(x.status||'active'))}</small></div><span>${date(x.created_at)}</span></div>`).join('')||`<div class="muted">${T('noResult')}</div>`;
     $('#dashboardPayments').innerHTML=(payments||[]).map(x=>`<div class="admin-activity"><div><strong>${esc(serviceLabel(x.target_type))}</strong><small>${money(x.amount,x.currency)}</small></div><span class="status-pill ${esc(x.status)}">${esc(localizedStatus(x.status))}</span></div>`).join('')||`<div class="muted">${T('noResult')}</div>`;
     paintStatus();
   }

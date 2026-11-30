@@ -763,7 +763,6 @@
   let currentUser = null;
   let currentProfile = null;
   let deferredInstallPrompt = null;
-  let activeRealtimeChannel = null;
 
   const t = key => I18N[lang]?.[key] || I18N.az[key] || key;
   const esc = (v='') => String(v).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
@@ -926,19 +925,94 @@
   }
   function renderThemeIcon(){const b=$('#themeBtn');if(b)b.innerHTML=`<i class="fa-solid ${document.documentElement.dataset.theme==='dark'?'fa-sun':'fa-moon'}"></i>`}
   function initBottomNav(){ const map={home:'home',explore:'explore',favorites:'explore',messages:'messages',profile:'profile','create-listing':'create','create-story':'create',detail:'home',compare:'explore'}; $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===map[page])); }
-  // Coalesce duplicate badge counts; realtime message rendering is unchanged.
-  let messageBadgeTask=null, messageBadgeLastAt=0;
-  async function updateMessageBadge(){
-    if(!currentUser)return;const badge=$('#messageBadge');if(!badge)return;
+  let messageBadgeTask=null, messageBadgeDirty=false;
+  function updateMessageBadge(){
+    if(!currentUser||!$('#messageBadge'))return;
+    messageBadgeDirty=true;
     if(messageBadgeTask)return messageBadgeTask;
-    if(Date.now()-messageBadgeLastAt<350)return;
     const uid=currentUser.id;
     messageBadgeTask=(async()=>{
-      try{const {count,error}=await sb.from('messages').select('*',{count:'exact',head:true}).eq('receiver_id',uid).eq('is_read',false);
-        if(!error&&currentUser?.id===uid){badge.textContent=count||'';badge.hidden=!count;messageBadgeLastAt=Date.now()}}
-      finally{messageBadgeTask=null}
-    })();
+      while(messageBadgeDirty&&currentUser?.id===uid){
+        messageBadgeDirty=false;
+        const {count,error}=await sb.from('messages').select('id',{count:'exact',head:true})
+          .eq('receiver_id',uid).eq('is_read',false).is('deleted_at',null);
+        if(error||currentUser?.id!==uid)continue;
+        for(const badge of $$('[id="messageBadge"]')){
+          badge.textContent=count>99?'99+':count||'';
+          badge.hidden=!count;
+        }
+      }
+    })().catch(error=>console.warn('[AvtoVIP message badge]',error)).finally(()=>{messageBadgeTask=null;if(messageBadgeDirty)updateMessageBadge()});
     return messageBadgeTask;
+  }
+
+  function startMessageRealtime(uid,onMessage=()=>{},onReaction=()=>{},catchUp=()=>{}){
+    let channel,reconnect,poll,closed=false,connected=false;
+    const reconcile=()=>{updateMessageBadge();catchUp()};
+    const connect=()=>{
+      if(closed||document.hidden||!navigator.onLine)return;
+      const old=channel;
+      const next=sb.channel(`av-msg-${uid}-${Date.now()}`);
+      channel=next;
+      connected=false;
+      if(old)sb.removeChannel(old).catch(()=>{});
+      const receive=payload=>{
+        if(channel!==next)return;
+        const row=payload.new?.id?payload.new:payload.old;
+        if(!row?.id)return;
+        if(row.receiver_id===uid)updateMessageBadge();
+        onMessage(row,payload.eventType);
+      };
+      for(const column of ['receiver_id','sender_id']){
+        for(const event of ['INSERT','UPDATE']){
+          next.on('postgres_changes',{event,schema:'public',table:'messages',filter:`${column}=eq.${uid}`},receive);
+        }
+      }
+      if(page==='messages'){
+        next.on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},receive)
+          .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},payload=>{
+            if(channel===next)onReaction(payload);
+          });
+      }
+      next.subscribe(status=>{
+        if(channel!==next||closed)return;
+        if(status==='SUBSCRIBED'){
+          connected=true;
+          clearTimeout(reconnect);
+          reconcile();
+        }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
+          connected=false;
+          clearTimeout(reconnect);
+          reconnect=setTimeout(connect,2500);
+          if(!document.hidden)reconcile();
+        }
+      });
+    };
+    const wake=()=>{
+      if(document.hidden||closed)return;
+      reconcile();
+      if(!connected){clearTimeout(reconnect);connect()}
+    };
+    let lastReconcile=0;
+    poll=setInterval(()=>{
+      if(document.hidden||closed||!navigator.onLine)return;
+      const now=Date.now();
+      if(!connected||now-lastReconcile>=15000){lastReconcile=now;reconcile()}
+    },3000);
+    document.addEventListener('visibilitychange',wake);
+    window.addEventListener('online',wake);
+    window.addEventListener('pageshow',wake);
+    window.addEventListener('pagehide',event=>{
+      if(event.persisted)return;
+      closed=true;
+      clearInterval(poll);clearTimeout(reconnect);
+      document.removeEventListener('visibilitychange',wake);
+      window.removeEventListener('online',wake);
+      window.removeEventListener('pageshow',wake);
+      const previous=channel;channel=null;
+      if(previous)sb.removeChannel(previous).catch(()=>{});
+    });
+    connect();
   }
 
   // Only the new, category-specific local logo directory is authoritative.
@@ -2362,39 +2436,40 @@
         if(listPending){renderConversations(user.id);updateMessageBadge()}
         const pane=$('#chatPane');
         if(threadPending&&pane?.dataset.peer)renderThread(pane.dataset.peer,pane.dataset.listing||'');
-      },120);
+      },55);
     };
-    const onVisible=()=>{if(refreshList||refreshThread)refresh(false,false)};
-    document.addEventListener('visibilitychange',onVisible);
-    if(activeRealtimeChannel)await sb.removeChannel(activeRealtimeChannel).catch(()=>{});
-    activeRealtimeChannel=sb.channel(`messages-live-${user.id}`,{config:{broadcast:{self:false}}})
-      .on('postgres_changes',{event:'*',schema:'public',table:'message_reactions'},payload=>{
-        const id=payload.new?.message_id||payload.old?.message_id;
-        if($('#chatPane')?.dataset.peer&&(!id||$('#chatMessages')?.querySelector(`[data-message-id="${CSS.escape(id)}"]`)))refresh(false,true);
-      })
-      .on('postgres_changes',{event:'*',schema:'public',table:'messages'},payload=>{
-        const m=payload.new?.id?payload.new:payload.old;
-        if(!m)return;
-        const pane=$('#chatPane'),peer=pane?.dataset.peer,listing=pane?.dataset.listing;
-        if(!m.sender_id&&!m.receiver_id&&m.id){
-          if($('#chatMessages')?.querySelector(`[data-message-id="${CSS.escape(m.id)}"]`))refresh();
-          return;
-        }
-        if(m.sender_id!==user.id&&m.receiver_id!==user.id)return;
-        const other=m.sender_id===user.id?m.receiver_id:m.sender_id;
-        refresh(true,peer===other);
-      })
-      .on('broadcast',{event:'chat-updated'},()=>refresh())
-      .subscribe(status=>{if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){document.body.dataset.realtime='retry';console.warn('[AvtoVIP realtime] messages',status)}else if(status==='SUBSCRIBED'){document.body.dataset.realtime='on'}});
-    const chatSyncInterval=setInterval(()=>{if(!document.hidden&&document.body.dataset.realtime!=='on')refresh()},30000);
+    startMessageRealtime(user.id,(message,event)=>{
+      const peer=$('#chatPane')?.dataset.peer;
+      if(event==='DELETE'){refresh(true,!!peer);return}
+      const other=message.sender_id===user.id?message.receiver_id:message.sender_id;
+      if(peer===other&&event==='INSERT'&&privateMediaPattern.test(message.media_url||'')){
+        resolvePrivateMedia(message.media_url).catch(()=>{});
+      }
+      refresh(true,peer===other);
+    },payload=>{
+      const id=payload.new?.message_id||payload.old?.message_id;
+      if(id&&$('#chatMessages')?.querySelector(`[data-message-id="${CSS.escape(id)}"]`))refresh(false,true);
+    },()=>refresh());
     const closeChatOnBack=()=>{if(!history.state?.avChat){const shell=$('#messagesShell'),pane=$('#chatPane');shell?.classList.remove('chat-selected');pane?.classList.remove('open');if(pane){delete pane.dataset.peer;delete pane.dataset.listing}}};window.addEventListener('popstate',closeChatOnBack);
-    const cleanup=()=>{clearInterval(chatSyncInterval);clearTimeout(refreshTimer);document.removeEventListener('visibilitychange',onVisible);if(activeRealtimeChannel){sb.removeChannel(activeRealtimeChannel).catch(()=>{});activeRealtimeChannel=null}if(window.__avPeerSyncChannel){sb.removeChannel(window.__avPeerSyncChannel).catch(()=>{});window.__avPeerSyncChannel=null}};
-    window.addEventListener('pagehide',event=>{if(!event.persisted)cleanup()});
+    window.addEventListener('pagehide',event=>{
+      if(event.persisted)return;
+      clearTimeout(refreshTimer);
+      if(window.__avPeerSyncChannel){
+        sb.removeChannel(window.__avPeerSyncChannel).catch(()=>{});
+        window.__avPeerSyncChannel=null;
+      }
+    });
   }
-  let conversationsInFlight=null;
+  let conversationsInFlight=null, conversationsDirty=false;
   async function renderConversations(uid){
+    conversationsDirty=true;
     if(conversationsInFlight)return conversationsInFlight;
-    conversationsInFlight=renderConversationsNow(uid);
+    conversationsInFlight=(async()=>{
+      while(conversationsDirty){
+        conversationsDirty=false;
+        await renderConversationsNow(uid);
+      }
+    })();
     try{return await conversationsInFlight}finally{conversationsInFlight=null}
   }
   async function renderConversationsNow(uid){
@@ -2443,7 +2518,7 @@
     const row=chatListings.get(id),[label]=chatCopy();
     const name=[row?.brand,row?.model].filter(Boolean).join(' ');
     const photo=row?.image_urls?.[0];
-    return `<a class="chat-listing-card" href="elan.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:''}<span>${name?`<strong>${esc(name)}</strong>`:''}<small>${esc(label)}</small></span></a>`;
+    return `<a class="chat-listing-card" href="elan.html?id=${encodeURIComponent(id)}" target="_blank" rel="noopener" aria-label="${esc(name?label+': '+name:label)}">${photo?`<img src="${esc(photo)}" alt="" loading="lazy">`:''}<span>${name?`<strong>${esc(name)}</strong>`:''}${name?'':`<strong>${esc(label)}</strong>`}</span></a>`;
   }
   async function loadChatListings(ids){
     const missing=[...new Set(ids.filter(id=>id&&!chatListings.has(id)))];
@@ -2506,6 +2581,8 @@
     const pane=$('#chatPane'),root=$('#chatMessages'),version=++chatOpenVersion;
     const changed=pane.dataset.peer!==peer;
     listing=listing||'';
+    const dismissalKey=listing?`av-chat-topic:${currentUser.id}:${peer}:${listing}`:'';
+    try{if(dismissalKey&&localStorage.getItem(dismissalKey)==='1')listing=''}catch{}
     if(changed){
       chatMediaObserver.disconnect();
       const status=document.createElement('div');
@@ -2525,8 +2602,16 @@
     const paintTopic=()=>{
       if(version!==chatOpenVersion||pane.dataset.peer!==peer)return;
       topic.hidden=!listing;
-      topic.innerHTML=listing?`<div><small>${chatCopy()[1]}</small>${chatListingCard(listing)}</div><button class="btn btn-outline btn-sm" type="button" aria-label="${chatCopy()[2]}">×</button>`:'';
-      if(listing)topic.querySelector('button').onclick=()=>openConversation(peer);
+      topic.innerHTML=listing?`${chatListingCard(listing)}<button class="chat-topic-dismiss" type="button" aria-label="${chatCopy()[2]}">×</button>`:'';
+      if(listing)topic.querySelector('button').onclick=()=>{
+        try{localStorage.setItem(dismissalKey,'1')}catch{}
+        const url=new URL(location.href);
+        if(url.searchParams.get('listing')===listing){
+          url.searchParams.delete('listing');
+          history.replaceState(history.state,'',url);
+        }
+        openConversation(peer).catch(error=>console.warn('[AvtoVIP chat topic]',error));
+      };
     };
     paintTopic();
     if(listing)loadChatListings([listing]).then(paintTopic).catch(error=>console.warn('[AvtoVIP chat listing]',error));
@@ -2628,10 +2713,17 @@
   const threadRequests=new Map();
   async function renderThread(peer,listing=''){
     const key=String(peer)+'|'+chatOpenVersion;
-    if(threadRequests.has(key))return threadRequests.get(key);
-    const task=renderThreadNow(peer,listing);
-    threadRequests.set(key,task);
-    try{return await task}finally{threadRequests.delete(key)}
+    const existing=threadRequests.get(key);
+    if(existing){existing.dirty=true;return existing.task}
+    const entry={dirty:true,task:null};
+    entry.task=(async()=>{
+      while(entry.dirty){
+        entry.dirty=false;
+        await renderThreadNow(peer,listing);
+      }
+    })();
+    threadRequests.set(key,entry);
+    try{return await entry.task}finally{threadRequests.delete(key)}
   }
   const threadNodeMarkup = new WeakMap();
   function patchThreadMarkup(root,markup) {
@@ -2826,6 +2918,7 @@
     // Reveal after all synchronous DOMContentLoaded layout patches have run.
     requestAnimationFrame(() => document.documentElement.classList.remove('av-preboot'));
     await loadCurrent();
+    if(currentUser&&page!=='messages')startMessageRealtime(currentUser.id);
     /* Presence is useful, but it must never block the first usable paint/page init. */
     initPresence().catch(err=>console.warn('[AvtoVIP presence]',err));
     window.AvtoVIPUI=Object.assign(window.AvtoVIPUI||{},{updateMessageBadge,renderConversations,renderThread,openConversation,loadOwnListings,loadOwnPayments,loadWalletTransactions});

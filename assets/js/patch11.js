@@ -175,9 +175,6 @@
     const refreshNotif=()=>document.dispatchEvent(new CustomEvent('avtovip:p11-notifications'));
     const refreshProfile=()=>refreshProfileLive(uid);const refreshBlocks=()=>{refreshProfileLive(uid);refreshMsg();syncBlockedComposer(uid)};
     const status=(name)=>s=>{if(s==='SUBSCRIBED')document.documentElement.dataset.realtime='on'; if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){console.warn(`[AvtoVIP realtime:${name}]`,s);document.documentElement.dataset.realtime='retry';clearTimeout(rtRetry);rtRetry=setTimeout(()=>{rtUser=null;setupRealtime()},2500)}};
-    const msg=document.body.dataset.page==='messages'?null:sb.channel(`p11-msg-${uid}-${Date.now()}`)
-      .on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:`receiver_id=eq.${uid}`},refreshMsg)
-      .subscribe(status('messages'));
     const note=sb.channel(`p11-note-${uid}-${Date.now()}`).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:`user_id=eq.${uid}`},refreshNotif).subscribe(status('notifications'));
     const social=sb.channel(`p11-social-${uid}-${Date.now()}`)
       .on('postgres_changes',{event:'*',schema:'public',table:'user_follows',filter:`follower_id=eq.${uid}`},refreshProfile)
@@ -188,7 +185,7 @@
       .on('postgres_changes',{event:'*',schema:'public',table:'payment_requests',filter:`user_id=eq.${uid}`},refreshProfile)
       .on('postgres_changes',{event:'*',schema:'public',table:'wallet_transactions',filter:`user_id=eq.${uid}`},refreshProfile)
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'users',filter:`id=eq.${uid}`},refreshProfile).subscribe(status('finance'));
-    rtChannels=[msg,note,social,finance].filter(Boolean);
+    rtChannels=[note,social,finance].filter(Boolean);
   }
 
   async function syncBlockedComposer(uid){
