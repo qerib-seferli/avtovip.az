@@ -1,7 +1,7 @@
-const CACHE = 'avtovip-shell-282223f305b4';
+const CACHE = 'avtovip-shell-18e68212dfe0';
 const STATIC = [
-  "./assets/js/supabase.js?av=b83bfded61d1",
-  "./assets/js/app.js?av=e9cadecb32f4",
+  "./assets/js/supabase.js?av=fe7e489d4b1a",
+  "./assets/js/app.js?av=9941d8a90d84",
   "./assets/js/feed-v20.js?av=5b611dfb2c00",
   "./assets/js/social.js?av=3623e7a38800",
   "./assets/js/app.js?av=2e313bf86cc4",

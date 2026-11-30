@@ -115,11 +115,23 @@
     if(error||!data?.session?.access_token)throw new Error('R2 üçün aktiv giriş tələb olunur');
     return data.session.access_token;
   }
+  const invalidMessageSessionCodes = new Set([
+    'refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired'
+  ]);
+  function messageMediaSignInRequired() {
+    return Object.assign(new Error('Mesaj mediası üçün yenidən giriş edin.'), {
+      code: 'MESSAGE_MEDIA_SIGN_IN_REQUIRED'
+    });
+  }
+
   let messageMediaRefresh = null;
   async function withMessageMediaSession(request, expectedUserId) {
     const { data, error } = await client.auth.getSession();
     const session = data?.session;
     const userId = session?.user?.id;
+    if (invalidMessageSessionCodes.has(error?.code) || (!error && !session)) {
+      throw messageMediaSignInRequired();
+    }
     if (error || !session?.access_token || !userId || (expectedUserId && expectedUserId !== userId)) {
       throw new Error('R2 üçün aktiv giriş tələb olunur');
     }
@@ -127,8 +139,11 @@
     const first = await request(session.access_token);
     if (first.status !== 401) return first;
 
-    const { data: latest } = await client.auth.getSession();
+    const { data: latest, error: latestError } = await client.auth.getSession();
     const current = latest?.session;
+    if (invalidMessageSessionCodes.has(latestError?.code) || (!latestError && !current)) {
+      throw messageMediaSignInRequired();
+    }
     if (current?.user?.id !== userId || !current.access_token) return first;
 
     let retryToken = current.access_token;
@@ -138,14 +153,21 @@
         pending.result = client.auth.refreshSession()
           .then(({ data: refreshed, error: refreshError }) => {
             const next = refreshed?.session;
-            return !refreshError && next?.user?.id === userId ? next.access_token : null;
-          }).catch(() => null);
+            return { token: !refreshError && next?.user?.id === userId ? next.access_token : null,
+              signInRequired: invalidMessageSessionCodes.has(refreshError?.code) };
+          }).catch(() => ({ token: null, signInRequired: false }));
         messageMediaRefresh = pending;
         setTimeout(() => {
           if (messageMediaRefresh === pending) messageMediaRefresh = null;
         }, 15000);
       }
-      retryToken = await messageMediaRefresh.result;
+      const refresh = await messageMediaRefresh.result;
+      if (refresh.signInRequired) throw messageMediaSignInRequired();
+      retryToken = refresh.token;
+      if (!retryToken) {
+        const state = await client.auth.getSession();
+        if (!state.error && !state.data?.session) throw messageMediaSignInRequired();
+      }
     }
 
     if (!retryToken || retryToken === session.access_token) return first;

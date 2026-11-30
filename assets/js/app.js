@@ -12,6 +12,52 @@
   const privateMediaUrls = new Map();
   const chatMediaAuthFailures = new Map();
   const privateMediaPattern = /^https:\/\/avtovip-media-api\.seferovqerib09\.workers\.dev\/v1\/media\/[0-9a-f-]{36}$/i;
+  function showMessageMediaSignIn(error) {
+    if (error?.code !== 'MESSAGE_MEDIA_SIGN_IN_REQUIRED') return false;
+    if (document.getElementById('chatMediaSignIn')) return true;
+    const form = document.getElementById('chatForm');
+    if (!form) return true;
+    const copy = {
+      az: ['Media üçün giriş sessiyası bitib.', 'Yenidən daxil ol'],
+      en: ['Your media session has ended.', 'Sign in again'],
+      ru: ['Сессия для медиаконтента завершилась.', 'Войти снова'],
+      tr: ['Medya oturumunuz sona erdi.', 'Tekrar giriş yap'],
+      ka: ['მედიის სესია დასრულდა.', 'ხელახლა შესვლა']
+    };
+    const [message, action] = copy[document.documentElement.lang] || copy.az;
+    const notice = document.createElement('div');
+    notice.id = 'chatMediaSignIn';
+    notice.className = 'blocked-chat-banner';
+    notice.setAttribute('role','status');
+    const link = document.createElement('a');
+    link.className = 'btn btn-outline';
+    link.textContent = action;
+    const pane = document.getElementById('chatPane');
+    const target = new URL('mesajlar.html', location.href);
+    if (pane?.dataset.peer) target.searchParams.set('with', pane.dataset.peer);
+    if (pane?.dataset.listing) target.searchParams.set('listing', pane.dataset.listing);
+    link.href = 'login.html?next=' + encodeURIComponent(target.pathname + target.search);
+    link.addEventListener('click', async event => {
+      event.preventDefault();
+      if (link.getAttribute('aria-busy') === 'true') return;
+      link.setAttribute('aria-busy','true');
+      try {
+        const {data} = await sb.auth.getSession();
+        if (data?.session) {
+          const {error: signOutError} = await sb.auth.signOut({scope:'local'});
+          if (signOutError) throw signOutError;
+        }
+        location.href = link.href;
+      } catch (signInError) {
+        link.removeAttribute('aria-busy');
+        toast(signInError.message,'error');
+      }
+    });
+    notice.append(message + ' ', link);
+    form.before(notice);
+    return true;
+  }
+
   async function resolvePrivateMedia(url){
     if(!privateMediaPattern.test(String(url||'')))return url;
     const message=document.body?.dataset.page==='messages';
@@ -21,7 +67,7 @@
     if(!privateMediaUrls.has(url)){
       const pending=db.privateR2ObjectUrl(url,{message}).catch(error=>{
         privateMediaUrls.delete(url);
-        if(message&&error.httpStatus===401){
+        if(message&&(error.httpStatus===401||showMessageMediaSignIn(error))){
           chatMediaAuthFailures.set(url,Date.now()+15000);
           setTimeout(()=>{if(chatMediaAuthFailures.get(url)<=Date.now())chatMediaAuthFailures.delete(url)},15000);
         }
@@ -46,7 +92,7 @@
       if(el.isConnected)el.src=url;
     }catch(error){
       delete el.dataset.mediaHydrated;
-      if(!error.muted)console.warn('[AvtoVIP chat media]',error);
+      if(!error.muted&&!showMessageMediaSignIn(error))console.warn('[AvtoVIP chat media]',error);
     }
   }
   const chatMediaObserver=new IntersectionObserver(entries=>{
@@ -2715,7 +2761,7 @@
       history.pushState({...(history.state||{}),avAttachPreview:previewToken},'',location.href);
       back.addEventListener('click',event=>{if(event.target===back)closePreview()});
       document.body.append(back);});
-    const handleMedia=async inputEl=>{const originals=[...(inputEl.files||[])];inputEl.value='';if(!originals.length)return;const isVideo=f=>db.isVideoFile(f),isImage=f=>f.type.startsWith('image/')||db.isHeicFile(f);if(originals.some(f=>!isImage(f)&&!isVideo(f))){toast('Şəkil və ya video seçin.','error');return}if(originals.some(isVideo)&&(originals.length!==1||form._avMediaItems.length)){toast('Video yalnız bir ədəd göndərilə bilər.','error');return}if(form._avMediaItems.some(m=>m.type==='video')){toast('Video ayrıca göndərilməlidir.','error');return}if(form._avMediaItems.length+originals.length>10){toast('Maksimum 10 şəkil seçilə bilər.','error');return}const finish=db.beginMediaOperation();try{for(const original of originals){if(form.dataset.mediaConversation!==`${peer}|${listing||''}`)break;let up=null;try{const video=isVideo(original);if(video&&original.size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');if(!video&&original.size>10*1024*1024)throw new Error('Şəkil 10 MB-dan böyük ola bilməz.');const media=video?await db.transcodeVideo(original,{maxWidth:1280,maxHeight:1280,progressTitle:'Video hazırlanır...'}):await db.prepareImage(original,{maxWidth:1800,maxHeight:1800,quality:.84,maxBytes:2_500_000,progressTitle:'Şəkil hazırlanır...'});if(media.size>50*1024*1024)throw new Error('Hazırlanmış media 50 MB limitini keçir.');up=await db.upload('chat-media',currentUser.id,media,'messages');if(form.dataset.mediaConversation!==`${peer}|${listing||''}`){await db.removeUrls('chat-media',[up.url]).catch(()=>{});break;}form._avMediaItems.push({url:up.url,type:video?'video':'image',previewUrl:URL.createObjectURL(media)});paintMedia()}catch(err){if(up?.url)await db.removeUrls('chat-media',[up.url]).catch(()=>{});toast(err.message,'error');break}finally{db.mediaProgressHide()}}}finally{finish()}};
+    const handleMedia=async inputEl=>{const originals=[...(inputEl.files||[])];inputEl.value='';if(!originals.length)return;const isVideo=f=>db.isVideoFile(f),isImage=f=>f.type.startsWith('image/')||db.isHeicFile(f);if(originals.some(f=>!isImage(f)&&!isVideo(f))){toast('Şəkil və ya video seçin.','error');return}if(originals.some(isVideo)&&(originals.length!==1||form._avMediaItems.length)){toast('Video yalnız bir ədəd göndərilə bilər.','error');return}if(form._avMediaItems.some(m=>m.type==='video')){toast('Video ayrıca göndərilməlidir.','error');return}if(form._avMediaItems.length+originals.length>10){toast('Maksimum 10 şəkil seçilə bilər.','error');return}const finish=db.beginMediaOperation();try{for(const original of originals){if(form.dataset.mediaConversation!==`${peer}|${listing||''}`)break;let up=null;try{const video=isVideo(original);if(video&&original.size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');if(!video&&original.size>10*1024*1024)throw new Error('Şəkil 10 MB-dan böyük ola bilməz.');const media=video?await db.transcodeVideo(original,{maxWidth:1280,maxHeight:1280,progressTitle:'Video hazırlanır...'}):await db.prepareImage(original,{maxWidth:1800,maxHeight:1800,quality:.84,maxBytes:2_500_000,progressTitle:'Şəkil hazırlanır...'});if(media.size>50*1024*1024)throw new Error('Hazırlanmış media 50 MB limitini keçir.');up=await db.upload('chat-media',currentUser.id,media,'messages');if(form.dataset.mediaConversation!==`${peer}|${listing||''}`){await db.removeUrls('chat-media',[up.url]).catch(()=>{});break;}form._avMediaItems.push({url:up.url,type:video?'video':'image',previewUrl:URL.createObjectURL(media)});paintMedia()}catch(err){if(up?.url)await db.removeUrls('chat-media',[up.url]).catch(()=>{});if(!showMessageMediaSignIn(err))toast(err.message,'error');break}finally{db.mediaProgressHide()}}}finally{finish()}};
     file?.addEventListener('change',()=>handleMedia(file));camera?.addEventListener('change',()=>handleMedia(camera));
     let chatEmojiSelStart=0,chatEmojiSelEnd=0;const rememberChatEmojiCaret=()=>{const input=$('#chatInput');if(!input)return;chatEmojiSelStart=input.selectionStart??input.value.length;chatEmojiSelEnd=input.selectionEnd??chatEmojiSelStart};$('#chatInput')?.addEventListener('keyup',rememberChatEmojiCaret);$('#chatInput')?.addEventListener('click',rememberChatEmojiCaret);$('#chatInput')?.addEventListener('select',rememberChatEmojiCaret);$('#chatEmojiBtn')?.addEventListener('click',()=>{rememberChatEmojiCaret();const box=$('#chatEmojiPicker');box.hidden=!box.hidden;$('#chatEmojiBtn')?.setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden&&matchMedia('(pointer:coarse)').matches)$('#chatInput')?.blur()});$('#chatEmojiPicker')?.addEventListener('pointerdown',e=>{if(e.target.closest('[data-emoji]'))e.preventDefault()},{passive:false});
     $('#chatEmojiPicker')?.addEventListener('click',e=>{const b=e.target.closest('[data-emoji]'),input=$('#chatInput');if(!b||!input)return;const a=Math.min(chatEmojiSelStart,input.value.length),z=Math.min(chatEmojiSelEnd,input.value.length),emoji=b.dataset.emoji;input.value=input.value.slice(0,a)+emoji+input.value.slice(z);const pos=a+emoji.length;chatEmojiSelStart=chatEmojiSelEnd=pos;try{input.setSelectionRange(pos,pos)}catch{}});
