@@ -1,0 +1,78 @@
+body[data-page="messages"] #chatEmojiPicker:not([hidden]) {
+  --emoji-row: 36px;
+  --emoji-scroll-thumb: var(--accent, #e73548);
+  position: absolute;
+  inset: auto auto calc(100% + 8px) 0;
+  z-index: 120;
+  display: block;
+  box-sizing: border-box;
+  width: min(370px, calc(100vw - 36px));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+#chatEmojiPicker[hidden] { display: none; }
+
+.av-emoji-categories, .av-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  direction: ltr;
+}
+
+.av-emoji-categories {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+}
+
+.av-emoji-grid { grid-auto-rows: var(--emoji-row); }
+
+.av-emoji-scroll {
+  height: calc(4 * var(--emoji-row));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--emoji-scroll-thumb) var(--surface-2);
+}
+
+#chatEmojiPicker button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  height: var(--emoji-row);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: clamp(17px, 5.3vw, 23px);
+  line-height: 1;
+  cursor: pointer;
+}
+
+#chatEmojiPicker .av-emoji-categories button { font-size: clamp(15px, 4.8vw, 20px); }
+
+#chatEmojiPicker button[aria-pressed="true"] {
+  background: var(--surface-2);
+  border-bottom-color: var(--emoji-scroll-thumb);
+}
+
+#chatEmojiPicker button:hover { background: var(--surface-2); }
+
+#chatEmojiPicker :focus-visible {
+  outline: 2px solid var(--emoji-scroll-thumb);
+  outline-offset: -2px;
+}
+
+@supports not (scrollbar-color: red blue) {
+  .av-emoji-scroll::-webkit-scrollbar { width: 7px; }
+  .av-emoji-scroll::-webkit-scrollbar-track { background: var(--surface-2); }
+  .av-emoji-scroll::-webkit-scrollbar-thumb { background: var(--emoji-scroll-thumb); border-radius: 8px; }
+}
