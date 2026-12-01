@@ -175,7 +175,7 @@
     const refreshNotif=()=>document.dispatchEvent(new CustomEvent('avtovip:p11-notifications'));
     const refreshProfile=()=>refreshProfileLive(uid);const refreshBlocks=()=>{refreshProfileLive(uid);refreshMsg();syncBlockedComposer(uid)};
     const status=(name)=>s=>{if(s==='SUBSCRIBED')document.documentElement.dataset.realtime='on'; if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){console.warn(`[AvtoVIP realtime:${name}]`,s);document.documentElement.dataset.realtime='retry';clearTimeout(rtRetry);rtRetry=setTimeout(()=>{rtUser=null;setupRealtime()},2500)}};
-    const note=sb.channel(`p11-note-${uid}-${Date.now()}`).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:`user_id=eq.${uid}`},refreshNotif).subscribe(status('notifications'));
+    const note=document.body.dataset.page==='messages'?null:sb.channel(`p11-note-${uid}-${Date.now()}`).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:`user_id=eq.${uid}`},refreshNotif).subscribe(status('notifications'));
     const social=sb.channel(`p11-social-${uid}-${Date.now()}`)
       .on('postgres_changes',{event:'*',schema:'public',table:'user_follows',filter:`follower_id=eq.${uid}`},refreshProfile)
       .on('postgres_changes',{event:'*',schema:'public',table:'user_follows',filter:`following_id=eq.${uid}`},refreshProfile)
@@ -198,6 +198,7 @@
     if(document.body.dataset.page==='messages'){window.AvtoVIPUI?.renderConversations?.(uid);const pane=$('#chatPane');if(pane?.dataset.peer)window.AvtoVIPUI?.renderThread?.(pane.dataset.peer,pane.dataset.listing||'')}
   }
   async function refreshNotificationBadge(){
+    if(document.body.dataset.page==='messages')return; // social.js owns this badge here.
     const badge=$('#notificationBadge'); if(!badge)return; const {data:{session}}=await sb.auth.getSession();if(!session?.user)return;const {count}=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).eq('is_read',false);badge.textContent=count>99?'99+':String(count||0);badge.hidden=!count;
   }
 
