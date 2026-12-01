@@ -1038,20 +1038,24 @@
   });
 
   function startMessageRealtime(uid,onMessage=()=>{},onReaction=()=>{},catchUp=()=>{}){
-    let channel,reconnect,poll,closed=false,connected=false;
-    const reconcile=()=>{updateMessageBadge();catchUp()};
+    let channel=null, reconnect, poll, closed=false, connected=false;
+    let retryDelay=5000, lastReconcile=Date.now();
+    const active=()=>!closed&&!document.hidden&&navigator.onLine;
+    const reconcile=()=>{
+      if(!active())return;
+      lastReconcile=Date.now();
+      if(page==='messages')catchUp();
+      else updateMessageBadge();
+    };
     const connect=()=>{
-      if(closed||document.hidden||!navigator.onLine)return;
-      const old=channel;
+      if(!active()||channel)return;
       const next=sb.channel(`av-msg-${uid}-${Date.now()}`);
       channel=next;
-      connected=false;
-      if(old)sb.removeChannel(old).catch(()=>{});
       const receive=payload=>{
         if(channel!==next)return;
         const row=payload.new?.id?payload.new:payload.old;
         if(!row?.id)return;
-        if(row.receiver_id===uid)updateMessageBadge();
+        if(page!=='messages'&&row.receiver_id===uid&&!document.hidden)updateMessageBadge();
         onMessage(row,payload.eventType);
       };
       for(const column of ['receiver_id','sender_id']){
@@ -1069,37 +1073,40 @@
         if(channel!==next||closed)return;
         if(status==='SUBSCRIBED'){
           connected=true;
-          clearTimeout(reconnect);
+          retryDelay=5000;
           reconcile();
         }else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status)){
           connected=false;
+          channel=null;
+          sb.removeChannel(next).catch(()=>{});
           clearTimeout(reconnect);
-          reconnect=setTimeout(connect,2500);
-          if(!document.hidden)reconcile();
+          reconnect=setTimeout(()=>{
+            reconnect=undefined;
+            connect();
+          },retryDelay);
+          retryDelay=Math.min(retryDelay*2,60000);
         }
       });
     };
     const wake=()=>{
-      if(document.hidden||closed)return;
-      reconcile();
-      if(!connected){clearTimeout(reconnect);connect()}
+      if(!active())return;
+      if(Date.now()-lastReconcile>=5000)reconcile();
+      if(!channel&&reconnect===undefined)connect();
     };
-    let lastReconcile=0;
+    const onPageShow=event=>{if(event.persisted)wake()};
     poll=setInterval(()=>{
-      if(document.hidden||closed||!navigator.onLine)return;
-      const now=Date.now();
-      if(!connected||now-lastReconcile>=15000){lastReconcile=now;reconcile()}
-    },3000);
+      if(active()&&Date.now()-lastReconcile>=(connected?120000:30000))reconcile();
+    },5000);
     document.addEventListener('visibilitychange',wake);
     window.addEventListener('online',wake);
-    window.addEventListener('pageshow',wake);
+    window.addEventListener('pageshow',onPageShow);
     window.addEventListener('pagehide',event=>{
       if(event.persisted)return;
       closed=true;
       clearInterval(poll);clearTimeout(reconnect);
       document.removeEventListener('visibilitychange',wake);
       window.removeEventListener('online',wake);
-      window.removeEventListener('pageshow',wake);
+      window.removeEventListener('pageshow',onPageShow);
       const previous=channel;channel=null;
       if(previous)sb.removeChannel(previous).catch(()=>{});
     });
@@ -2985,7 +2992,7 @@
     }
     document.querySelector('.av-chat-reaction-picker')?.remove();
     const del=e.target.closest('[data-delete-message]'),edit=e.target.closest('[data-edit-message]');if(del){const id=del.dataset.deleteMessage,b=del.closest('.bubble'),own=b?.classList.contains('mine');const choice=await avMessageDeleteChoice(own);if(!choice)return;if(choice==='me'){const {error}=await sb.from('message_user_deletions').insert({message_id:id,user_id:currentUser.id});if(error){toast(error.message,'error');return}b?.remove();await renderConversations(currentUser.id);return}const finish=b?.dataset.mediaUrl?db.beginMediaOperation():()=>{};try{const {data:changed,error}=await sb.rpc('av_delete_own_message',{p_message_id:id});if(error){toast(error.message,'error');return}if(!changed?.length){toast('Mesaj silinmədi.','error');return}const mediaUrl=b?.dataset.mediaUrl;b?.remove();toast(runtimeText('Mesaj silindi.'),'success');if(mediaUrl){releasePrivateMedia(mediaUrl);await (async()=>{let lastError=null;for(let attempt=0;attempt<3;attempt++){try{await db.removeUrls('chat-media',[mediaUrl],'message',id);return}catch(err){lastError=err;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}}console.warn('[AvtoVIP chat-media remove]',lastError);toast('Mesaj hər iki tərəfdən silindi, lakin media faylının R2-dən silinməsi təsdiqlənmədi.','error')})()}await renderConversations(currentUser.id)}finally{finish()}}if(edit){const id=edit.dataset.editMessage,b=edit.closest('.bubble'),old=b.querySelector('p')?.textContent||'';const text=await avMessageDialog({mode:'prompt',title:runtimeText('Mesajı redaktə edin'),value:old,confirmText:runtimeText('Yadda saxla')});if(text===null)return;const clean=text.trim();if(!clean)return;const {data:changed,error}=await sb.from('messages').update({body:clean,edited_at:new Date().toISOString()}).eq('id',id).eq('sender_id',currentUser.id).select('id,body,edited_at');if(error)toast(error.message,'error');else if(!changed?.length)toast(runtimeText('Mesaj Supabase-də dəyişdirilmədi. SQL icazəsini yoxlayın.'),'error');else{const para=b?.querySelector('p');if(para)para.textContent=changed[0].body;const tm=b?.querySelector('time');if(tm&&!tm.textContent.includes('✎'))tm.textContent+=' · ✎';await renderConversations(currentUser.id)}}};
-    const unread=visibleMessages.filter(m=>m.receiver_id===uid&&!m.is_read).map(m=>m.id);if(unread.length){const {error}=await sb.from('messages').update({is_read:true}).eq('receiver_id',uid).in('id',unread);if(error){delete root.dataset.avRenderSignature;console.warn('[AvtoVIP chat read]',error)}else{await conversationsInFlight;await renderConversations(uid)}}updateMessageBadge()}
+    const unread=visibleMessages.filter(m=>m.receiver_id===uid&&!m.is_read).map(m=>m.id);if(unread.length){const {error}=await sb.from('messages').update({is_read:true}).eq('receiver_id',uid).in('id',unread);if(error){delete root.dataset.avRenderSignature;console.warn('[AvtoVIP chat read]',error)}else{await conversationsInFlight;await renderConversations(uid);updateMessageBadge()}}}
 
 
   async function initPresence(){
