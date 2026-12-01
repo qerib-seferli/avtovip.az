@@ -2490,6 +2490,15 @@
 
   async function loadNotifications(uid){const root=$('#notifications');if(!root)return;const {data}=await sb.from('notifications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(20);root.innerHTML=(data||[]).length?(data||[]).map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>${esc(x.title)}</strong><div class="muted small">${esc(x.body)}</div><div class="tiny muted">${relative(x.created_at)}</div></div>`).join(''):'<div class="muted small">Yeni bildiriş yoxdur.</div>'}
 
+  const chatMessageColumns='id,sender_id,receiver_id,listing_id,created_at,body,media_url,media_type,is_read,edited_at';
+  let threadSnapshot=null, queueChatListRefresh=()=>{};
+  const recentChatInserts=new Map();
+
+  function rememberChatInsert(message){
+    recentChatInserts.set(String(message.id),{...message,receivedLocallyAt:Date.now()});
+    if(recentChatInserts.size>500)recentChatInserts.delete(recentChatInserts.keys().next().value);
+  }
+
   async function initMessages(){
     const user=await db.requireAuth();if(!user)return;
     window.__avApplyMessageSearch=applyConversationFilters;
@@ -2517,29 +2526,70 @@
         message:bubble?.dataset.messageId,offset:bubble?bubble.getBoundingClientRect().top-root.getBoundingClientRect().top:0,scroll:root.scrollTop
       }},'');
     });
-    // Coalesce bursts of Realtime events into one refresh; keep the active chat live.
-    let refreshTimer=0, refreshList=false, refreshThread=false;
-    const refresh=(list=true,thread=true)=>{
+    let refreshTimer=0, refreshList=false, refreshBadge=false, refreshThread=false;
+    const inserts=new Map();
+    const refresh=(list=true,thread=true,badge=list)=>{
       refreshList ||= list;
       refreshThread ||= thread;
-      if (document.hidden || refreshTimer) return;
-      refreshTimer=setTimeout(()=>{
+      refreshBadge ||= badge;
+      if(document.hidden||refreshTimer)return;
+      refreshTimer=setTimeout(async()=>{
         refreshTimer=0;
-        const listPending=refreshList, threadPending=refreshThread;
-        refreshList=refreshThread=false;
-        if(listPending){renderConversations(user.id);updateMessageBadge()}
-        const pane=$('#chatPane');
-        if(threadPending&&pane?.dataset.peer)renderThread(pane.dataset.peer,pane.dataset.listing||'');
+        const listPending=refreshList, threadPending=refreshThread, badgePending=refreshBadge;
+        const batch=[...inserts.values()];
+        refreshList=refreshThread=refreshBadge=false;
+        inserts.clear();
+        const pane=$('#chatPane'),peer=pane?.dataset.peer;
+        const rows=batch.filter(row=>row.sender_id===peer||row.receiver_id===peer);
+        try{
+          if(peer&&(threadPending||rows.length)){
+            await renderThread(peer,pane.dataset.listing||'',threadPending?null:rows);
+          }
+        }catch(error){console.warn('[AvtoVIP chat refresh]',error)}
+        if(listPending)renderConversations(user.id);
+        if(badgePending)updateMessageBadge();
       },55);
     };
-    startMessageRealtime(user.id,(message,event)=>{
-      const peer=$('#chatPane')?.dataset.peer;
-      if(event==='DELETE'){refresh(true,!!peer);return}
-      const other=message.sender_id===user.id?message.receiver_id:message.sender_id;
-      if(peer===other&&event==='INSERT'&&privateMediaPattern.test(message.media_url||'')){
-        resolvePrivateMedia(message.media_url).catch(()=>{});
+    queueChatListRefresh=(badge=false)=>refresh(true,false,badge);
+    const receiveInsert=message=>{
+      const id=String(message.id);
+      if(recentChatInserts.has(id))return;
+      rememberChatInsert(message);
+      const incoming=message.receiver_id===user.id;
+      const other=incoming?message.sender_id:message.receiver_id;
+      if($('#chatPane')?.dataset.peer===other){
+        inserts.set(id,message);
+        if(privateMediaPattern.test(message.media_url||''))resolvePrivateMedia(message.media_url).catch(()=>{});
       }
-      refresh(true,peer===other);
+      refresh(true,false,incoming);
+    };
+    startMessageRealtime(user.id,(message,event)=>{
+      if(event==='INSERT'){receiveInsert(message);return}
+      const incoming=message.receiver_id===user.id;
+      const other=incoming?message.sender_id:message.receiver_id;
+      const active=$('#chatPane')?.dataset.peer===other;
+      const previous=active&&threadSnapshot?.version===chatOpenVersion
+        ?threadSnapshot.messages.find(row=>String(row.id)===String(message.id)):null;
+      if(!message.deleted_at&&previous&&
+        ['body','media_url','media_type','listing_id','edited_at'].every(key=>(previous[key]??null)===(message[key]??null))){
+        const id=String(message.id);
+        if(incoming&&message.is_read&&!previous.is_read&&!pendingChatReads.has(id)&&!chatReadIds.has(id)){
+          refresh(true,false,true);
+        }
+        if(message.is_read)applyChatRead([id]);
+        return;
+      }
+      // A read-only update outside the loaded thread affects only incoming unread counts.
+      if(!message.deleted_at&&!message.edited_at&&message.is_read&&!previous){
+        const id=String(message.id);
+        if(incoming&&!pendingChatReads.has(id)&&!chatReadIds.has(id)&&!inserts.has(id)){
+          refresh(true,false,true);
+        }
+        applyChatRead([id]);
+        return;
+      }
+      if(active&&message.deleted_at&&previous)threadSnapshot.hiddenIds.add(String(message.id));
+      refresh(true,active,incoming);
     },()=>refresh());
 
     // Optional subscriptions cannot take down the message INSERT/UPDATE channel.
@@ -2552,21 +2602,49 @@
         if(id&&$('#chatMessages')?.querySelector(`[data-message-id="${CSS.escape(id)}"]`))refresh(false,true);
       }).subscribe();
 
+    let notificationTimer=0;
+    const notificationActors=new Set();
     const onMessageNotification=event=>{
-      const actor=event.detail?.actor_id;
-      const peer=$('#chatPane')?.dataset.peer;
-      refresh(true,!!peer&&(!actor||actor===peer));
+      notificationActors.add(event.detail?.actor_id);
+      if(notificationTimer)return;
+      const since=Date.now()-350;
+      notificationTimer=setTimeout(()=>{
+        notificationTimer=0;
+        const actors=[...notificationActors];
+        notificationActors.clear();
+        const peer=$('#chatPane')?.dataset.peer;
+        const missing=actors.filter(actor=>![...recentChatInserts.values()].some(row=>
+          row.sender_id===actor&&row.receiver_id===user.id&&row.receivedLocallyAt>=since));
+        if(missing.length)refresh(true,!!peer&&missing.some(actor=>!actor||actor===peer));
+      },350);
     };
     document.addEventListener('avtovip:chat-notification',onMessageNotification);
+    const flushVisibleChat=()=>{
+      if(!document.hidden&&(refreshList||refreshThread||refreshBadge||inserts.size))refresh(false,false,false);
+    };
+    document.addEventListener('visibilitychange',flushVisibleChat);
     document.addEventListener('avtovip:chat-peer-change',event=>{
-      if($('#chatPane')?.dataset.peer!==event.detail?.peer)return;
-      refresh(event.detail.kind!=='read',true);
+      const {peer,kind,ids}=event.detail;
+      if($('#chatPane')?.dataset.peer!==peer)return;
+      if(kind==='read'){
+        const version=chatOpenVersion;
+        setTimeout(()=>{
+          if(version===chatOpenVersion&&$('#chatPane')?.dataset.peer===peer){
+            confirmChatRead(user.id,peer,ids).catch(error=>console.warn('[AvtoVIP chat receipt]',error));
+          }
+        },250);
+      }else if(kind==='message'&&Array.isArray(ids)&&ids.length){
+        const missing=ids.filter(id=>!recentChatInserts.has(String(id)));
+        if(missing.length)loadBroadcastMessages(user.id,peer,missing,receiveInsert).catch(()=>refresh());
+      }else refresh(kind!=='reaction',true,kind!=='reaction');
     });
     const closeChatOnBack=()=>{if(!history.state?.avChat){const shell=$('#messagesShell'),pane=$('#chatPane');shell?.classList.remove('chat-selected');pane?.classList.remove('open');if(pane){delete pane.dataset.peer;delete pane.dataset.listing}}};window.addEventListener('popstate',closeChatOnBack);
     window.addEventListener('pagehide',event=>{
       if(event.persisted)return;
       clearTimeout(refreshTimer);
+      clearTimeout(notificationTimer);
       document.removeEventListener('avtovip:chat-notification',onMessageNotification);
+      document.removeEventListener('visibilitychange',flushVisibleChat);
       sb.removeChannel(threadEvents).catch(()=>{});
       if(window.__avPeerSyncChannel){
         sb.removeChannel(window.__avPeerSyncChannel).catch(()=>{});
@@ -2616,7 +2694,7 @@
       const roleMessages=role=>g.messages.filter(message=>chatListings.get(message.listing_id)?.user_id===(role==='buyer'?uid:g.peer));
       const buyers=roleMessages('buyer'),sellers=roleMessages('seller');
       const unread=messages=>messages.filter(message=>message.receiver_id===uid&&!message.is_read).length;
-      return `<button class="conversation-item ${g.unread?'has-unread':''}" type="button" data-peer="${g.peer}" data-listing="${g.listing||''}" data-unread="${g.unread||0}" data-buyer-listing="${esc(buyers[0]?.listing_id||'')}" data-seller-listing="${esc(sellers[0]?.listing_id||'')}" data-buyer-unread="${unread(buyers)}" data-seller-unread="${unread(sellers)}"><span class="avatar-shell ${p.membership_tier||'free'}${avatarVerifiedClass(p.is_verified)}"><img class="conversation-avatar" src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${p.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown"></i>':p.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem"></i>':''}<i class="presence-dot ${online?'online':'offline'}" aria-label="${online?'Onlayn':'Oflayn'}"></i></span><div class="conversation-copy"><strong>${p.is_verified?verifiedBadge():''}<span class="conversation-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||staticText('İstifadəçi'))}</span></strong><span>${esc(preview)}</span></div><div class="conversation-meta"><time class="tiny muted">${timeText(g.last.created_at)}</time>${g.unread?`<b class="conversation-unread-count">${g.unread>99?'99+':g.unread}</b>`:''}</div><span class="conversation-delete" role="button" tabindex="0" data-delete-conversation="${g.peer}" aria-label="Yazışmanı sil" title="Yazışmanı sil"><i class="fa-regular fa-trash-can"></i></span></button>`}).join(''):`<div class="empty-state" style="margin:10px">${esc(staticText('Mesaj yoxdur.'))}</div>`;if(root.innerHTML!==nextConversationMarkup)root.innerHTML=nextConversationMarkup;applyConversationFilters();root.onclick=async e=>{const del=e.target.closest('[data-delete-conversation]');if(del){e.preventDefault();e.stopPropagation();const peer=del.dataset.deleteConversation;const ok=await avMessageDialog({mode:'confirm',title:runtimeText('Yazışmanı sil'),text:'',confirmText:runtimeText('Sil')});if(!ok)return;const {error}=await sb.rpc('av_clear_conversation',{p_peer_id:peer});if(error)toast(error.message,'error');else{sb.functions.invoke('chat-cleanup',{body:{peer_id:peer}}).then(({data:cleanupData,error:cleanupError})=>{if(cleanupError){console.warn('[AvtoVIP chat cleanup]',cleanupError);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')}else console.info('[AvtoVIP chat cleanup]',cleanupData)}).catch(err=>{console.warn('[AvtoVIP chat cleanup]',err);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')});threadClearCache.delete(uid+'|'+peer);await sb.from('messages').update({is_read:true}).eq('receiver_id',uid).eq('sender_id',peer).eq('is_read',false);await renderConversations(uid);updateMessageBadge()}return}const b=e.target.closest('[data-peer]');if(b){if(!history.state?.avChat)history.pushState({avChat:true},'',location.pathname+'#chat');openConversation(b.dataset.peer,(window.__avMessageFilter==='buyers'?b.dataset.buyerListing:window.__avMessageFilter==='sellers'?b.dataset.sellerListing:null)||b.dataset.listing)}};
+      return `<button class="conversation-item ${g.unread?'has-unread':''}" type="button" data-peer="${g.peer}" data-listing="${g.listing||''}" data-unread="${g.unread||0}" data-buyer-listing="${esc(buyers[0]?.listing_id||'')}" data-seller-listing="${esc(sellers[0]?.listing_id||'')}" data-buyer-unread="${unread(buyers)}" data-seller-unread="${unread(sellers)}"><span class="avatar-shell ${p.membership_tier||'free'}${avatarVerifiedClass(p.is_verified)}"><img class="conversation-avatar" src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${p.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown"></i>':p.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem"></i>':''}<i class="presence-dot ${online?'online':'offline'}" aria-label="${online?'Onlayn':'Oflayn'}"></i></span><div class="conversation-copy"><strong>${p.is_verified?verifiedBadge():''}<span class="conversation-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||staticText('İstifadəçi'))}</span></strong><span>${esc(preview)}</span></div><div class="conversation-meta"><time class="tiny muted">${timeText(g.last.created_at)}</time>${g.unread?`<b class="conversation-unread-count">${g.unread>99?'99+':g.unread}</b>`:''}</div><span class="conversation-delete" role="button" tabindex="0" data-delete-conversation="${g.peer}" aria-label="Yazışmanı sil" title="Yazışmanı sil"><i class="fa-regular fa-trash-can"></i></span></button>`}).join(''):`<div class="empty-state" style="margin:10px">${esc(staticText('Mesaj yoxdur.'))}</div>`;if(root.innerHTML!==nextConversationMarkup)root.innerHTML=nextConversationMarkup;applyConversationFilters();root.onclick=async e=>{const del=e.target.closest('[data-delete-conversation]');if(del){e.preventDefault();e.stopPropagation();const peer=del.dataset.deleteConversation;const ok=await avMessageDialog({mode:'confirm',title:runtimeText('Yazışmanı sil'),text:'',confirmText:runtimeText('Sil')});if(!ok)return;const {error}=await sb.rpc('av_clear_conversation',{p_peer_id:peer});if(error)toast(error.message,'error');else{sb.functions.invoke('chat-cleanup',{body:{peer_id:peer}}).then(({data:cleanupData,error:cleanupError})=>{if(cleanupError){console.warn('[AvtoVIP chat cleanup]',cleanupError);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')}else console.info('[AvtoVIP chat cleanup]',cleanupData)}).catch(err=>{console.warn('[AvtoVIP chat cleanup]',err);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')});threadClearCache.delete(uid+'|'+peer);if($('#chatPane')?.dataset.peer===peer)threadSnapshot=null;await sb.from('messages').update({is_read:true}).eq('receiver_id',uid).eq('sender_id',peer).eq('is_read',false);await renderConversations(uid);updateMessageBadge()}return}const b=e.target.closest('[data-peer]');if(b){if(!history.state?.avChat)history.pushState({avChat:true},'',location.pathname+'#chat');openConversation(b.dataset.peer,(window.__avMessageFilter==='buyers'?b.dataset.buyerListing:window.__avMessageFilter==='sellers'?b.dataset.sellerListing:null)||b.dataset.listing)}};
   }
   const chatProfiles=new Map(),chatListings=new Map(),chatRecentMedia=new Map();
   let chatOpenVersion=0;
@@ -2764,34 +2842,38 @@
     const syncTopic='chat-peer-'+[currentUser.id,peer].sort().join('-');
     window.__avPeerSyncChannel=sb.channel(syncTopic,{config:{broadcast:{self:false}}}).on('broadcast',{event:'changed'},({payload})=>{
       if(version===chatOpenVersion&&$('#chatPane')?.dataset.peer===peer){
-        document.dispatchEvent(new CustomEvent('avtovip:chat-peer-change',{detail:{peer,kind:payload?.kind}}));
+        document.dispatchEvent(new CustomEvent('avtovip:chat-peer-change',{detail:{peer,kind:payload?.kind,ids:payload?.ids}}));
       }
     }).subscribe();
-    if(form)form.onsubmit=async e=>{e.preventDefault();closeChatEmoji();if(form.dataset.mediaConversation!==conversationKey||pane.dataset.peer!==peer||pane.dataset.listing!==(listing||''))return;const current=await blockedRelationship(peer);if(version!==chatOpenVersion||form.dataset.mediaConversation!==conversationKey||pane.dataset.peer!==peer)return;if(current.blocked){form.hidden=true;if(notice){notice.hidden=false;notice.textContent=current.byMe?runtimeText('Bu istifadəçini blokdan çıxarmadan mesaj yaza bilməzsiniz.'):runtimeText('Bu istifadəçi sizi bloklayıb. Mesaj göndərmək mümkün deyil.')}return}const input=$('#chatInput');const body=input.value.trim();const mediaItems=Array.isArray(form._avMediaItems)?form._avMediaItems:[];if(!body&&!mediaItems.length)return;const sendButton=form.querySelector('[type=submit]');if(sendButton?.disabled)return;if(sendButton)sendButton.disabled=true;const finish=mediaItems.length?db.beginMediaOperation():()=>{};try{const rows=mediaItems.length?mediaItems.map((m,i)=>({listing_id:listing||null,sender_id:currentUser.id,receiver_id:peer,body:i===0?body:'',media_url:m.url,media_type:m.type})): [{listing_id:listing||null,sender_id:currentUser.id,receiver_id:peer,body}];const {data:createdMessages,error}=await sb.from('messages').insert(rows).select('id,media_url');if(error){toast(error.message==='AVTOVIP_BLOCKED_MESSAGE'?runtimeText('Bu istifadəçi ilə mesajlaşma mümkün deyil.'):error.message,'error');return}for(const item of mediaItems){
+    if(form)form.onsubmit=async e=>{e.preventDefault();closeChatEmoji();if(form.dataset.mediaConversation!==conversationKey||pane.dataset.peer!==peer||pane.dataset.listing!==(listing||''))return;const current=await blockedRelationship(peer);if(version!==chatOpenVersion||form.dataset.mediaConversation!==conversationKey||pane.dataset.peer!==peer)return;if(current.blocked){form.hidden=true;if(notice){notice.hidden=false;notice.textContent=current.byMe?runtimeText('Bu istifadəçini blokdan çıxarmadan mesaj yaza bilməzsiniz.'):runtimeText('Bu istifadəçi sizi bloklayıb. Mesaj göndərmək mümkün deyil.')}return}const input=$('#chatInput');const body=input.value.trim();const mediaItems=Array.isArray(form._avMediaItems)?form._avMediaItems:[];if(!body&&!mediaItems.length)return;const sendButton=form.querySelector('[type=submit]');if(sendButton?.disabled)return;if(sendButton)sendButton.disabled=true;const finish=mediaItems.length?db.beginMediaOperation():()=>{};try{const rows=mediaItems.length?mediaItems.map((m,i)=>({listing_id:listing||null,sender_id:currentUser.id,receiver_id:peer,body:i===0?body:'',media_url:m.url,media_type:m.type})): [{listing_id:listing||null,sender_id:currentUser.id,receiver_id:peer,body}];const {data:createdMessages,error}=await sb.from('messages').insert(rows).select(chatMessageColumns);if(error){toast(error.message==='AVTOVIP_BLOCKED_MESSAGE'?runtimeText('Bu istifadəçi ilə mesajlaşma mümkün deyil.'):error.message,'error');return}for(const item of mediaItems){
         if(!item.previewUrl)continue;
         if(privateMediaPattern.test(item.url)&&!privateMediaUrls.has(item.url))privateMediaUrls.set(item.url,Promise.resolve(item.previewUrl));
         else URL.revokeObjectURL(item.previewUrl);
       }
       const linking=Promise.all((createdMessages||[]).filter(message=>message.media_url).map(message=>db.linkR2Media(message.media_url,'message',message.id).catch(error=>console.warn('[AvtoVIP message link]',error))));
       if(form.dataset.mediaConversation!==conversationKey)return;
-      input.value='';form._avMediaItems=[];$('#chatMediaPreview')?.replaceChildren();window.__avLastLocalMessageSend=Date.now();const sentRender=renderThread(peer,listing);await linking;if(version!==chatOpenVersion)return;window.__avPeerSyncChannel?.send({type:'broadcast',event:'changed',payload:{kind:'message'}}).catch(()=>{});await sentRender;
-      const sent=createdMessages?.at(-1)?.id;
-      if(sent&&pane.dataset.peer===peer&&(pane.dataset.listing||'')===(listing||'')){
+      input.value='';form._avMediaItems=[];$('#chatMediaPreview')?.replaceChildren();
+      const inserted=(createdMessages||[]).filter(message=>!recentChatInserts.has(String(message.id)));
+      inserted.forEach(rememberChatInsert);
+      if(inserted.length||!createdMessages?.length)queueChatListRefresh();
+      await Promise.all([
+        linking,
+        version===chatOpenVersion?renderThread(peer,listing,createdMessages?.length?createdMessages:null):null
+      ]);
+      if(version!==chatOpenVersion)return;
+      window.__avPeerSyncChannel?.send({type:'broadcast',event:'changed',payload:{
+        kind:'message',ids:(createdMessages||[]).map(message=>message.id)
+      }}).catch(()=>{});
+      if(pane.dataset.peer===peer&&(pane.dataset.listing||'')===(listing||'')){
         const root=$('#chatMessages');
-        if(root){
-          root._avChatScrollVersion=(root._avChatScrollVersion||0)+1;
-          const focusSent=()=>{
-            if(pane.dataset.peer===peer&&(pane.dataset.listing||'')===(listing||'')){
-              root.scrollTop=root.scrollHeight;
-            }
-          };
-          if(!root.querySelector(`[data-message-id="${CSS.escape(sent)}"]`))await renderThread(peer,listing);
-          root._avChatScrollVersion++;
-          focusSent();
-          requestAnimationFrame(()=>requestAnimationFrame(focusSent));
-        }
+        root._avChatScrollVersion=(root._avChatScrollVersion||0)+1;
+        const focusSent=()=>{
+          if(version===chatOpenVersion&&pane.dataset.peer===peer)root.scrollTop=root.scrollHeight;
+        };
+        focusSent();
+        requestAnimationFrame(()=>requestAnimationFrame(focusSent));
       }
-      await renderConversations(currentUser.id)}finally{if(sendButton)sendButton.disabled=false;finish()}};
+      }finally{if(sendButton)sendButton.disabled=false;finish()}};
     initChatMedia(peer,listing);
   }
   function closeChatEmoji(){
@@ -2836,18 +2918,68 @@
     return data;
   }
   const threadRequests=new Map();
-  async function renderThread(peer,listing=''){
-    const key=String(peer)+'|'+chatOpenVersion;
-    const existing=threadRequests.get(key);
-    if(existing){existing.dirty=true;return existing.task}
-    const entry={dirty:true,task:null};
+  const chatReadIds=new Set();
+  const pendingChatReads=new Set();
+
+  function applyChatRead(ids){
+    for(const id of ids){
+      chatReadIds.add(String(id));
+      if(chatReadIds.size>1000)chatReadIds.delete(chatReadIds.values().next().value);
+    }
+    const root=$('#chatMessages');
+    for(const id of ids){
+      const status=root?.querySelector(`[data-message-id="${CSS.escape(String(id))}"] .av-message-status.sent`);
+      if(!status)continue;
+      status.classList.replace('sent','read');
+      status.title='Oxunub';
+      status.textContent='✓✓';
+    }
+  }
+
+  async function confirmChatRead(uid,peer,ids){
+    const snapshot=threadSnapshot,version=chatOpenVersion;
+    if(snapshot?.version!==version)return;
+    const announced=Array.isArray(ids)?new Set(ids.map(String)):null;
+    const pending=snapshot.messages.filter(row=>row.sender_id===uid&&!row.is_read&&
+      !chatReadIds.has(String(row.id))&&(!announced||announced.has(String(row.id)))).map(row=>row.id);
+    if(!pending.length)return;
+    const {data,error}=await sb.from('messages').select('id').eq('sender_id',uid)
+      .eq('receiver_id',peer).eq('is_read',true).in('id',pending);
+    if(error)throw error;
+    if(version===chatOpenVersion&&$('#chatPane')?.dataset.peer===peer)applyChatRead((data||[]).map(row=>row.id));
+  }
+
+  async function loadBroadcastMessages(uid,peer,ids,receive){
+    const version=chatOpenVersion;
+    // Wait briefly for the database event before using the peer signal as a fallback.
+    await new Promise(resolve=>setTimeout(resolve,250));
+    const missing=ids.filter(id=>!recentChatInserts.has(String(id))).slice(0,10);
+    if(!missing.length||version!==chatOpenVersion||$('#chatPane')?.dataset.peer!==peer)return;
+    const {data,error}=await sb.from('messages').select(chatMessageColumns).eq('sender_id',peer)
+      .eq('receiver_id',uid).is('deleted_at',null).in('id',missing);
+    if(error)throw error;
+    (data||[]).forEach(receive);
+  }
+
+  async function renderThread(peer,listing='',rows=null){
+    const version=chatOpenVersion;
+    const key=String(peer)+'|'+version;
+    let entry=threadRequests.get(key);
+    if(entry){
+      entry.full ||= !rows;
+      for(const row of rows||[])entry.rows.set(String(row.id),row);
+      return entry.task;
+    }
+    entry={full:!rows,rows:new Map((rows||[]).map(row=>[String(row.id),row]))};
+    threadRequests.set(key,entry);
     entry.task=(async()=>{
-      while(entry.dirty){
-        entry.dirty=false;
-        await renderThreadNow(peer,listing);
+      while(entry.full||entry.rows.size){
+        const batch=entry.full?null:[...entry.rows.values()];
+        entry.full=false;
+        entry.rows.clear();
+        await renderThreadNow(peer,listing,version,batch);
       }
     })();
-    threadRequests.set(key,entry);
     try{return await entry.task}finally{threadRequests.delete(key)}
   }
   const threadNodeMarkup = new WeakMap();
@@ -2892,44 +3024,94 @@
     }
     for(const node of [...root.children])if(!keep.has(node))node.remove();
   }
-  async function renderThreadNow(peer,listing=''){
+  async function renderThreadNow(peer,listing,version,rows){
     const uid=currentUser?.id, pane=$('#chatPane'), root=$('#chatMessages');
-    const version=chatOpenVersion;
     const isCurrent=()=>version===chatOpenVersion&&uid===currentUser?.id&&pane?.dataset.peer===peer;
     if(!uid||!root||!isCurrent())return;
-    const clearing=getThreadClearRow(uid,peer);
-    let q=sb.from('messages').select('id,sender_id,receiver_id,listing_id,created_at,body,media_url,media_type,is_read,edited_at')
-      .or(`and(sender_id.eq.${uid},receiver_id.eq.${peer}),and(sender_id.eq.${peer},receiver_id.eq.${uid})`)
-      .is('deleted_at',null).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(500);
-    const [{data,error},hiddenRes,clearRow]=await Promise.all([
-      q,sb.from('message_user_deletions').select('message_id').eq('user_id',uid),clearing
-    ]);
+    const snapshot=threadSnapshot?.version===version?threadSnapshot:null;
+    let messages,reactionRows,hiddenIds,clearTime;
+    if(rows&&snapshot){
+      const byId=new Map(snapshot.messages.map(row=>[String(row.id),row]));
+      for(const row of rows){
+        const id=String(row.id);
+        if(!byId.has(id)&&!snapshot.hiddenIds.has(id)&&Date.parse(row.created_at)>snapshot.clearTime)byId.set(id,row);
+      }
+      if(byId.size===snapshot.messages.length)return;
+      messages=[...byId.values()].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)||
+        String(a.id).localeCompare(String(b.id))).slice(-500);
+      ({reactionRows,hiddenIds,clearTime}=snapshot);
+    }else{
+      const [{data,error},hiddenRes,clearRow]=await Promise.all([
+        sb.from('messages').select(chatMessageColumns)
+          .or(`and(sender_id.eq.${uid},receiver_id.eq.${peer}),and(sender_id.eq.${peer},receiver_id.eq.${uid})`)
+          .is('deleted_at',null).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(500),
+        sb.from('message_user_deletions').select('message_id').eq('user_id',uid),
+        getThreadClearRow(uid,peer)
+      ]);
+      if(!isCurrent())return;
+      if(error||hiddenRes.error){
+        threadSnapshot=null;
+        root.textContent=(error||hiddenRes.error).message;
+        delete root.dataset.avRenderSignature;
+        return;
+      }
+      hiddenIds=new Set((hiddenRes.data||[]).map(row=>String(row.message_id)));
+      clearTime=clearRow?.cleared_at?Date.parse(clearRow.cleared_at):0;
+      messages=(data||[]).slice().reverse();
+      const ids=messages.filter(row=>!hiddenIds.has(String(row.id))&&Date.parse(row.created_at)>clearTime).map(row=>row.id);
+      reactionRows=[];
+      if(ids.length){
+        const result=await sb.from('message_reactions').select('message_id,user_id,emoji').in('message_id',ids);
+        if(!result.error)reactionRows=result.data||[];
+        else if(!window.__avReactionWarning){window.__avReactionWarning=true;console.warn('Message reactions not available:',result.error.message)}
+      }
+    }
     if(!isCurrent())return;
-    if(error||hiddenRes.error){root.textContent=(error||hiddenRes.error).message;delete root.dataset.avRenderSignature;return}
-    const hiddenIds=new Set((hiddenRes.data||[]).map(x=>String(x.message_id)));
-    const visibleMessages=(data||[]).slice().reverse().filter(m=>!hiddenIds.has(String(m.id))&&(!clearRow?.cleared_at||Date.parse(m.created_at)>Date.parse(clearRow.cleared_at)));
+    const visibleMessages=messages.filter(row=>!hiddenIds.has(String(row.id))&&Date.parse(row.created_at)>clearTime);
     for(const row of visibleMessages.filter(message=>privateMediaPattern.test(message.media_url||'')).slice(-3).reverse()){
       resolvePrivateMedia(row.media_url).catch(()=>{});
     }
-    const listingLoad=loadChatListings(visibleMessages.map(m=>m.listing_id));
-    const ids=visibleMessages.map(m=>m.id);let reactionRows=[];
-    if(ids.length){const rr=await sb.from('message_reactions').select('message_id,user_id,emoji').in('message_id',ids);if(!rr.error)reactionRows=rr.data||[];else if(!window.__avReactionWarning){window.__avReactionWarning=true;console.warn('Message reactions not available:',rr.error.message)}}
+    await loadChatListings(visibleMessages.map(row=>row.listing_id));
     if(!isCurrent())return;
-    await listingLoad;
-    if(!isCurrent())return;
+    threadSnapshot={version,messages,reactionRows,hiddenIds,clearTime};
+    paintThread(peer,listing,visibleMessages,reactionRows,root,isCurrent);
+    applyChatRead(visibleMessages.filter(row=>row.sender_id===uid&&(row.is_read||chatReadIds.has(String(row.id)))).map(row=>row.id));
+    if(document.hidden)return;
+    const unread=visibleMessages.filter(row=>row.receiver_id===uid&&!row.is_read&&
+      !chatReadIds.has(String(row.id))&&!pendingChatReads.has(String(row.id))).map(row=>row.id);
+    if(!unread.length)return;
+    unread.forEach(id=>pendingChatReads.add(String(id)));
+    const peerChannel=window.__avPeerSyncChannel;
+    try{
+      const {data,error}=await sb.from('messages').update({is_read:true}).eq('receiver_id',uid)
+        .eq('is_read',false).in('id',unread).select('id');
+      if(error){console.warn('[AvtoVIP chat read]',error);return}
+      const readIds=(data||[]).map(row=>row.id);
+      if(!readIds.length)return;
+      applyChatRead(readIds);
+      if(peerChannel&&isCurrent()&&window.__avPeerSyncChannel===peerChannel){
+        peerChannel.send({type:'broadcast',event:'changed',payload:{kind:'read',ids:readIds}}).catch(()=>{});
+      }
+      // An INSERT refresh already waits for the read write on the active thread.
+      if(!rows)queueChatListRefresh(true);
+    }finally{unread.forEach(id=>pendingChatReads.delete(String(id)))}
+  }
+
+  function paintThread(peer,listing,visibleMessages,reactionRows,root,isCurrent){
+    const uid=currentUser.id;
     const reactionsByMessage=new Map();reactionRows.forEach(r=>{const a=reactionsByMessage.get(String(r.message_id))||[];const ix=a.findIndex(x=>x.user_id===r.user_id);if(ix>=0)a[ix]=r;else a.push(r);reactionsByMessage.set(String(r.message_id),a)});
-    const renderSignature=JSON.stringify([peer,lang,visibleMessages.map(m=>[m.id,m.body,m.media_url,m.media_type,m.is_read,m.edited_at,m.listing_id,chatListings.has(m.listing_id)]),reactionRows.map(r=>[r.message_id,r.user_id,r.emoji])]);
+    const renderSignature=JSON.stringify([peer,lang,visibleMessages.map(m=>[m.id,m.body,m.media_url,m.media_type,m.edited_at,m.listing_id,chatListings.has(m.listing_id)]),reactionRows.map(r=>[r.message_id,r.user_id,r.emoji])]);
     if(root.dataset.avRenderSignature===renderSignature)return;
     root.dataset.avRenderSignature=renderSignature;
     const oldScroll=root.scrollTop, nearBottom=root.scrollHeight-root.scrollTop-root.clientHeight<100;
     const firstRender=!root.querySelector('[data-message-id]');
     const returning=history.state?.avListingReturn;
     const restore=returning?.uid===uid&&returning.peer===peer?returning:null;
-    const firstUnread=firstRender?visibleMessages.find(m=>m.receiver_id===uid&&!m.is_read)?.id:null;
+    const firstUnread=firstRender?visibleMessages.find(m=>m.receiver_id===uid&&!m.is_read&&!chatReadIds.has(String(m.id)))?.id:null;
     const top=root.getBoundingClientRect().top;
     const visibleAnchor=[...root.children].find(node=>node.dataset.messageId&&node.getBoundingClientRect().bottom>top);
     const anchorId=visibleAnchor?.dataset.messageId, anchorTop=visibleAnchor?.getBoundingClientRect().top;
-    let lastDay='',lastTopic=null;const today=new Date(),yesterday=new Date();yesterday.setDate(today.getDate()-1);const dayKey=d=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;const markup=visibleMessages.map(m=>{const d=new Date(m.created_at),key=dayKey(d);let sep='';if(key!==lastDay){lastDay=key;const label=key===dayKey(today)?runtimeText('Bu gün'):key===dayKey(yesterday)?runtimeText('Dünən'):d.toLocaleDateString(document.documentElement.lang||'az',{day:'2-digit',month:'long',year:d.getFullYear()===today.getFullYear()?undefined:'numeric'});sep=`<div class="chat-date-separator" data-chat-date="${key}"><span>${esc(label)}</span></div>`}const context=m.listing_id&&m.listing_id!==lastTopic?chatListingCard(m.listing_id):'';lastTopic=m.listing_id;const mine=m.sender_id===currentUser.id;const chips=(reactionsByMessage.get(String(m.id))||[]).map(r=>`<button type="button" class="av-reaction-chip ${r.user_id===currentUser.id?'selected':''}" data-reaction-message="${m.id}" title="İfadəni dəyiş">${esc(r.emoji)}</button>`).join('');const status=mine?`<span class="av-message-status ${m.is_read?'read':'sent'}" title="${m.is_read?'Oxunub':'Göndərilib'}">${m.is_read?'✓✓':'✓'}</span>`:'';return sep+`<div class="bubble ${mine?'mine':''}" data-message-id="${m.id}" data-media-url="${esc(m.media_url||'')}">${context}${m.media_url?(m.media_type==='video'?`<div class="av-chat-video-wrap" data-media-video="${esc(m.media_url)}"><video class="chat-media chat-video" ${privateMediaPattern.test(m.media_url)?'data-private-media':'src'}="${esc(m.media_url)}" playsinline preload="metadata" tabindex="-1"></video><span class="av-video-play"><i class="fa-solid fa-play"></i></span></div>`:`<button type="button" class="chat-media-open" data-media-open="${esc(m.media_url)}" aria-label="Şəkli böyüt"><img class="chat-media" ${privateMediaPattern.test(m.media_url)?'data-private-media':'src'}="${esc(m.media_url)}" alt=""></button>`):''}${m.body?`<p>${esc(m.body)}</p>`:''}<div class="av-message-footer ${mine?'mine':''}">${mine?`<span class="av-footer-reactions">${chips}</span><span class="av-footer-spacer"></span><button type="button" data-react-message="${m.id}" title="İfadə"><i class="fa-regular fa-face-smile"></i></button><button type="button" data-edit-message="${m.id}" title="Redaktə"><i class="fa-solid fa-pen"></i></button><button type="button" data-delete-message="${m.id}" title="Sil"><i class="fa-regular fa-trash-can"></i></button><time>${timeText(m.created_at)}${m.edited_at?' · ✎':''}</time>${status}`:`<span class="av-foreign-controls"><time>${timeText(m.created_at)}</time><span class="av-foreign-buttons"><button type="button" data-delete-message="${m.id}" title="Sil"><i class="fa-regular fa-trash-can"></i></button><button type="button" data-react-message="${m.id}" title="İfadə"><i class="fa-regular fa-face-smile"></i></button></span></span><span class="av-footer-spacer"></span><span class="av-footer-reactions">${chips}</span>`}</div></div>`}).join('');patchThreadMarkup(root,markup);
+    let lastDay='',lastTopic=null;const today=new Date(),yesterday=new Date();yesterday.setDate(today.getDate()-1);const dayKey=d=>`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;const markup=visibleMessages.map(m=>{const d=new Date(m.created_at),key=dayKey(d);let sep='';if(key!==lastDay){lastDay=key;const label=key===dayKey(today)?runtimeText('Bu gün'):key===dayKey(yesterday)?runtimeText('Dünən'):d.toLocaleDateString(document.documentElement.lang||'az',{day:'2-digit',month:'long',year:d.getFullYear()===today.getFullYear()?undefined:'numeric'});sep=`<div class="chat-date-separator" data-chat-date="${key}"><span>${esc(label)}</span></div>`}const context=m.listing_id&&m.listing_id!==lastTopic?chatListingCard(m.listing_id):'';lastTopic=m.listing_id;const mine=m.sender_id===currentUser.id;const chips=(reactionsByMessage.get(String(m.id))||[]).map(r=>`<button type="button" class="av-reaction-chip ${r.user_id===currentUser.id?'selected':''}" data-reaction-message="${m.id}" title="İfadəni dəyiş">${esc(r.emoji)}</button>`).join('');const status=mine?`<span class="av-message-status sent" title="Göndərilib">✓</span>`:'';return sep+`<div class="bubble ${mine?'mine':''}" data-message-id="${m.id}" data-media-url="${esc(m.media_url||'')}">${context}${m.media_url?(m.media_type==='video'?`<div class="av-chat-video-wrap" data-media-video="${esc(m.media_url)}"><video class="chat-media chat-video" ${privateMediaPattern.test(m.media_url)?'data-private-media':'src'}="${esc(m.media_url)}" playsinline preload="metadata" tabindex="-1"></video><span class="av-video-play"><i class="fa-solid fa-play"></i></span></div>`:`<button type="button" class="chat-media-open" data-media-open="${esc(m.media_url)}" aria-label="Şəkli böyüt"><img class="chat-media" ${privateMediaPattern.test(m.media_url)?'data-private-media':'src'}="${esc(m.media_url)}" alt=""></button>`):''}${m.body?`<p>${esc(m.body)}</p>`:''}<div class="av-message-footer ${mine?'mine':''}">${mine?`<span class="av-footer-reactions">${chips}</span><span class="av-footer-spacer"></span><button type="button" data-react-message="${m.id}" title="İfadə"><i class="fa-regular fa-face-smile"></i></button><button type="button" data-edit-message="${m.id}" title="Redaktə"><i class="fa-solid fa-pen"></i></button><button type="button" data-delete-message="${m.id}" title="Sil"><i class="fa-regular fa-trash-can"></i></button><time>${timeText(m.created_at)}${m.edited_at?' · ✎':''}</time>${status}`:`<span class="av-foreign-controls"><time>${timeText(m.created_at)}</time><span class="av-foreign-buttons"><button type="button" data-delete-message="${m.id}" title="Sil"><i class="fa-regular fa-trash-can"></i></button><button type="button" data-react-message="${m.id}" title="İfadə"><i class="fa-regular fa-face-smile"></i></button></span></span><span class="av-footer-spacer"></span><span class="av-footer-reactions">${chips}</span>`}</div></div>`}).join('');patchThreadMarkup(root,markup);
     const shouldBottom=!restore&&!firstUnread&&(firstRender||nearBottom);
     const focusId=restore?.message||firstUnread||anchorId;
     const focusOffset=restore?.message?restore.offset:firstUnread?8:anchorTop-top;
@@ -3006,27 +3188,15 @@
     }
     const existingPicker=document.querySelector('.av-chat-reaction-picker');if(existingPicker&&!e.target.closest('[data-react-message],[data-reaction-message]'))existingPicker.remove();
     const react=e.target.closest('[data-react-message],[data-reaction-message]');
-    if(react){const id=react.dataset.reactMessage||react.dataset.reactionMessage;const bubble=react.closest('.bubble');document.querySelector('.av-chat-reaction-picker')?.remove();const picker=document.createElement('div');picker.className='av-chat-reaction-picker';picker.innerHTML='<button type="button" data-pick-reaction="" title="İfadəni sil">×</button>'+['😁','😂','😊','😉','😍','😘','😋','😎','😔','😢','😡','🫡','🤝','👍','👎','⭐','🔥','❤️','🛞'].map(v=>`<button type="button" data-pick-reaction="${v}">${v}</button>`).join('');document.body.append(picker);const r=react.getBoundingClientRect();picker.style.position='fixed';picker.style.left=Math.max(8,Math.min(r.left,innerWidth-310))+'px';picker.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-190))+'px';picker.onclick=async ev=>{const btn=ev.target.closest('[data-pick-reaction]');if(!btn)return;const emoji=btn.dataset.pickReaction;const query=sb.from('message_reactions');const {error}=emoji?await query.upsert({message_id:id,user_id:currentUser.id,emoji},{onConflict:'message_id,user_id'}):await query.delete().eq('message_id',id).eq('user_id',currentUser.id);if(error){toast('İfadəni yadda saxlamaq olmadı.','error');return}window.__avPeerSyncChannel?.send({type:'broadcast',event:'changed',payload:{kind:'reaction'}}).catch(()=>{});picker.remove();const target=bubble.querySelector('.av-footer-reactions');if(target){const existing=target.querySelector('.av-reaction-chip.selected');if(existing)existing.remove();if(emoji){const chip=document.createElement('button');chip.type='button';chip.className='av-reaction-chip selected';chip.dataset.reactionMessage=id;chip.textContent=emoji;target.append(chip)}}};return;
+    if(react){const id=react.dataset.reactMessage||react.dataset.reactionMessage;const bubble=react.closest('.bubble');document.querySelector('.av-chat-reaction-picker')?.remove();const picker=document.createElement('div');picker.className='av-chat-reaction-picker';picker.innerHTML='<button type="button" data-pick-reaction="" title="İfadəni sil">×</button>'+['😁','😂','😊','😉','😍','😘','😋','😎','😔','😢','😡','🫡','🤝','👍','👎','⭐','🔥','❤️','🛞'].map(v=>`<button type="button" data-pick-reaction="${v}">${v}</button>`).join('');document.body.append(picker);const r=react.getBoundingClientRect();picker.style.position='fixed';picker.style.left=Math.max(8,Math.min(r.left,innerWidth-310))+'px';picker.style.top=Math.max(8,Math.min(r.bottom+6,innerHeight-190))+'px';picker.onclick=async ev=>{const btn=ev.target.closest('[data-pick-reaction]');if(!btn)return;const emoji=btn.dataset.pickReaction;const query=sb.from('message_reactions');const {error}=emoji?await query.upsert({message_id:id,user_id:currentUser.id,emoji},{onConflict:'message_id,user_id'}):await query.delete().eq('message_id',id).eq('user_id',currentUser.id);if(error){toast('İfadəni yadda saxlamaq olmadı.','error');return}window.__avPeerSyncChannel?.send({type:'broadcast',event:'changed',payload:{kind:'reaction'}}).catch(()=>{});picker.remove();if(isCurrent()&&threadSnapshot){
+        const reactions=threadSnapshot.reactionRows.filter(row=>String(row.message_id)!==id||row.user_id!==uid);
+        if(emoji)reactions.push({message_id:id,user_id:uid,emoji});
+        threadSnapshot.reactionRows=reactions;
+      }const target=bubble.querySelector('.av-footer-reactions');if(target){const existing=target.querySelector('.av-reaction-chip.selected');if(existing)existing.remove();if(emoji){const chip=document.createElement('button');chip.type='button';chip.className='av-reaction-chip selected';chip.dataset.reactionMessage=id;chip.textContent=emoji;target.append(chip)}}};return;
     }
     document.querySelector('.av-chat-reaction-picker')?.remove();
-    const del=e.target.closest('[data-delete-message]'),edit=e.target.closest('[data-edit-message]');if(del){const id=del.dataset.deleteMessage,b=del.closest('.bubble'),own=b?.classList.contains('mine');const choice=await avMessageDeleteChoice(own);if(!choice)return;if(choice==='me'){const {error}=await sb.from('message_user_deletions').insert({message_id:id,user_id:currentUser.id});if(error){toast(error.message,'error');return}b?.remove();await renderConversations(currentUser.id);return}const finish=b?.dataset.mediaUrl?db.beginMediaOperation():()=>{};try{const {data:changed,error}=await sb.rpc('av_delete_own_message',{p_message_id:id});if(error){toast(error.message,'error');return}if(!changed?.length){toast('Mesaj silinmədi.','error');return}const mediaUrl=b?.dataset.mediaUrl;b?.remove();toast(runtimeText('Mesaj silindi.'),'success');if(mediaUrl){releasePrivateMedia(mediaUrl);await (async()=>{let lastError=null;for(let attempt=0;attempt<3;attempt++){try{await db.removeUrls('chat-media',[mediaUrl],'message',id);return}catch(err){lastError=err;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}}console.warn('[AvtoVIP chat-media remove]',lastError);toast('Mesaj hər iki tərəfdən silindi, lakin media faylının R2-dən silinməsi təsdiqlənmədi.','error')})()}await renderConversations(currentUser.id)}finally{finish()}}if(edit){const id=edit.dataset.editMessage,b=edit.closest('.bubble'),old=b.querySelector('p')?.textContent||'';const text=await avMessageDialog({mode:'prompt',title:runtimeText('Mesajı redaktə edin'),value:old,confirmText:runtimeText('Yadda saxla')});if(text===null)return;const clean=text.trim();if(!clean)return;const {data:changed,error}=await sb.from('messages').update({body:clean,edited_at:new Date().toISOString()}).eq('id',id).eq('sender_id',currentUser.id).select('id,body,edited_at');if(error)toast(error.message,'error');else if(!changed?.length)toast(runtimeText('Mesaj Supabase-də dəyişdirilmədi. SQL icazəsini yoxlayın.'),'error');else{const para=b?.querySelector('p');if(para)para.textContent=changed[0].body;const tm=b?.querySelector('time');if(tm&&!tm.textContent.includes('✎'))tm.textContent+=' · ✎';await renderConversations(currentUser.id)}}};
-    const unread=visibleMessages.filter(m=>m.receiver_id===uid&&!m.is_read).map(m=>m.id);
-    if(unread.length){
-      const peerChannel=window.__avPeerSyncChannel;
-      const {error}=await sb.from('messages').update({is_read:true}).eq('receiver_id',uid)
-        .eq('is_read',false).in('id',unread);
-      if(error){
-        delete root.dataset.avRenderSignature;
-        console.warn('[AvtoVIP chat read]',error);
-      }else{
-        if(peerChannel&&isCurrent()&&window.__avPeerSyncChannel===peerChannel){
-          peerChannel.send({type:'broadcast',event:'changed',payload:{kind:'read'}}).catch(()=>{});
-        }
-        await conversationsInFlight;
-        await renderConversations(uid);
-        updateMessageBadge();
-      }
-    }
+    const del=e.target.closest('[data-delete-message]'),edit=e.target.closest('[data-edit-message]');if(del){const id=del.dataset.deleteMessage,b=del.closest('.bubble'),own=b?.classList.contains('mine');const choice=await avMessageDeleteChoice(own);if(!choice)return;if(choice==='me'){const {error}=await sb.from('message_user_deletions').insert({message_id:id,user_id:currentUser.id});if(error){toast(error.message,'error');return}threadSnapshot?.hiddenIds.add(String(id));b?.remove();await renderConversations(currentUser.id);return}const finish=b?.dataset.mediaUrl?db.beginMediaOperation():()=>{};try{const {data:changed,error}=await sb.rpc('av_delete_own_message',{p_message_id:id});if(error){toast(error.message,'error');return}if(!changed?.length){toast('Mesaj silinmədi.','error');return}const mediaUrl=b?.dataset.mediaUrl;threadSnapshot?.hiddenIds.add(String(id));b?.remove();toast(runtimeText('Mesaj silindi.'),'success');if(mediaUrl){releasePrivateMedia(mediaUrl);await (async()=>{let lastError=null;for(let attempt=0;attempt<3;attempt++){try{await db.removeUrls('chat-media',[mediaUrl],'message',id);return}catch(err){lastError=err;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,400*(attempt+1)))}}console.warn('[AvtoVIP chat-media remove]',lastError);toast('Mesaj hər iki tərəfdən silindi, lakin media faylının R2-dən silinməsi təsdiqlənmədi.','error')})()}await renderConversations(currentUser.id)}finally{finish()}}if(edit){const id=edit.dataset.editMessage,b=edit.closest('.bubble'),old=b.querySelector('p')?.textContent||'';const text=await avMessageDialog({mode:'prompt',title:runtimeText('Mesajı redaktə edin'),value:old,confirmText:runtimeText('Yadda saxla')});if(text===null)return;const clean=text.trim();if(!clean)return;const {data:changed,error}=await sb.from('messages').update({body:clean,edited_at:new Date().toISOString()}).eq('id',id).eq('sender_id',currentUser.id).select('id,body,edited_at');if(error)toast(error.message,'error');else if(!changed?.length)toast(runtimeText('Mesaj Supabase-də dəyişdirilmədi. SQL icazəsini yoxlayın.'),'error');else{const para=b?.querySelector('p');if(para)para.textContent=changed[0].body;const tm=b?.querySelector('time');if(tm&&!tm.textContent.includes('✎'))tm.textContent+=' · ✎';await renderConversations(currentUser.id)}}};
+
   }
 
 
