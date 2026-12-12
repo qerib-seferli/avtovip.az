@@ -10,8 +10,8 @@
   const UNIFIED_CATALOG_URL = 'assets/data/avtovip-unified-catalog.json';
   const LOCAL_VEHICLE_MAKES = 'assets/data/vehicle-makes.json?v=20261114b';
   const LOCAL_VEHICLE_MODELS = UNIFIED_CATALOG_URL; // legacy API field retained for compatibility
-  const BLOCKED_COUNTRIES = new Set();
-  const BLOCKED_CURRENCIES = new Set();
+  const BLOCKED_COUNTRIES = new Set(['AM']);
+  const BLOCKED_CURRENCIES = new Set(['AMD']);
   const memory = new Map();
   const STORE_PREFIX = 'avtovip:data:v4:';
 
@@ -88,7 +88,18 @@ for(const brand of AVTOVIP_HISTORICAL_AIRCRAFT_BLOCKED)AVTOVIP_BLOCKED_AIRCRAFT.
 const AVTOVIP_REMOVED_AIRCRAFT=Object.fromEntries(Object.entries(AVTOVIP_CIVIL_AIRCRAFT_POLICY.removed).map(([brand,models])=>[brand,new Set(models)]));
 function avtovipCivilAircraftAllowed(brand,model){return !AVTOVIP_BLOCKED_AIRCRAFT.has(brand)&&!(AVTOVIP_REMOVED_AIRCRAFT[brand]?.has(model));}
 // Canonical manufacturer names: preserve all unique models while avoiding duplicate brand cards.
-const AVTOVIP_CANONICAL_BRANDS={caravan:{"Grand Design RV":"Grand Design","Gulf Stream Coach":"Gulf Stream","Heartland RV":"Heartland","Highland Ridge RV":"Highland Ridge","Keystone RV":"Keystone","Northwood Manufacturing":"Northwood","NuCamp RV":"nuCamp"},motorcycle:{"Quadro Vehicles":"Quadro","BMW":"BMW Motorrad"},aircraft:{"ATR":"ATR Aircraft"},commercial:{"Edward Davies Commercials":"Edward Davies"}};
+const AVTOVIP_CANONICAL_BRANDS={"car":{"Audi/Porsche":"Audi","Audi Sport":"Audi","Chevrolet GMC":"Chevrolet","Chevrolet Corvette":"Chevrolet","Dodge Viper":"Dodge","Ford Mustang":"Ford","Nissan Gt R":"Nissan","Nissan Nismo":"Nissan","Toyota Alphard":"Toyota","Toyota Century":"Toyota","Toyota Crown":"Toyota","Citroen-DS":"Citroën","Bmw Alpina":"Alpina","GAC Group":"GAC","BAIC Motor":"BAIC","Ikco":"Iran Khodro","Lixiang":"Li Auto","GTA":"Spania Gta","Mk":"MK Sportscars","Mcc":"Smart","Micro Compact Car":"Smart","VW-Porsche":"Porsche","Renault Samsung":"Samsung","Daimler Benz":"Mercedes Benz","Steyr-Puch":"Puch"},"motorcycle":{"Adly Moto":"Adly","Tuk Tuk Factory":"E-Tuk Factory","Hero MotoCorp":"Hero","Velosolex":"Solex","E-Solex":"Solex","Wk Bikes":"White Knuckle","KMZ":"Dnepr","Bullit Motorcycles":"Bullit","Tm Moto":"TM Moto","Tm Racing":"TM Moto","Jawa Motorcycles":"Jawa","Kove Moto":"Kove","Smarda Scooter":"Smarda","Access Motor":"Access","Quadro Vehicles":"Quadro","BMW":"BMW Motorrad","Beta Motorcycles":"Beta","BSA Motorcycles":"BSA","Buell Motorcycles":"Buell","CCM Motorcycles":"CCM","Lifan Motorcycles":"Lifan","Mash Motorcycles":"Mash","Norton Motorcycles":"Norton","SWM Motorcycles":"SWM","Ural Motorcycles":"Ural"},"aircraft":{"Antonov Aircraft":"Antonov","Mooney Aircraft":"Mooney","ATR":"ATR Aircraft","Schweizer Helicopters":"Schweizer"},"agriculture":{"Gaspardo":"Maschio Gaspardo","Case Tractors":"J.I. Case Tractors","JCB Tractors":"JCB Agriculture","AGCO lawn tractors Tractors":"AGCO","AGCO Tractors":"AGCO","Allis Chalmers lawn tractors Tractors":"Allis Chalmers Tractors","Bobcat lawn tractors Tractors":"Bobcat Tractors","Bolens lawn tractors Tractors":"Bolens Tractors","CaseIH Tractors":"Case IH","Claas Tractors":"CLAAS","Cub Cadet lawn tractors Tractors":"Cub Cadet Tractors","Deutz-Allis lawn tractors Tractors":"Deutz-Allis Tractors","Ford lawn tractors Tractors":"Ford Tractors","Hesston lawn tractors Tractors":"Hesston Tractors","Iseki lawn tractors Tractors":"Iseki Tractors","J.I. Case lawn tractors Tractors":"J.I. Case Tractors","Jacobsen lawn tractors Tractors":"Jacobsen Tractors","John Deere lawn tractors Tractors":"John Deere","Kubota lawn tractors Tractors":"Kubota","Massey Ferguson lawn tractors Tractors":"Massey Ferguson","Minneapolis-Moline lawn tractors Tractors":"Minneapolis-Moline Tractors","Montana lawn tractors Tractors":"Montana Tractors","Montgomery Ward lawn tractors Tractors":"Montgomery Ward Tractors","New Holland lawn tractors Tractors":"New Holland","Oliver lawn tractors Tractors":"Oliver Tractors","Sears lawn tractors Tractors":"Sears Tractors","Shibaura lawn tractors Tractors":"Shibaura Tractors","Simplicity lawn tractors Tractors":"Simplicity Tractors","Toro lawn tractors Tractors":"Toro Tractors","Ventrac lawn tractors Tractors":"Ventrac Tractors","White lawn tractors Tractors":"White Tractors","Yanmar lawn tractors Tractors":"Yanmar"},"construction":{"Volvo CE":"Volvo Construction Equipment"},"commercial":{"Edward Davies Commercials":"Edward Davies","Ford Trucks":"Ford","Iveco Bus":"Iveco","Toyota Commercial":"Toyota","Volkswagen Commercial Vehicles":"Volkswagen","Irizar E-Mobility":"Irizar","BMC Trucks":"BMC","BYD Commercial":"BYD","Foton Trucks":"Foton","Hyundai Trucks":"Hyundai","International Trucks":"International","MAZ Trucks":"MAZ","Ram Trucks":"Ram","Ud":"UD Trucks","Ural Trucks":"Ural","Tata Motors":"Tata","Yutong Bus":"Yutong","Chevrolet Commercial":"Chevrolet","Higer Bus":"Higer","JAC Trucks":"JAC","King Long Bus":"King Long","Mercedes-Benz Trucks":"Mercedes-Benz","Peugeot Commercial":"Peugeot","Volvo Trucks":"Volvo","Zhongtong Bus":"Zhongtong"},"caravan":{"Grand Design RV":"Grand Design","Gulf Stream Coach":"Gulf Stream","Heartland RV":"Heartland","Highland Ridge RV":"Highland Ridge","Keystone RV":"Keystone","Northwood Manufacturing":"Northwood","NuCamp RV":"nuCamp"}};
+
+  function canonicalBrand(category, name) {
+    const aliases = AVTOVIP_CANONICAL_BRANDS[category] || {};
+    return Object.hasOwn(aliases, name) ? aliases[name] : name;
+  }
+
+  function equivalentBrands(category, name) {
+    const canonical = canonicalBrand(category, name);
+    const aliases = AVTOVIP_CANONICAL_BRANDS[category] || {};
+    return [canonical, ...Object.keys(aliases).filter(alias => aliases[alias] === canonical)];
+  }
 
   function normalizeVehicleCatalog(data) {
     return Object.fromEntries(Object.entries(data).map(([category, entries]) => {
@@ -99,7 +110,7 @@ const AVTOVIP_CANONICAL_BRANDS={caravan:{"Grand Design RV":"Grand Design","Gulf 
           if (original === 'Lockheed Martin') makes.set(original, new Set());
           continue;
         }
-        const name = AVTOVIP_CANONICAL_BRANDS[category]?.[original] || original;
+        const name = canonicalBrand(category, original);
         const combined = makes.get(name) || new Set();
         for (const model of models) {
           if (typeof model === 'string' && model.trim() && (category !== 'aircraft' || avtovipCivilAircraftAllowed(original, model))) combined.add(model);
@@ -534,5 +545,5 @@ function loadBrandLogos() {
       ...ordered.slice(0,3).map(([,label,value])=>label+' '+value)].filter(Boolean);
   }
   const CATEGORY_CONDITIONS = new Set(['Lizinq','Sənədləri qaydasında','Qeydiyyat sənədi','Uçuşa yararlılıq sertifikatı','Texniki baxış','Servis tarixçəsi','Zəmanət','Gömrük sənədi']);
-  window.AvtoVIPInternational={CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||value,typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||value,GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
+  window.AvtoVIPInternational={CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,canonicalBrand,equivalentBrands,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||value,typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||value,GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
 })();

@@ -450,6 +450,10 @@
   });
 
   const intl = window.AvtoVIPInternational || null;
+  function filterListingBrand(query, category, name) {
+    const names = intl?.equivalentBrands(category, name) || [name];
+    return names.length > 1 ? query.in('brand', names) : query.eq('brand', name);
+  }
   const $ = (s, p = document) => p.querySelector(s);
   const $$ = (s, p = document) => [...p.querySelectorAll(s)];
   const page = document.body.dataset.page || 'home';
@@ -1405,7 +1409,7 @@
       grid.dataset.categoryPending=category;
       const text=v=>String(v??'').trim();
       let q=sb.from('elanlar').select('*').eq('status','approved').eq('vehicle_category',category);
-      if(text(filters.make))q=q.eq('brand',text(filters.make));
+      if(text(filters.make))q=filterListingBrand(q,category,text(filters.make));
       if(text(filters.model))q=q.ilike('model',`%${text(filters.model).replace(/[%,()]/g,'')}%`);
       if(text(filters.country))q=q.eq('country_code',text(filters.country));
       if(text(filters.region))q=q.eq('state_name',text(filters.region));
@@ -1485,13 +1489,13 @@
     const smart=smartSearchText?parseSmart(smartSearchText):null;
     const country=v('#filterCountry')||v('#filterCountryAdvanced'),city=v('#filterCity')||v('#filterCityAdvanced');
     if(smart){
-      if(smart.brand)q=q.eq('brand',smart.brand);if(smart.priceMin)q=q.gte('price',smart.priceMin);if(smart.priceMax)q=q.lte('price',smart.priceMax);if(smart.yearMin)q=q.gte('year',smart.yearMin);if(smart.yearMax)q=q.lte('year',smart.yearMax);if(smart.mileageMax)q=q.lte('mileage',smart.mileageMax);
+      if(smart.brand)q=filterListingBrand(q,'car',smart.brand);if(smart.priceMin)q=q.gte('price',smart.priceMin);if(smart.priceMax)q=q.lte('price',smart.priceMax);if(smart.yearMin)q=q.gte('year',smart.yearMin);if(smart.yearMax)q=q.lte('year',smart.yearMax);if(smart.mileageMax)q=q.lte('mileage',smart.mileageMax);
       if(smart.color)q=q.eq('color',smart.color);if(smart.fuel)q=q.eq('fuel',smart.fuel);if(smart.drivetrain)q=q.eq('drivetrain',smart.drivetrain);if(smart.credit)q=q.eq('is_credit',true);if(smart.barter)q=q.eq('is_barter',true);if(smart.condition==='new')q=q.eq('is_new',true);if(smart.condition==='used')q=q.eq('is_new',false);
       if(smart.transmission)q=q.ilike('transmission',`${smart.transmission}%`);if(smart.body)q=q.ilike('body_type',`%${smart.body}%`);
       const searchable=['brand','model','generation','trim','city','state_name','district','market_origin','vin','description','fuel','transmission','drivetrain','body_type','color'];
       for(const token of smart.tokens||[]){const safe=String(token).replace(/[(),.*%]/g,'').trim();if(safe)q=q.or(searchable.map(col=>`${col}.ilike.%${safe}%`).join(','))}
     }
-    if(v('#filterBrand'))q=q.eq('brand',v('#filterBrand')); if(v('#filterModel'))q=q.ilike('model',`%${v('#filterModel')}%`); if(country)q=q.eq('country_code',country); if(v('#filterState'))q=q.eq('state_name',v('#filterState')); if(city)q=q.ilike('city',city); if(v('#filterDistrict'))q=q.ilike('district',`%${v('#filterDistrict')}%`); if(v('#filterCurrency'))q=q.eq('currency',v('#filterCurrency'));
+    if(v('#filterBrand'))q=filterListingBrand(q,'car',v('#filterBrand')); if(v('#filterModel'))q=q.ilike('model',`%${v('#filterModel')}%`); if(country)q=q.eq('country_code',country); if(v('#filterState'))q=q.eq('state_name',v('#filterState')); if(city)q=q.ilike('city',city); if(v('#filterDistrict'))q=q.ilike('district',`%${v('#filterDistrict')}%`); if(v('#filterCurrency'))q=q.eq('currency',v('#filterCurrency'));
     if(v('#filterFuel'))q=q.eq('fuel',v('#filterFuel')); if(v('#filterTransmission'))q=q.eq('transmission',v('#filterTransmission')); if(v('#filterDrivetrain'))q=q.eq('drivetrain',v('#filterDrivetrain')); if(v('#filterColor'))q=q.eq('color',v('#filterColor')); if(v('#filterBody'))q=q.eq('body_type',v('#filterBody'));
     if(v('#filterGeneration'))q=q.ilike('generation',`%${v('#filterGeneration')}%`);if(v('#filterTrim'))q=q.ilike('trim',`%${v('#filterTrim')}%`);if(v('#filterMarketOrigin'))q=q.ilike('market_origin',`%${v('#filterMarketOrigin')}%`);if(v('#filterVin'))q=q.ilike('vin',`%${v('#filterVin').toUpperCase()}%`);
     if(v('#filterPriceMin'))q=q.gte('price',Number(v('#filterPriceMin')));if(v('#filterPriceMax'))q=q.lte('price',Number(v('#filterPriceMax')));if(v('#filterYearMin'))q=q.gte('year',Number(v('#filterYearMin')));if(v('#filterYearMax'))q=q.lte('year',Number(v('#filterYearMax')));if(v('#filterMileageMin'))q=q.gte('mileage',Number(v('#filterMileageMin')));if(v('#filterMileageMax'))q=q.lte('mileage',Number(v('#filterMileageMax')));if(v('#filterEngineMin'))q=q.gte('engine_volume',Number(v('#filterEngineMin')));if(v('#filterEngineMax'))q=q.lte('engine_volume',Number(v('#filterEngineMax')));if(v('#filterPowerMin'))q=q.gte('engine_power',Number(v('#filterPowerMin')));if(v('#filterPowerMax'))q=q.lte('engine_power',Number(v('#filterPowerMax')));if(v('#filterSeatsMin'))q=q.gte('seats',Number(v('#filterSeatsMin')));if(v('#filterSeatsMax'))q=q.lte('seats',Number(v('#filterSeatsMax')));if(v('#filterOwnersMax'))q=q.lte('owners_count',Number(v('#filterOwnersMax')));
@@ -2205,7 +2209,7 @@
         if(control&&value!=null&&Number.isFinite(Number(value)))control.value=String(value);
       }
 
-      set('brand',data.brand);await wait(120);
+      set('brand',intl.canonicalBrand(categorySelect.value,data.brand));await wait(120);
       set('model',data.model,{event:'input'});
       ['generation','trim','district','price','year','mileage','engine_volume','engine_power','seats','owners_count','market_origin','vin','description','phone','whatsapp_phone'].forEach(k=>set(k,k==='vin'&&data.vehicle_category!=='car'?(data.vehicle_specs?.identifier??data.vin):data[k],{event:'input'}));
       const countryEl=form.elements.namedItem('country_code');

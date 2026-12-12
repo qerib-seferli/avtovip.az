@@ -273,20 +273,6 @@
     }
   },
   {
-    "id": "audi-sport",
-    "name": "Audi Sport",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_audi_sport.png"
-    }
-  },
-  {
-    "id": "audi-porsche",
-    "name": "Audi/Porsche",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_audi_porsche.png"
-    }
-  },
-  {
     "id": "aurus",
     "name": "Aurus",
     "logo": {
@@ -364,13 +350,6 @@
     }
   },
   {
-    "id": "baic-motor",
-    "name": "BAIC Motor",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_baic_motor.png"
-    }
-  },
-  {
     "id": "baojun",
     "name": "Baojun",
     "logo": {
@@ -386,7 +365,10 @@
   },
   {
     "id": "beauford",
-    "name": "Beauford"
+    "name": "Beauford",
+    "logo": {
+      "local_url": "assets/img/brand-logos/car/avtovip_beauford.png"
+    }
   },
   {
     "id": "bedford",
@@ -477,13 +459,6 @@
     "name": "BMW",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_bmw.png"
-    }
-  },
-  {
-    "id": "bmw-alpina",
-    "name": "Bmw Alpina",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_alpina.png"
     }
   },
   {
@@ -642,7 +617,10 @@
   },
   {
     "id": "carbodies",
-    "name": "Carbodies"
+    "name": "Carbodies",
+    "logo": {
+      "local_url": "assets/img/brand-logos/car/avtovip_carbodies.png"
+    }
   },
   {
     "id": "carlsson",
@@ -701,20 +679,6 @@
     }
   },
   {
-    "id": "chevrolet-corvette",
-    "name": "Chevrolet Corvette",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_chevrolet_corvette.png"
-    }
-  },
-  {
-    "id": "chevrolet-gmc",
-    "name": "Chevrolet GMC",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_chevrolet_gmc.png"
-    }
-  },
-  {
     "id": "chrysler",
     "name": "Chrysler",
     "logo": {
@@ -726,13 +690,6 @@
     "name": "Cisitalia",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_cisitalia.png"
-    }
-  },
-  {
-    "id": "citroen-ds",
-    "name": "Citroen-DS",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_citroen_ds.png"
     }
   },
   {
@@ -824,13 +781,6 @@
     "name": "Daimler",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_daimler.png"
-    }
-  },
-  {
-    "id": "daimler-benz",
-    "name": "Daimler Benz",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_mercedes_benz.png"
     }
   },
   {
@@ -971,13 +921,6 @@
     "name": "Dodge Brothers",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_dodge_brothers.png"
-    }
-  },
-  {
-    "id": "dodge-viper",
-    "name": "Dodge Viper",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_dodge_viper.png"
     }
   },
   {
@@ -1254,13 +1197,6 @@
     }
   },
   {
-    "id": "ford-mustang",
-    "name": "Ford Mustang",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_ford_mustang.png"
-    }
-  },
-  {
     "id": "forthing",
     "name": "Forthing",
     "logo": {
@@ -1312,13 +1248,6 @@
   {
     "id": "gac",
     "name": "GAC",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_gac_group.png"
-    }
-  },
-  {
-    "id": "gac-group",
-    "name": "GAC Group",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_gac_group.png"
     }
@@ -1454,13 +1383,6 @@
     "name": "Grinnall",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_grinnall.png"
-    }
-  },
-  {
-    "id": "gta",
-    "name": "GTA",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_spania_gta.png"
     }
   },
   {
@@ -1662,13 +1584,6 @@
   {
     "id": "iic",
     "name": "Iic"
-  },
-  {
-    "id": "ikco",
-    "name": "Ikco",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_ikco.png"
-    }
   },
   {
     "id": "imperial",
@@ -2017,7 +1932,7 @@
     "id": "leapmotor",
     "name": "Leapmotor",
     "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_leapmotor.svg"
+      "local_url": "assets/img/brand-logos/car/avtovip_leapmotor.png"
     }
   },
   {
@@ -2095,13 +2010,6 @@
     "name": "Livan",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_livan.png"
-    }
-  },
-  {
-    "id": "lixiang",
-    "name": "Lixiang",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_li_auto.png"
     }
   },
   {
@@ -2273,10 +2181,6 @@
     }
   },
   {
-    "id": "mcc",
-    "name": "Mcc"
-  },
-  {
     "id": "mclaren",
     "name": "Mclaren",
     "logo": {
@@ -2340,10 +2244,6 @@
     }
   },
   {
-    "id": "micro-compact-car",
-    "name": "Micro Compact Car"
-  },
-  {
     "id": "microcar",
     "name": "Microcar",
     "logo": {
@@ -2383,13 +2283,6 @@
     "name": "Mitsuoka",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_mitsuoka.png"
-    }
-  },
-  {
-    "id": "mk",
-    "name": "Mk",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_mk_sportscars.png"
     }
   },
   {
@@ -2474,20 +2367,6 @@
     "name": "Nissan",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_nissan.png"
-    }
-  },
-  {
-    "id": "nissan-gt-r",
-    "name": "Nissan Gt R",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_nissan_gt_r.png"
-    }
-  },
-  {
-    "id": "nissan-nismo",
-    "name": "Nissan Nismo",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_nissan_nismo.png"
     }
   },
   {
@@ -2817,13 +2696,6 @@
     "name": "Renault",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_renault.png"
-    }
-  },
-  {
-    "id": "renault-samsung",
-    "name": "Renault Samsung",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_renault_samsung.png"
     }
   },
   {
@@ -3170,13 +3042,6 @@
     }
   },
   {
-    "id": "steyr-puch",
-    "name": "Steyr-Puch",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_puch.svg"
-    }
-  },
-  {
     "id": "stuart-taylor",
     "name": "Stuart Taylor"
   },
@@ -3336,27 +3201,6 @@
     "name": "Toyota",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_toyota.png"
-    }
-  },
-  {
-    "id": "toyota-alphard",
-    "name": "Toyota Alphard",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_toyota_alphard.png"
-    }
-  },
-  {
-    "id": "toyota-century",
-    "name": "Toyota Century",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_toyota_century.png"
-    }
-  },
-  {
-    "id": "toyota-crown",
-    "name": "Toyota Crown",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_toyota_crown.png"
     }
   },
   {
@@ -3539,13 +3383,6 @@
     "name": "Voyah",
     "logo": {
       "local_url": "assets/img/brand-logos/car/avtovip_voyah.png"
-    }
-  },
-  {
-    "id": "vw-porsche",
-    "name": "VW-Porsche",
-    "logo": {
-      "local_url": "assets/img/brand-logos/car/avtovip_vw_porsche.png"
     }
   },
   {

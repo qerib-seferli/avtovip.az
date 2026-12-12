@@ -348,5 +348,839 @@
     "make": "Yugo",
     "file": "assets/data/brand-logos/yugo_mobile.png",
     "source": "local/snapshot"
+  },
+  {
+    "category": "agriculture",
+    "make": "AMF lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_amf_lawn_tractors_tractors.png",
+    "source": "https://clickitandstickit.com/cdn/shop/products/plot__11777.jpg?v=1643118683"
+  },
+  {
+    "category": "agriculture",
+    "make": "B.F. Avery Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_b_f_avery_tractors.png",
+    "source": "https://www.tractordata.com/photos/F006/6443/6443-photo-004.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Bolens Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_bolens_tractors.png",
+    "source": "https://static.wixstatic.com/media/74055e_68aa117479ab4e1aafaedfa0f77ccc46~mv2.jpg/v1/fill/w_800%2Ch_601%2Cal_c%2Cq_85%2Cenc_auto/74055e_68aa117479ab4e1aafaedfa0f77ccc46~mv2.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Bolinder-Munktell Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_bolinder_munktell_tractors.png",
+    "source": "assets/img/brand-logos/construction/avtovip_bolinder_munktell.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Bristol Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_bristol_tractors.png",
+    "source": "https://files.ekmcdn.com/jws8408/images/bristol-10-crawler-tractor-badge-332-p.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Cabelas Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_cabelas_tractors.png",
+    "source": "https://assets.basspro.com/image/list/fn_select%3Ajq%3Afirst%28.%5B%5D%7Cselect%28.public_id%20%7C%20endswith%28%22main%22%29%29%29/2639425.json"
+  },
+  {
+    "category": "agriculture",
+    "make": "Colt lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_colt_lawn_tractors_tractors.png",
+    "source": "https://sam.marknetalliance.com/images/lot/1767/17670676.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "David Brown Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_david_brown_tractors.png",
+    "source": "https://static.wixstatic.com/media/bff81a_d67d44be07984023a4a5767f2ab5cd38~mv2.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Deutz Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_deutz_tractors.png",
+    "source": "https://cdn.eilbulldog.de/aufkleber/DAR07.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "Dongfeng Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_dongfeng_tractors.png",
+    "source": "assets/img/brand-logos/car/avtovip_dongfeng.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Dutra Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_dutra_tractors.png",
+    "source": "https://images.seeklogo.com/logo-png/27/1/dutra-logo-png_seeklogo-278775.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Escorts Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_escorts_tractors.png",
+    "source": "https://images.seeklogo.com/logo-png/4/1/escorts-logo-png_seeklogo-48898.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Fahr Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_fahr_tractors.png",
+    "source": "https://agro-specs.com/uploads/posts/2025/04/fahr-d28_1.jpeg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Fordson Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_fordson_tractors.png",
+    "source": "https://www.smallfordspares.co.uk/m/products/9/0/1009/bgw__79e-8213-1.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Galloway Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_galloway_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/0Z8AAOSw--1WtLvK/s-l1600.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Gravely lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_gravely_lawn_tractors_tractors.png",
+    "source": "https://www.gravely.com/Images/logo/gravely.svg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Holder Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_holder_tractors.png",
+    "source": "https://cdn.kfz-verlag.de/images/products/normal/hoa10.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "IMR Rakovica Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_imr_rakovica_tractors.png",
+    "source": "https://www.knezevic.rs/files/Images/2017/IMG_9403-5991b551677d6.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "IMT Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_imt_tractors.png",
+    "source": "https://imttractors.com/image/IMT-LOGO-new.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "Ivel Agricultural Motors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_ivel_agricultural_motors_tractors.png",
+    "source": "https://images.seeklogo.com/logo-png/27/1/ivel-logo-png_seeklogo-278907.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "J.I. Case Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_j_i_case_tractors.png",
+    "source": "https://jjagparts.com/cdn/shop/files/DEC464.jpg?v=1690322855"
+  },
+  {
+    "category": "agriculture",
+    "make": "Jacto",
+    "file": "assets/img/brand-logos/agriculture/avtovip_jacto.png",
+    "source": "https://bufalotratores.com.br/Imagens/Marcas/jacto-logo-png_seeklogo-227962.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Jeep Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_jeep_tractors.png",
+    "source": "assets/img/brand-logos/car/avtovip_jeep.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Kirovets Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_kirovets_tractors.png",
+    "source": "https://kirovets-ptz.com/bitrix/templates/traktor/images/logo_kz.svg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Kubota",
+    "file": "assets/img/brand-logos/agriculture/avtovip_kubota.png",
+    "source": "assets/img/brand-logos/commercial/avtovip_kubota.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Lanz Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_lanz_tractors.png",
+    "source": "https://www.fahrzeugbilder.de/1024/lanz-heinrich-lanz-mannheim-baute-83608.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Lawn Chief lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_lawn_chief_lawn_tractors_tractors.png",
+    "source": "https://clickitandstickit.com/cdn/shop/products/plot__98485.jpg?v=1643118488"
+  },
+  {
+    "category": "agriculture",
+    "make": "Lawn-Boy lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_lawn_boy_lawn_tractors_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/nyAAAOSwf3xe5i1t/s-l1600.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Leyland Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_leyland_tractors.png",
+    "source": "assets/img/brand-logos/car/avtovip_leyland.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Marshall Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_marshall_tractors.png",
+    "source": "https://images.teepublic.com/derived/production/designs/7559753_0/1578933446/i_m%3Apid_502%2Cc_76_128_1108x554%2Cbc_0f7b47%2Car_9x16%2Co_landscape%2Cpm_4%2Cs_630%2Cq_90.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "McCormick Intl Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mccormick_intl_tractors.png",
+    "source": "https://d2j6dbq0eux0bg.cloudfront.net/images/107806007/4541198621.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "McCormick-Deering Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mccormick_deering_tractors.png",
+    "source": "https://i.ebayimg.com/00/s/MTEwMFgxNjAw/z/xioAAOSwSwBkXsUn/%24_57.JPG?set_id=8800005007"
+  },
+  {
+    "category": "agriculture",
+    "make": "Mercedes-Benz Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mercedes_benz_tractors.png",
+    "source": "assets/img/brand-logos/car/avtovip_mercedes_benz.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Merlo",
+    "file": "assets/img/brand-logos/agriculture/avtovip_merlo.png",
+    "source": "assets/img/brand-logos/construction/avtovip_merlo.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Monosem",
+    "file": "assets/img/brand-logos/agriculture/avtovip_monosem.png",
+    "source": "https://i.ebayimg.com/images/g/rWUAAOSw0ctfBCsC/s-l1200.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Montgomery Ward Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_montgomery_ward_tractors.png",
+    "source": "https://clickitandstickit.com/cdn/shop/products/13__00625.jpg?v=1643118799"
+  },
+  {
+    "category": "agriculture",
+    "make": "Murray lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_murray_lawn_tractors_tractors.png",
+    "source": "https://clickitandstickit.com/cdn/shop/products/final__20229.jpg?v=1643118635"
+  },
+  {
+    "category": "agriculture",
+    "make": "Porsche Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_porsche_tractors.png",
+    "source": "assets/img/brand-logos/car/avtovip_porsche.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Poulan lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_poulan_lawn_tractors_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/NbQAAMXQVERS50gL/s-l1600.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Pronar",
+    "file": "assets/img/brand-logos/agriculture/avtovip_pronar.png",
+    "source": "https://pronar.pl/wp-content/uploads/2013/09/logo2013.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Pöttinger",
+    "file": "assets/img/brand-logos/agriculture/avtovip_pottinger.png",
+    "source": "https://www.poettinger.at/img/logo/logo_poettinger.svg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Raba Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_raba_tractors.png",
+    "source": "https://www.tmodel.cz/user/categories/orig/sn__mek_obrazovky_2026-03-16_181236.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "SOMECA Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_someca_tractors.png",
+    "source": "https://tracto-pieces.fr/59298-thickbox_default/jeu-autocollants-cot%C3%89s-capot-someca-450.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Saunderson Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_saunderson_tractors.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/db/Saunderson_Logo_%28photo_of%29_on_Tractor_wing-_IMG_1002.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Schluter Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_schluter_tractors.png",
+    "source": "https://www.fahrzeugbilder.de/1024/schlueter-bayrische-firma-baute-1937-93-84940.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Simplicity Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_simplicity_tractors.png",
+    "source": "https://clickitandstickit.com/cdn/shop/products/6216__49708_530x%402x.jpg?v=1643118736"
+  },
+  {
+    "category": "agriculture",
+    "make": "Steiner lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_steiner_lawn_tractors_tractors.png",
+    "source": "https://cdn.messicks.com/images/parts/473/st_41586200.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "TAFE Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_tafe_tractors.png",
+    "source": "https://www.tafe.com/img/TAFE-65-LOGO.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "Unimog Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_unimog_tractors.png",
+    "source": "https://media.cdnws.com/_i/46016/2644/3179/45/unimog-ref3-stickers-sticker-autocollant-4x4-tuning-audio-4x4-tout-terrain-car-auto-moto-camion-competition-deco-rallye-racing-min.jpeg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Unitrak Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_unitrak_tractors.png",
+    "source": "https://www.fahrzeugbilder.de/1200/mw-unitrak-schriftzug-an-kuehlerfront-114107.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "VST Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_vst_tractors.png",
+    "source": "https://www.vsttractors.com/wp-content/uploads/2024/08/headerlogo.svg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Valpadana Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_valpadana_tractors.png",
+    "source": "https://www.valpadana.it/wp-content/uploads/2017/11/valpadana_logo.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Ventrac Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_ventrac_tractors.png",
+    "source": "https://cdn.ventrac.com/app/images/logos/ventrac.svg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Versatile Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_versatile_tractors.png",
+    "source": "https://media.sandhills.com/img.axd?c=True&checksum=BiPuFib5TdFfXp8D63UB1vrzbs6Y8Ghc&ext=&h=0&id=4002657741&lp=15&p=&rt=0&sz=Max&t=&w=0&wid=&wt=False"
+  },
+  {
+    "category": "agriculture",
+    "make": "Wagner Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_wagner_tractors.png",
+    "source": "https://clickitandstickit.com/cdn/shop/products/700_1__26028.jpg?v=1643118440"
+  },
+  {
+    "category": "agriculture",
+    "make": "Weidemann",
+    "file": "assets/img/brand-logos/agriculture/avtovip_weidemann.png",
+    "source": "https://www.weidemann.com/resources/_build/images/logos/logo.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Woods lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_woods_lawn_tractors_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/mbsAAOSwdwhgf0aA/s-l400.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "XTZ Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_xtz_tractors.png",
+    "source": "https://xtz.ua/assets/images/logo2021_green.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Yamaha lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_yamaha_lawn_tractors_tractors.png",
+    "source": "assets/img/brand-logos/motorcycle/avtovip_yamaha.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Yard-Man lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_yard_man_lawn_tractors_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/uvIAAOSw27Ze6ZWj/s-l1200.jpg"
+  },
+  {
+    "category": "aircraft",
+    "make": "Honda Aircraft",
+    "file": "assets/img/brand-logos/aircraft/avtovip_honda_aircraft.png",
+    "source": "https://vehiclelogos.b-cdn.net/vehiclelogo/aircraft/united-states/honda-aircraft-company/2006/honda-aircraft-company-logo-2006.svg"
+  },
+  {
+    "category": "aircraft",
+    "make": "Saab",
+    "file": "assets/img/brand-logos/aircraft/avtovip_saab.png",
+    "source": "https://www.saab.com/"
+  },
+  {
+    "category": "car",
+    "make": "Beauford",
+    "file": "assets/img/brand-logos/car/avtovip_beauford.png",
+    "source": "https://promandweddingcarhire.co.uk/admin/resources/img8282-w2000.jpg"
+  },
+  {
+    "category": "car",
+    "make": "Carbodies",
+    "file": "assets/img/brand-logos/car/avtovip_carbodies.png",
+    "source": "https://aw.by/images/marks/121.jpg"
+  },
+  {
+    "category": "car",
+    "make": "Leapmotor",
+    "file": "assets/img/brand-logos/car/avtovip_leapmotor.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Leapmotor_logo_en.svg"
+  },
+  {
+    "category": "car",
+    "make": "Smart",
+    "file": "assets/img/brand-logos/car/avtovip_smart.png",
+    "source": "assets/img/brand-logos/car/avtovip_smart.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Austin-Morris",
+    "file": "assets/img/brand-logos/commercial/avtovip_austin_morris.png",
+    "source": "assets/img/brand-logos/car/avtovip_austin_morris.png"
+  },
+  {
+    "category": "commercial",
+    "make": "BMC",
+    "file": "assets/img/brand-logos/commercial/avtovip_bmc.png",
+    "source": "https://www.bmc.com.tr/storage/logo/bmc-logo.webp"
+  },
+  {
+    "category": "commercial",
+    "make": "Bremach",
+    "file": "assets/img/brand-logos/commercial/avtovip_bremach.png",
+    "source": "https://www.bremach.us/Logos/Bremach_logo_WB.jpg"
+  },
+  {
+    "category": "commercial",
+    "make": "Cadillac",
+    "file": "assets/img/brand-logos/commercial/avtovip_cadillac.png",
+    "source": "assets/img/brand-logos/car/avtovip_cadillac.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Carbodies",
+    "file": "assets/img/brand-logos/commercial/avtovip_carbodies.png",
+    "source": "https://aw.by/images/marks/121.jpg"
+  },
+  {
+    "category": "commercial",
+    "make": "Chrysler",
+    "file": "assets/img/brand-logos/commercial/avtovip_chrysler.png",
+    "source": "assets/img/brand-logos/car/avtovip_chrysler.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Citroën",
+    "file": "assets/img/brand-logos/commercial/avtovip_citroen.png",
+    "source": "assets/img/brand-logos/car/avtovip_citroen.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Dacia",
+    "file": "assets/img/brand-logos/commercial/avtovip_dacia.png",
+    "source": "assets/img/brand-logos/car/avtovip_dacia.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Daewoo",
+    "file": "assets/img/brand-logos/commercial/avtovip_daewoo.png",
+    "source": "assets/img/brand-logos/car/avtovip_daewoo.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Daihatsu",
+    "file": "assets/img/brand-logos/commercial/avtovip_daihatsu.png",
+    "source": "assets/img/brand-logos/car/avtovip_daihatsu.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Daimler",
+    "file": "assets/img/brand-logos/commercial/avtovip_daimler.png",
+    "source": "assets/img/brand-logos/car/avtovip_daimler.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Datsun",
+    "file": "assets/img/brand-logos/commercial/avtovip_datsun.png",
+    "source": "assets/img/brand-logos/car/avtovip_datsun.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Dodge",
+    "file": "assets/img/brand-logos/commercial/avtovip_dodge.png",
+    "source": "assets/img/brand-logos/car/avtovip_dodge.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Dongfeng Trucks",
+    "file": "assets/img/brand-logos/commercial/avtovip_dongfeng_trucks.png",
+    "source": "https://cdn1.npcdn.net/images/1621673180_eba070f488528c968636e6cd9e9806de.webp?from=jpg&md5id=245ff1b341d75eebae822cc2af5714e2&new_height=1000&new_width=1000&off_wm=1&size=max&type=3&w=1763604123"
+  },
+  {
+    "category": "commercial",
+    "make": "Faun Umwelttechnik",
+    "file": "assets/img/brand-logos/commercial/avtovip_faun_umwelttechnik.png",
+    "source": "https://www.faun.com/wordpress/wp-content/uploads/2023/09/Faun-logo-weiss.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Fiat",
+    "file": "assets/img/brand-logos/commercial/avtovip_fiat.png",
+    "source": "assets/img/brand-logos/car/avtovip_fiat.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Framo",
+    "file": "assets/img/brand-logos/commercial/avtovip_framo.png",
+    "source": "https://www.pngkey.com/png/detail/312-3126809_logo-framo-schwarz-hq-framo-logo.png"
+  },
+  {
+    "category": "commercial",
+    "make": "GMC",
+    "file": "assets/img/brand-logos/commercial/avtovip_gmc.png",
+    "source": "assets/img/brand-logos/car/avtovip_gmc.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Geely",
+    "file": "assets/img/brand-logos/commercial/avtovip_geely.png",
+    "source": "assets/img/brand-logos/car/avtovip_geely.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Great Wall",
+    "file": "assets/img/brand-logos/commercial/avtovip_great_wall.png",
+    "source": "assets/img/brand-logos/car/avtovip_great_wall.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Honda",
+    "file": "assets/img/brand-logos/commercial/avtovip_honda.png",
+    "source": "assets/img/brand-logos/car/avtovip_honda.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Hummer",
+    "file": "assets/img/brand-logos/commercial/avtovip_hummer.png",
+    "source": "assets/img/brand-logos/car/avtovip_hummer.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Isuzu",
+    "file": "assets/img/brand-logos/commercial/avtovip_isuzu.png",
+    "source": "assets/img/brand-logos/car/avtovip_isuzu.png"
+  },
+  {
+    "category": "commercial",
+    "make": "JAC",
+    "file": "assets/img/brand-logos/commercial/avtovip_jac.png",
+    "source": "assets/img/brand-logos/car/avtovip_jac.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Land Rover",
+    "file": "assets/img/brand-logos/commercial/avtovip_land_rover.png",
+    "source": "assets/img/brand-logos/car/avtovip_land_rover.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Lincoln",
+    "file": "assets/img/brand-logos/commercial/avtovip_lincoln.png",
+    "source": "assets/img/brand-logos/car/avtovip_lincoln.png"
+  },
+  {
+    "category": "commercial",
+    "make": "MAZ",
+    "file": "assets/img/brand-logos/commercial/avtovip_maz.png",
+    "source": "assets/img/brand-logos/commercial/avtovip_maz.png"
+  },
+  {
+    "category": "commercial",
+    "make": "MG",
+    "file": "assets/img/brand-logos/commercial/avtovip_mg.png",
+    "source": "assets/img/brand-logos/car/avtovip_mg.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Mercedes-Benz",
+    "file": "assets/img/brand-logos/commercial/avtovip_mercedes_benz.png",
+    "source": "assets/img/brand-logos/car/avtovip_mercedes_benz.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Mini",
+    "file": "assets/img/brand-logos/commercial/avtovip_mini.png",
+    "source": "assets/img/brand-logos/car/avtovip_mini.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Mitsubishi Fuso",
+    "file": "assets/img/brand-logos/commercial/avtovip_mitsubishi_fuso.png",
+    "source": "https://mf-topper.jp/images/suppliers/big20240711l67ylv195006044887.jpg"
+  },
+  {
+    "category": "commercial",
+    "make": "Multicar",
+    "file": "assets/img/brand-logos/commercial/avtovip_multicar.png",
+    "source": "https://www.mulishop.de/media/image/d8/4c/15/multicar-logo.jpg"
+  },
+  {
+    "category": "commercial",
+    "make": "Peterbilt",
+    "file": "assets/img/brand-logos/commercial/avtovip_peterbilt.png",
+    "source": "assets/img/brand-logos/car/avtovip_peterbilt.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Peugeot",
+    "file": "assets/img/brand-logos/commercial/avtovip_peugeot.png",
+    "source": "https://raw.githubusercontent.com/vehiclespecs/brand-logos/main/peugeot-logo.svg"
+  },
+  {
+    "category": "commercial",
+    "make": "Ram",
+    "file": "assets/img/brand-logos/commercial/avtovip_ram.png",
+    "source": "assets/img/brand-logos/car/avtovip_ram.png"
+  },
+  {
+    "category": "commercial",
+    "make": "SEAT",
+    "file": "assets/img/brand-logos/commercial/avtovip_seat.png",
+    "source": "assets/img/brand-logos/car/avtovip_seat.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Saab",
+    "file": "assets/img/brand-logos/commercial/avtovip_saab.png",
+    "source": "https://codeload.github.com/vehiclespecs/brand-logos/zip/refs/heads/main#brand-logos-main/saab-logo.png"
+  },
+  {
+    "category": "commercial",
+    "make": "SsangYong",
+    "file": "assets/img/brand-logos/commercial/avtovip_ssangyong.png",
+    "source": "https://www.sbwakefield.co.uk/media/images/51940504/p214.sy-logo-hero.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Subaru",
+    "file": "assets/img/brand-logos/commercial/avtovip_subaru.png",
+    "source": "https://s3.amazonaws.com/subarumedia.iconicweb.com/mediasite/teaserImages/Subaru_Logo_teaser1.jpg"
+  },
+  {
+    "category": "commercial",
+    "make": "Suzuki",
+    "file": "assets/img/brand-logos/commercial/avtovip_suzuki.png",
+    "source": "assets/img/brand-logos/car/avtovip_suzuki.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Tesla",
+    "file": "assets/img/brand-logos/commercial/avtovip_tesla.png",
+    "source": "assets/img/brand-logos/car/avtovip_tesla.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Ural",
+    "file": "assets/img/brand-logos/commercial/avtovip_ural.png",
+    "source": "assets/img/brand-logos/commercial/avtovip_ural.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Vectrix",
+    "file": "assets/img/brand-logos/commercial/avtovip_vectrix.png",
+    "source": "assets/img/brand-logos/motorcycle/avtovip_vectrix.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Volvo",
+    "file": "assets/img/brand-logos/commercial/avtovip_volvo.png",
+    "source": "https://assets.bobitstudios.com/image/upload/f_auto%2Cq_auto%2Cdpr_auto/volvo-6-21-22_1775987389190_ljvdyw.jpg"
+  },
+  {
+    "category": "commercial",
+    "make": "Škoda",
+    "file": "assets/img/brand-logos/commercial/avtovip_skoda.png",
+    "source": "assets/img/brand-logos/car/avtovip_skoda.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Citroën",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_citroen.png",
+    "source": "assets/img/brand-logos/car/avtovip_citroen.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Daihatsu",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_daihatsu.png",
+    "source": "assets/img/brand-logos/car/avtovip_daihatsu.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Dnepr",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_dnepr.png",
+    "source": "assets/img/brand-logos/motorcycle/avtovip_dnepr.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Efs",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_efs.png",
+    "source": "https://3.bp.blogspot.com/-MlkPEjT1mzM/T4FH697GPdI/AAAAAAAABH8/S5M6_y64kIc/s1600/Kit%2BEmblemas%2BEFS%2B301m.JPG"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Emco",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_emco.png",
+    "source": "https://www.emco-eroller.com/cdn/shop/files/emco.jpg?v=1753957304&width=1500"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Eurocka",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_eurocka.png",
+    "source": "https://eurocka.fr/img/logo-1768051365.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Excelsior",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_excelsior.png",
+    "source": "https://car-logos.net/wp-content/uploads/2023/04/excelsior-logo-1907-scaled.webp"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Fiat",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_fiat.png",
+    "source": "assets/img/brand-logos/car/avtovip_fiat.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Geely",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_geely.png",
+    "source": "assets/img/brand-logos/car/avtovip_geely.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Grecav",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_grecav.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Scudetto_Grecav.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Haibike",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_haibike.png",
+    "source": "https://haibike.com/cdn/shop/files/haibike-logo.svg?v=1764586405&width=120"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Hecht Motors",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_hecht_motors.png",
+    "source": "https://i00.eu/img/563/142x48t/2vhvics2/42833.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Herald",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_herald.png",
+    "source": "https://heraldmotorcompany.com/img/herald-logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Honda",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_honda.png",
+    "source": "https://guide-images.cdn.ifixit.com/igi/jLIPddCdSRwTP6QG.medium"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Korado",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_korado.png",
+    "source": "https://65143d6f13.clvaw-cdnwnd.com/9cced88329364ab706d0a39fef4cc445/200000058-3c01d3c020/Retrotechna_Manet%20korado%20logo.png?ph=65143d6f13"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Longjia",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_longjia.png",
+    "source": "https://www.longjia.com.cn/static/images/logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Mobylette",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_mobylette.png",
+    "source": "https://www.chebco.com/3904-large_default/aluminum-mobylette-logo-badge.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Motorini",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_motorini.png",
+    "source": "https://motorini.co.uk/wp-content/uploads/2021/05/motorini-logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Ola Electric",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_ola_electric.png",
+    "source": "https://motorcycle-logos.com/thumbs/Ola-Electric-Logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Peugeot",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_peugeot.png",
+    "source": "https://images.squarespace-cdn.com/content/v1/5da5ea3ec50037071e7c1660/67ee0b7e-015f-4e27-9292-5feb92c831b0/pngwing.com%2B%289%29.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Scoobic",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_scoobic.png",
+    "source": "https://scoobic.com/wp-content/uploads/2025/11/logo-scoobic-the-last-mile-solution.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Solex",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_solex.png",
+    "source": "assets/img/brand-logos/motorcycle/avtovip_solex.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Stromer",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_stromer.png",
+    "source": "https://images.seeklogo.com/logo-png/41/1/stromer-logo-png_seeklogo-412105.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Talaria",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_talaria.png",
+    "source": "https://talaria.cn/i/logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Triumph",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_triumph.png",
+    "source": "https://motorcycle-logos.com/thumbs/Triumph-Motorcycles-Logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "ZNEN",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_znen.png",
+    "source": "https://www.znen.com/data/image/2023/06/16/25153_ueyl_5217.png"
+  },
+  {
+    "category": "aircraft",
+    "make": "Howard",
+    "file": "assets/img/brand-logos/aircraft/avtovip_howard.png",
+    "source": "https://airandspace.si.edu/collection-objects/pin-lapel-howard-aircraft-corp/nasm_A19710690119"
+  },
+  {
+    "category": "agriculture",
+    "make": "Great Plains",
+    "file": "assets/img/brand-logos/agriculture/avtovip_great_plains.png",
+    "source": "https://cdn-assets.greatplainsmfg.com/shared_assets/greatplainsag/images/ag-logo.png"
   }
 ]
