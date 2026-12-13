@@ -1182,5 +1182,1418 @@
     "make": "Great Plains",
     "file": "assets/img/brand-logos/agriculture/avtovip_great_plains.png",
     "source": "https://cdn-assets.greatplainsmfg.com/shared_assets/greatplainsag/images/ag-logo.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Boom",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_boom.png",
+    "source": "https://www.belmontebikes.com/cdn/shop/products/A98_2444_480x480%402x.jpg?v=1643650621"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Felo",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_felo.png",
+    "source": "https://www.felomoto.it/27-large_default/electric-scooter-felo-fw-03.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Kovi",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_kovi.png",
+    "source": "https://images.prom.ua/6548835475_w1280_h640_kovi-250-advance.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Over",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_over.png",
+    "source": "https://media.motorbox.com/image/over-thor-1/4/5/7/457801/457801-16x9-lg.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Quadro",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_quadro.png",
+    "source": "https://images5.1000ps.net/c-cms_W17247-quadro-vehicles-638362452719613855.jpg?height=750&mode=crop&width=1440"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Tekken",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_tekken.png",
+    "source": "https://mot-o.com/image/catalog/data/content/TEKKEN/%D0%94%D0%B5%D1%82%D0%B0%D0%BB%D0%B8/IMG_2057_3491616944.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Vespino",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_vespino.png",
+    "source": "https://dbdzm869oupei.cloudfront.net/img/sticker/large/8426.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Zhongneng",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_zhongneng.png",
+    "source": "https://www.motoplanete.com/Znen/Znen-logo.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "Barreiros Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_barreiros_tractors.png",
+    "source": "https://2img.net/h/s14.postimg.cc/3mqh2uhrl/WP_20150907_20_22_33_Pro_highres.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Branson Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_branson_tractors.png",
+    "source": "https://cdn.statica.eu/uploads/eshop/thumb/paouris-tractors/26586b2b80ab13568a097def5206cab5.jpeg"
+  },
+  {
+    "category": "agriculture",
+    "make": "County Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_county_tractors.png",
+    "source": "https://collectingcars.imgix.net/027289/10.jpg?auto=format%2Ccompress&cs=srgb&fit=clip&q=85&w=2000"
+  },
+  {
+    "category": "agriculture",
+    "make": "Farmtrac",
+    "file": "assets/img/brand-logos/agriculture/avtovip_farmtrac.png",
+    "source": "https://clickitandstickit.com/cdn/shop/files/320DTC.jpg?v=1712162944"
+  },
+  {
+    "category": "agriculture",
+    "make": "Erkunt Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_erkunt_tractors.png",
+    "source": "https://img.timeturk.com/resim/dresim/2025/Erkunt_Logo.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Ingersoll lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_ingersoll_lawn_tractors_tractors.png",
+    "source": "https://static.wixstatic.com/media/8dfbc4_e11992ff564d41ac982e2c97cd2e7ccd~mv2.jpg/v1/fill/w_640%2Ch_396%2Cal_c%2Cq_80%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/8dfbc4_e11992ff564d41ac982e2c97cd2e7ccd~mv2.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Jinma Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_jinma_tractors.png",
+    "source": "https://www.circlegtractorparts.com/media/catalog/product/cache/c7b49a87df0b9302de9c3da34827fdcf/j/i/jinma254chromehoodset.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Muir-Hill Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_muir_hill_tractors.png",
+    "source": "https://cdn.agriland.ie/uploads/2017/07/4F2A3091.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Montana Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_montana_tractors.png",
+    "source": "https://d323w7klwy72q3.cloudfront.net/i/a/2025/20251028govt/EA1948H.JPG"
+  },
+  {
+    "category": "agriculture",
+    "make": "Müller Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_muller_tractors.png",
+    "source": "https://tiendacalcomaq.com/4572-large_default/muller-tc18.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Waterloo Boy Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_waterloo_boy_tractors.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/db/Paraffin_tank_on_Waterloo_Boy_Tractor_-_geograph.org.uk_-_1576662.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Buhler Versatile Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_buhler_versatile_tractors.png",
+    "source": "https://as-assets.marknetalliance.com/affiliate-2/2024/2/medium/zbc2C1TyGTtBWhvBatYCplz4.jpeg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Bush Hog lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_bush_hog_lawn_tractors_tractors.png",
+    "source": "https://i.logos-download.com/98360/24124-og-1e82d3ed6863a0930da840fa12e38854.png/Bush_Hog_Logo_og.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Craftsman Professional lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_craftsman_professional_lawn_tractors_tractors.png",
+    "source": "https://s.sears.com/is/image/Sears/PD_0009_919_LA-3105"
+  },
+  {
+    "category": "agriculture",
+    "make": "Economy lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_economy_lawn_tractors_tractors.png",
+    "source": "https://tz-images.gumlet.io/lot/1960-economy-jim-dandy-tractor-w-cultivator-b31a91db-5bb3-4175-b658-ac94befe23cb/img-3.jpeg?format=auto&q=75&w=750"
+  },
+  {
+    "category": "agriculture",
+    "make": "Farmall Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_farmall_tractors.png",
+    "source": "https://cdn.rmsothebys.com/0/3/e/e/c/2/03eec2957f324b50438e6500444d224431567c1f.webp"
+  },
+  {
+    "category": "agriculture",
+    "make": "Power King lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_power_king_lawn_tractors_tractors.png",
+    "source": "https://media.sandhills.com/img.axd?c=True&checksum=x24sIwYSISLaDMlxsJhJEFLlI1WflOe4A888Le7UrDA%3D&ext=&h=460&id=9012129106&lp=&p=&rt=0&rwl=False&sz=Max&t=&w=614&wid=4326205933&wt=False"
+  },
+  {
+    "category": "agriculture",
+    "make": "RedMax lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_redmax_lawn_tractors_tractors.png",
+    "source": "https://cdn.cookielaw.org/logos/9ed48180-f21d-46a1-85f3-55344812c64a/0dfb4393-6bb0-4b83-8cc8-cb6fd5407e5b/caf994bd-dcb4-43af-af40-8b2ea78a0d63/RM1080-0005_rendition_HighResPng.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Sheppard Diesel Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_sheppard_diesel_tractors.png",
+    "source": "https://outbacktoys.com/cdn/shop/files/FX-1589_Main_3.jpg?v=1769616754&width=800"
+  },
+  {
+    "category": "agriculture",
+    "make": "Yanmar",
+    "file": "assets/img/brand-logos/agriculture/avtovip_yanmar.png",
+    "source": "https://www.tractorbynet.com/forums/attachments/emblem-jpg.264751/"
+  },
+  {
+    "category": "agriculture",
+    "make": "Yard Machines lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_yard_machines_lawn_tractors_tractors.png",
+    "source": "https://fapasisa.com.py/cdn/shop/files/YHT-220_2_07b683dc-eaf5-47bb-a6e3-7b460ab4d610.jpg?v=1752875753&width=1500"
+  },
+  {
+    "category": "commercial",
+    "make": "Socage",
+    "file": "assets/img/brand-logos/commercial/avtovip_socage.png",
+    "source": "https://i.vimeocdn.com/video/1660195221-91ad2fb0cb72c0e9f20679356f3171c3997fc6c70ec05b3934c5b83dfc1d50d8-d?f=webp"
+  },
+  {
+    "category": "commercial",
+    "make": "Teijo",
+    "file": "assets/img/brand-logos/commercial/avtovip_teijo.png",
+    "source": "https://images-stag.jazelc.com/uploads/theautopian-m2en/teijo_brochure.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Big Bud Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_big_bud_tractors.png",
+    "source": "https://static.wixstatic.com/media/cbb8e8_9954377cadf14ffaaef39b02e643e64e~mv2.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Neco",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_neco.png",
+    "source": "https://neco.be/wp-content/uploads/elementor/thumbs/logo-neco-pek2b5ff307ddqp6w4ry0o9qd2jboofx19883jpx3o.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Metrocab",
+    "file": "assets/img/brand-logos/commercial/avtovip_metrocab.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/5/5e/Metrocab_Logo.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Suzuki",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_suzuki.png",
+    "source": "https://www.motorcycle-specs.net/Images/Logos/suzuki.png"
+  },
+  {
+    "category": "construction",
+    "make": "EarthForce",
+    "file": "assets/img/brand-logos/construction/avtovip_earthforce.png",
+    "source": "http://www.outcropacres.net/images/logo-ef.gif"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Zairon",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_zairon.png",
+    "source": "https://zaironmotor.com/cdn/shop/files/Z_ZAIRON_MOTORCYCLES_bae7f1b4-e096-4517-b0cb-797c1a2ce8bc.svg?height=240&v=1782235902"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Caofen",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_caofen.png",
+    "source": "https://static.wixstatic.com/media/a3b542_afb4d6d0edc4443aa7b61e8e5a21e76e~mv2.png/v1/crop/x_22,y_217,w_478,h_91/fill/w_478,h_91,al_c,q_90/caofen.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Cyclemaster",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_cyclemaster.png",
+    "source": "https://www.classicmotor.se/app/uploads/2025/11/olja-till-cyclemaster-1.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Daifo",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_daifo.png",
+    "source": "https://p4.itc.cn/images01/20230407/2991c54dbd334558b7ce9ffffc942e6b.jpeg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Geon",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_geon.png",
+    "source": "https://geon.ua/wp-content/uploads/2021/04/%D0%9B%D0%BE%D0%B3%D0%BE-%D0%B3%D0%B5%D0%BE%D0%BD-2.svg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "RGNT",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_rgnt.png",
+    "source": "https://rgnt-motorcycles.com/wp-content/themes/rgnt-25-theme/assets/images/rgnt-symbol.svg"
+  },
+  {
+    "category": "agriculture",
+    "make": "RK Tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_rk_tractors_tractors.png",
+    "source": "https://res.cloudinary.com/rkm2/image/upload/v1772482599/HP%20Tractors/Tractors-homepage_RK-Tractors-Logo1.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Jianshe",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_jianshe.png",
+    "source": "https://jianshemotorcycle.com/wp-content/uploads/2025/11/logo4.webp"
+  },
+  {
+    "category": "commercial",
+    "make": "Kutsenits",
+    "file": "assets/img/brand-logos/commercial/avtovip_kutsenits.png",
+    "source": "https://k-bus.at/wp-content/uploads/2025/11/Prospekt-2025-neuu.pdf"
+  },
+  {
+    "category": "commercial",
+    "make": "Car-bus.net",
+    "file": "assets/img/brand-logos/commercial/avtovip_car_bus_net.png",
+    "source": "https://ascabus.es/wp-content/uploads/10_Car-Bus.net_.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "SEV Electric Vehicles",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_sev_electric_vehicles.png",
+    "source": "https://www.etricks.fr/wp-content/uploads/2012/05/SEV-dossier-presse-A5.pdf"
+  },
+  {
+    "category": "aircraft",
+    "make": "Evangel",
+    "file": "assets/img/brand-logos/aircraft/avtovip_evangel.png",
+    "source": "https://www.angelaircraft.com/History.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Feddz",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_feddz.png",
+    "source": "https://wir-swietelskys.at/media/1gdfabmn/feddz-vorstellung-fuer-swietelsky.pdf"
+  },
+  {
+    "category": "car",
+    "make": "Toth Es Fiai",
+    "file": "assets/img/brand-logos/car/avtovip_toth_es_fiai.png",
+    "source": "https://clever-reisemobile.com/wp-content/uploads/2024/07/cropped-clever-logo-2024-final-768x154.png",
+    "identity_reference": "https://caravan-lehti.fi/matkailuajoneuvot/foster-leisure-travel-vans-toth-es-fiai-rekisterointitilastojen-oudot-merkit/"
+  },
+  {
+    "category": "agriculture",
+    "make": "Earthmaster Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_earthmaster_tractors.png",
+    "source": "https://www.maplehunterdecalsindiana.com/Product%20Pictures/VE1086-002.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Gibson Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_gibson_tractors.png",
+    "source": "https://www.maplehunterdecalsindiana.com/Product%20Pictures/VG100-002.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Huber Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_huber_tractors.png",
+    "source": "https://www.maplehunterdecalsindiana.com/Product%20Pictures/H100-002.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Silver King Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_silver_king_tractors.png",
+    "source": "https://www.maplehunterdecalsindiana.com/Product%20Pictures/S100-002.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Rumely Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_rumely_tractors.png",
+    "source": "https://www.maplehunterdecalsindiana.com/Product%20Pictures/R136-002.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Black N Roll",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_black_n_roll.png",
+    "source": "https://mobylette.mobcustom.com/upload/photos/32504-titre-de-l-article-large.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Elyx Smart",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_elyx_smart.png",
+    "source": "https://ueeshop.ly200-cdn.com/u_file/UPAK/UPAK132/2005/photo/4f5b13c903.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Em",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_em.png",
+    "source": "https://down-th.img.susercontent.com/file/th-11134207-81ztm-mgdkb1qs1c7gd6"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Nimoto",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_nimoto.png",
+    "source": "https://images.squarespace-cdn.com/content/v1/65e5c5a848c9bd2cda1d42a0/1760877582022-CVB3U6DRW01M06RKA0H0/97b2a63f-c1f4-475d-b68e-6bd5585fcab7.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Mylane B.v.",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_mylane_b_v.png",
+    "source": "https://www.motoplanete.com/Meijs/Meijs-logo.jpeg",
+    "identity_reference": "https://www.motoplanete.us/manufacturer/country/netherlands/20/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Musstang",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_musstang.png",
+    "source": "https://tehnohekon.com.ua/content/images/14/1800x1200l80mc0/moped-musstang-alfa-mt125-23913-63989336447626.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Tante Paula",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_tante_paula.png",
+    "source": "https://ireland.apollo.olxcdn.com/v1/files/terxh1pheoc51-PL/image%3Bs%3D1001x1001"
+  },
+  {
+    "category": "agriculture",
+    "make": "Avery Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_avery_tractors.png",
+    "source": "https://sam.marknetalliance.com/images/lot/1488/14882653.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "C.O.D. Tractor Company Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_c_o_d_tractor_company_tractors.png",
+    "source": "https://sam.marknetalliance.com/images/lot/1014/10148989.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Centaur Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_centaur_tractors.png",
+    "source": "https://eu-images.contentstack.com/v3/assets/bltdd43779342bd9107/blt64dccc4dbb196fca/638f7d596bed0c01ab68d1f9/0706H-3415-1540x800.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "CO-OP Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_co_op_tractors.png",
+    "source": "https://as-assets.marknetalliance.com/affiliate-2/2025/3/medium/7ihhrYuidUXNDfDIqIqASJYQ.jpeg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Leader Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_leader_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/PPwAAOSwwHJh~dgM/s-l1600.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "McConnell-Marc Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mcconnell_marc_tractors.png",
+    "source": "https://files.ekmcdn.com/vintagetractor/images/mcconnell-tractor-marc-series-425-425xl-450-465-brochure-35201-1-p.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Pioneer Tractor Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_pioneer_tractor_tractors.png",
+    "source": "https://agro-specs.com/images/12207_3.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Roper lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_roper_lawn_tractors_tractors.png",
+    "source": "https://files.ekmcdn.com/vintagetractor/images/roper-garden-tractor-gt18-gtk18-brochure-39417-1-p.jpg?v=9609AD93-8AC3-4130-B447-33B8120C02C3"
+  },
+  {
+    "category": "agriculture",
+    "make": "Rhino Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_rhino_tractors.png",
+    "source": "https://files.ekmcdn.com/vintagetractor/images/rhino-tractor-162-202-204-282-284-322-324-502-504-crawler-tractor-302-306-brochure-30090-1-p.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Skoda-LIAZ Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_skoda_liaz_tractors.png",
+    "source": "https://cdn.aukro.cz/images/sk1650570708766/730x548/stary-prospekt-kolovy-traktor-st-180-liaz-skoda-70leta-122780919.jpeg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Suzue Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_suzue_tractors.png",
+    "source": "https://i.ebayimg.com/images/g/~DoAAOSwqiFnNsQ2/s-l1200.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Wallis Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_wallis_tractors.png",
+    "source": "https://www.tractordata.com/photos/F007/7128/7128-td4-b01-ext045.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Turner-Simplicity Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_turner_simplicity_tractors.png",
+    "source": "https://1.bp.blogspot.com/-lBfG0IkiND8/YSen4zB4XWI/AAAAAAAAg4o/ouyNXx-2eNIY56CWuoWdKpdiHrZxXlcWgCLcBGAsYHQ/s800/50c47a7fc370dfc266d57c5991926408.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Wisconsin Tractor Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_wisconsin_tractor_tractors.png",
+    "source": "https://eu-images.contentstack.com/v3/assets/bltdd43779342bd9107/blt4c18b690799d2ae3/67aa27ff8e62ed1ac860915d/0210W1-2661-1800x1012-Recovered-Recovered.jpg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Dayi Motor",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_dayi_motor.png",
+    "source": "https://gzhls.at/blob/ldb/1/3/3/4/020526267f41c21852ea85c8a5eef4294749.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Efun",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_efun.png",
+    "source": "https://www.efunmotos.com/wp-content/uploads/2025/07/Manual-de-Usuario-ESP-EFUN-PUSA45-26-07-21_.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "NorTrac Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_nortrac_tractors.png",
+    "source": "https://assets.northerntool.com/products/511/documents/manuals/511125.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Stara",
+    "file": "assets/img/brand-logos/agriculture/avtovip_stara.png",
+    "source": "https://stara-institucional-prd.s3.sa-east-1.amazonaws.com/uploads/2023/03/victoria-pt-br.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Stint",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_stint.png",
+    "source": "https://www.electricdrive.be/wp-content/uploads/2022/07/Stint_Pick-up_brochure_ENG_Comp.pdf"
+  },
+  {
+    "category": "car",
+    "make": "Iic",
+    "file": "assets/img/brand-logos/car/avtovip_iic.png",
+    "source": "https://www.camperonline.it/magazine/cataloghi/2016-Giottiline-Therry.pdf",
+    "identity_reference": "https://www.camperonline.it/news/nasce-la-industria-italiana-camper/2984"
+  },
+  {
+    "category": "car",
+    "make": "M2",
+    "file": "assets/img/brand-logos/car/avtovip_m2.png",
+    "source": "https://response.jp/article/img/2022/02/12/354164/1723396.html",
+    "identity_reference": "https://response.jp/article/img/2022/02/12/354164/1723389.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Generic",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_generic.png",
+    "source": "https://suprememotos.com/uploads/postfotos/generic-cracker-50-brand-new-for-immediate-delivery-with-manufactures-warranty-4.JPG"
+  },
+  {
+    "category": "agriculture",
+    "make": "Schilter Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_schilter_tractors.png",
+    "source": "https://img.ricardostatic.ch/images/08d95501-2ce8-4f97-a876-fb2d2e2e37f1/t_1000x750/top-raritat-originaler-schilter-st-5500-prospekt"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Augment",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_augment.png",
+    "source": "https://shop.augment.eco/cdn/shop/files/bootsplash_logo_dark_4x_8a5d5e76-54c8-4bd0-96ef-b9b9bc4edecf.png?v=1710421024&width=600"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Velca",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_velca.png",
+    "source": "https://www.velcamotor.com/web/image/website/10/logo/Velca%20Motor%20%7C%20Motos%20y%20ciclomotores%20el%C3%A9ctricos?unique=c0d8bf9"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Monobuggy",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_monobuggy.png",
+    "source": "https://primary.jwwb.nl/public/n/g/p/temp-rfttxvgivapwxhicpmeo/soxlor/MonobuggylogoII.jpg?enable-io=true&enable=upscale&height=70"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Rso",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_rso.png",
+    "source": "https://www.rso-parts.nl/skin/images/logo.svg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Qarry",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_qarry.png",
+    "source": "https://cdn.prod.website-files.com/66e9266ed269d6da8318a245/66e95a2733017c4dfd63054a_qarry%20logo%20dark.svg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Peraves",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_peraves.png",
+    "source": "https://e0aeafce29.clvaw-cdnwnd.com/46549fc5ecc753704a8f76542fc16c9d/200000124-981dd9a0cf/peravescz-logo-transparent.png?ph=e0aeafce29"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Carver",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_carver.png",
+    "source": "https://carver2.com/wp-content/uploads/2025/04/Carver_Europe_logo.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Bersey",
+    "file": "assets/img/brand-logos/commercial/avtovip_bersey.png",
+    "source": "https://coimages.sciencemuseumgroup.org.uk/702/150/medium_1922_0170__0017_.jpg",
+    "identity_reference": "https://collection.sciencemuseumgroup.org.uk/objects/co25766/bersey-electric-taxi-cab"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Lvneng",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_lvneng.png",
+    "source": "https://images.seeklogo.com/logo-png/67/1/lvneng-logo-png_seeklogo-674706.png"
+  },
+  {
+    "category": "agriculture",
+    "make": "Yard Pro lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_yard_pro_lawn_tractors_tractors.png",
+    "source": "https://bayservice.ca/IPL/Parts%20IPLs/96148003600-Yard%20Pro.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Wuzheng Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_wuzheng_tractors.png",
+    "source": "https://www.wuzheng.com/Public/Uploads/uploadfile/images/20261202/wuzhengxinLOGOxianshangshiyongRGB180x17huaban1fuben.svg"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Alpha Motors",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_alpha_motors.png",
+    "source": "https://d.otto.de/files/5dcace27-653e-5ba2-9fee-e2f1a523b735.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Apollo Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_apollo_tractors.png",
+    "source": "https://brov1.adgstaging.in/frontend/images/tadte/PARTS%20MANUAL%20TRACTOR%20AP550_AP600.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Braaap",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_braaap.png",
+    "source": "https://www.productsafety.gov.au/system/files/recall/3.%20URBAN%20Product%20Safety%20Recall%20Notice%20-%20URBANWO0052016.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Captain Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_captain_tractors.png",
+    "source": "https://tractormanualz.com/wp-content/uploads/2025/09/Captain-223-Tractor-Parts-Catalogue.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Cemoto",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_cemoto.png",
+    "source": "https://cemoto.com/assets/brand/cemoto-registered-wordmark-v2.webp"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Forte",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_forte.png",
+    "source": "https://budpostach.ua/image/catalog/instruction/AIRO.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Gutbrod lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_gutbrod_lawn_tractors_tractors.png",
+    "source": "https://unearthag.com/wp-content/uploads/2024/12/GUTBROD_Utility_Tractors_Brochure.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "KAMCO Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_kamco_tractors.png",
+    "source": "https://www.kamcoindia.com/assets/images/LogoMain.png"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Saxonette",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_saxonette.png",
+    "source": "https://www.matrabike.nl/data/media/Saxxx%20Everest%2027.5.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Scogo",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_scogo.png",
+    "source": "https://media.motorsweden.se/wysiwyg/manual/skand/manual_scogo_se_2023_netab.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Smarda",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_smarda.png",
+    "source": "https://www.smardascooters.com/uploads/202316484/logo202305221324321427872.jpg"
+  },
+  {
+    "category": "agriculture",
+    "make": "Terrion Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_terrion_tractors.png",
+    "source": "https://img.tradekey.com/images/uploadedimages/brochures/5/3/6404139-201204251238534f97f05d42d5e.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Veeley",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_veeley.png",
+    "source": "https://cdn.webshopapp.com/shops/11913/files/366694710/gebruiksaanwijzing-veeley-v5.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Deco",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_deco.png",
+    "source": "https://www.tycorun.com/blogs/news/top-10-electric-motorcycle-manufacturers-in-thailand",
+    "identity_reference": "https://decogreenenergy.com/index.php/en/all-products-en"
+  },
+  {
+    "category": "motorcycle",
+    "make": "I-Motor",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_i_motor.png",
+    "source": "https://www.tycorun.com/blogs/news/top-10-electric-motorcycle-manufacturers-in-thailand",
+    "identity_reference": "https://www.imotorthailand.com/models"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Sleek",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_sleek.png",
+    "source": "https://www.tycorun.com/blogs/news/top-10-electric-motorcycle-manufacturers-in-thailand"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Ugbest",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_ugbest.png",
+    "source": "https://elitebike.ua/assets/files/info_leopard_web1.pdf",
+    "identity_reference": "https://www.ugbest.com/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Hensim",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_hensim.png",
+    "source": "https://vpic.nhtsa.dot.gov/mid/home/displayfile/57E319D8-EC92-429C-9A3B-38AD621C697B"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Secma",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_secma.png",
+    "source": "https://blogautomobile.fr/secma-la-f16-va-mettre-le-turbo-2-234006"
+  },
+  {
+    "category": "motorcycle",
+    "make": "MGB",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_mgb.png",
+    "source": "https://motorcyclefinder.co.uk/used-motorbikes/50cc/north-somerset"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Minauto",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_minauto.png",
+    "source": "https://www.cochessincarnetmurcia.com/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Jincheng",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_jincheng.png",
+    "source": "https://seeklogo.com/free-vector-logos/jincheng"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Saxon",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_saxon.png",
+    "source": "https://www.revandroam.com/powersports-guide/specs-by-make-saxon-motorcycle-b175"
+  },
+  {
+    "category": "agriculture",
+    "make": "Chamberlain Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_chamberlain_tractors.png",
+    "source": "https://freebiesupply.com/logos/chamberlain-logo-3/"
+  },
+  {
+    "category": "commercial",
+    "make": "Beardmore",
+    "file": "assets/img/brand-logos/commercial/avtovip_beardmore.png",
+    "source": "https://www.sallybosleysbadgeshop.com/shop.php?code=68708"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Elveco",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_elveco.png",
+    "source": "https://www.elveco.nl/wp-content/uploads/2024/10/Algemene-Voorwaarden-bezorgscooter-Elveco-mei-2023.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Huoniao",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_huoniao.png",
+    "source": "https://m.made-in-china.com/product/Huoniao-25cc-150cc-Gas-Cg125-Cg150-High-Class-Cg-Model-Alloy-Wheel-Motorbike-Motorcycle-1922027865.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Jiayuan",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_jiayuan.png",
+    "source": "https://voltandgo.com/wp-content/uploads/2024/10/manuel-utilisateur.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Kl Service",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_kl_service.png",
+    "source": "https://klservice.eu/application/files/5816/6973/1656/KXE250-KXE450_Assembly_Manual_EN.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Mademoto",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_mademoto.png",
+    "source": "https://mademoto.com/wp-content/uploads/2026/10/Electric-Go-Kart-EG1002-Pro-Wiztem-Company.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "CBT Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_cbt_tractors.png",
+    "source": "https://www.teuadesivo.com.br/veiculos/adesivo-trator-cbt-2105-diesel-completo-etiqueta-mk"
+  },
+  {
+    "category": "agriculture",
+    "make": "Huffy lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_huffy_lawn_tractors_tractors.png",
+    "source": "https://www.thehenryford.org/collections/explore/artifact/513209"
+  },
+  {
+    "category": "agriculture",
+    "make": "Shaktimaan Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_shaktimaan_tractors.png",
+    "source": "https://www.puranabecho.com/shaktiman-35-101",
+    "identity_reference": "https://www.tractordata.com/farm-tractors/tractor-brands/shaktimaan/shaktimaan-tractors.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Sukida",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_sukida.png",
+    "source": "https://www.made-in-china.com/showroom/sukidamotorcycle/product-detailZMjJatfHhgVK/China-Motorcycle-SK50QT-19-.html"
+  },
+  {
+    "category": "agriculture",
+    "make": "Rock Island Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_rock_island_tractors.png",
+    "source": "https://www.mecum.com/lots/386218/"
+  },
+  {
+    "category": "agriculture",
+    "make": "Sabre lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_sabre_lawn_tractors_tractors.png",
+    "source": "https://hibid.com/lot/59421-122882-111619/sabre-by-john-deere-14-5hp-38in-lawn-tractor-mower/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Kral",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_kral.png",
+    "source": "https://www.kralmotor.tr/",
+    "identity_reference": "https://www.letgo.com/item/krmz-ve-beyaz-elektrikli-arac-iid-1735872098"
+  },
+  {
+    "category": "motorcycle",
+    "make": "QWIC",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_qwic.png",
+    "source": "https://www.iodigital.com/en/cases/qwic"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Focus",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_focus.png",
+    "source": "https://commons.wikimedia.org/wiki/File:FOCUS_Bikes_Logo_wordmark_blk.png",
+    "identity_reference": "https://www.focus-bikes.com/",
+    "artist": "FocusMK",
+    "license": "CC BY 4.0",
+    "modification": "Resized and supplied with contrast padding as needed."
+  },
+  {
+    "category": "motorcycle",
+    "make": "Eml",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_eml.png",
+    "source": "https://emltrike.com/en/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Fecht",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_fecht.png",
+    "source": "https://bootsliegeplatz.com/fecht-trikes/fecht-trikes.htm"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Flistar",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_flistar.png",
+    "source": "https://flistar.eu/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Moden",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_moden.png",
+    "source": "https://www.znmodern.com/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Sanli",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_sanli.png",
+    "source": "https://es.sanilimotor.com/product-catalog/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Yamasaki",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_yamasaki.png",
+    "source": "https://www.yamasakimotor.com/aboutus.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Dh",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_dh.png",
+    "source": "https://iscoot.com.au/products/79bike-falcon-pro-electric-dirt-bike-pre-order-due-in-end-march",
+    "identity_reference": "https://www.reception-par-type.ch/en/vehicle/dh-79bike-dh2000dy-00-6dc301"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Tisong",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_tisong.png",
+    "source": "https://shopee.vn/yisong.vn"
+  },
+  {
+    "category": "agriculture",
+    "make": "MTD lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mtd_lawn_tractors_tractors.png",
+    "source": "https://seeklogo.com/vector-logo/379691/mtd"
+  },
+  {
+    "category": "agriculture",
+    "make": "General Electric lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_general_electric_lawn_tractors_tractors.png",
+    "source": "https://icons8.de/icons/set/general-knowledge",
+    "identity_reference": "https://myelec-traks.com/Publications.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "JDM",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_jdm.png",
+    "source": "https://www.recambiosrevolucionarios.es/img/cms/pdf/jdm/JDM%20Abaca%20Yanmar.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Gsmoon",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_gsmoon.png",
+    "source": "https://www.wipo.int/edocs/madgdocs/en/2009/madrid_g_2009_38.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Riya",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_riya.png",
+    "source": "https://www.wipo.int/edocs/madgdocs/en/2007/madrid_g_2007_48.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Huatian",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_huatian.png",
+    "source": "https://pub-mediabox-storage.rxweb-prd.com/exhibitor/document/exh-447dbf87-59f4-48b2-b893-3fc1c35fbfd7/5a9abadd-62c2-446c-b7e5-80d163bb9aea.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Eagle Manufacturing Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_eagle_manufacturing_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012U4M"
+  },
+  {
+    "category": "agriculture",
+    "make": "Raven lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_raven_lawn_tractors_tractors.png",
+    "source": "https://images.thdstatic.com/catalog/pdfImages/cf/cfba7c07-43c4-4f43-8121-43c1919d3079.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Farm Pro Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_farm_pro_tractors.png",
+    "source": "https://www.jmwood.com/FARM-PRO-2420-Farm-Tractor_i54752865"
+  },
+  {
+    "category": "agriculture",
+    "make": "Panzer lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_panzer_lawn_tractors_tractors.png",
+    "source": "https://www.ebay.com/itm/354527404074"
+  },
+  {
+    "category": "agriculture",
+    "make": "Poloron lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_poloron_lawn_tractors_tractors.png",
+    "source": "https://www.ebay.at/itm/233179675606"
+  },
+  {
+    "category": "commercial",
+    "make": "Freight Rover",
+    "file": "assets/img/brand-logos/commercial/avtovip_freight_rover.png",
+    "source": "https://www.townenders.com/images/programmes/1984-1985/PDF/1985-01-22%20Torquay%20United%20Vs%20Swindon%20Town.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Tianying",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_tianying.png",
+    "source": "https://vpic.nhtsa.dot.gov/mid/home/displayfile/7c3c8f2f-5cbb-4565-8c0c-dd294d6f2144"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Fosti",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_fosti.png",
+    "source": "https://vpic.nhtsa.dot.gov/mid/home/displayfile/d9210d10-c32a-4f3a-a545-90a7d9c53a1f"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Wangye",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_wangye.png",
+    "source": "https://wangyemotor.com/"
+  },
+  {
+    "category": "commercial",
+    "make": "Iles Automotive",
+    "file": "assets/img/brand-logos/commercial/avtovip_iles_automotive.png",
+    "source": "https://wikibus.blob.core.windows.net/sources5632/ILESBUS-CATALOGUE.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Best Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_best_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012U8M/the-best-sixty"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Jmstar",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_jmstar.png",
+    "source": "https://vpic.nhtsa.dot.gov/mid/home/displayfile/49D77DB5-A0FA-4D4A-BF16-983A7E0448DB"
+  },
+  {
+    "category": "agriculture",
+    "make": "Aultman & Taylor Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_aultman_taylor_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012U42/aultman-and-taylor-tractors"
+  },
+  {
+    "category": "agriculture",
+    "make": "Empire Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_empire_tractors.png",
+    "source": "https://www.heavyequipmentspecs.com/tractors/empire-88"
+  },
+  {
+    "category": "agriculture",
+    "make": "Gray Tractor Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_gray_tractor_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012U8A/gray-tractor-advertisement"
+  },
+  {
+    "category": "agriculture",
+    "make": "Happy Farmer Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_happy_farmer_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012TYA"
+  },
+  {
+    "category": "agriculture",
+    "make": "Heider Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_heider_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012TPA/heider-tractor-advertising-brochure"
+  },
+  {
+    "category": "agriculture",
+    "make": "Hiller lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_hiller_lawn_tractors_tractors.png",
+    "source": "https://www.wheelhorseforum.com/topic/107241-tractor-trivia-and-other-interesting-stuff-2172024/"
+  },
+  {
+    "category": "agriculture",
+    "make": "Mayrath lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mayrath_lawn_tractors_tractors.png",
+    "source": "https://www.ebay.com/itm/155463872621"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Jcadi",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_jcadi.png",
+    "source": "https://www.jcadi.com/h-col-103.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Zhenhua",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_zhenhua.png",
+    "source": "https://www.zhenhuagm.com/about/company-profile.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Wlie",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_wlie.png",
+    "source": "https://wlie.cn/"
+  },
+  {
+    "category": "agriculture",
+    "make": "AgraCat Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_agracat_tractors.png",
+    "source": "https://www.uspto.gov/web/trademarks/tmog/20020716_OG.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "East Wind Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_east_wind_tractors.png",
+    "source": "https://img1.wsimg.com/blobby/go/aa1d5b4a-7a8a-46ec-9e45-0e337a44590b/DOZER%20BROCHURE%20DRAFT-5.pdf",
+    "identity_reference": "https://brismac.com.au/about-brismac"
+  },
+  {
+    "category": "agriculture",
+    "make": "Mahindra Gujarat Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_mahindra_gujarat_tractors.png",
+    "source": "https://www.mahindra.com/resources/investor-reports/FY18/Events%20Update/M-and-M-IR-Day-Presentations-MRV-Chennai-14th-March-2018.pdf",
+    "identity_reference": "https://www.mahindratractor.com/gu/news/press-releases/gromax-agri-equipment-marks-25-years-under-jv-between-mahindra-and-mahindra-ltd-and-government-of-gujarat",
+    "note": "Gromax is the current corporate identity of Mahindra Gujarat Tractor Ltd."
+  },
+  {
+    "category": "agriculture",
+    "make": "Cameco Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_cameco_tractors.png",
+    "source": "https://www.koneviesti.fi/maatalous/5845fc0b-ff0b-47a2-a753-94eb12a85d9e"
+  },
+  {
+    "category": "agriculture",
+    "make": "Gilson lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_gilson_lawn_tractors_tractors.png",
+    "source": "https://www.bidwild.ca/auctions/6003/lot/10150-gilson-s-twin-18-hp-garden-tractor-w-rototiller"
+  },
+  {
+    "category": "agriculture",
+    "make": "REO lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_reo_lawn_tractors_tractors.png",
+    "source": "https://www.ebay.com/itm/401433415245"
+  },
+  {
+    "category": "agriculture",
+    "make": "Samson Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_samson_tractors.png",
+    "source": "https://www.mecum.com/lots/322711/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Vigorous",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_vigorous.png",
+    "source": "https://trademarks.justia.com/792/28/vigorous-79228874.html",
+    "identity_reference": "https://www.insportline.cz/upload/file/ZTP__-_Tukago_45.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Modyak",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_modyak.png",
+    "source": "https://evat.or.th/wp-content/uploads/2026/09/EVAT-DIRECTORY-2026-Final.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Lehman",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_lehman.png",
+    "source": "https://www.autoevolution.com/pdf/news_attachements/2014-victory-vision-crossbow-trike-by-lehman-76151.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Zycar",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_zycar.png",
+    "source": "https://banlutires.com/wp-content/uploads/2024/10/ZYCAR-All-Products-Brochure-Octubre-15-2024.pdf",
+    "identity_reference": "https://zhongyiev.en.made-in-china.com/product/BwHfqOEvfbTP/China-Aluminium-Frame-Electric-Vehicle-Club-Car-2-Passenger-Capacity-Buggy.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Forza",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_forza.png",
+    "source": "https://www.forza.nz/",
+    "identity_reference": "https://forzawellington.nz/collections/scooters"
+  },
+  {
+    "category": "agriculture",
+    "make": "Benye Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_benye_tractors.png",
+    "source": "https://www.ben-ye.com/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Xingyue",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_xingyue.png",
+    "source": "https://m.baike.com/wikiid/4959575260451684322",
+    "identity_reference": "https://www.cccme.cn/shop/cccme3319/introduction.aspx",
+    "note": "Parent manufacturer group trademark."
+  },
+  {
+    "category": "agriculture",
+    "make": "Rugg lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_rugg_lawn_tractors_tractors.png",
+    "source": "https://www.ebay.com/itm/311479434276"
+  },
+  {
+    "category": "agriculture",
+    "make": "Upton Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_upton_tractors.png",
+    "source": "https://www.abc.net.au/news/2023-11-12/history-of-the-corowa-upton-tractor/103079928"
+  },
+  {
+    "category": "agriculture",
+    "make": "Agri-Power Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_agri_power_tractors.png",
+    "source": "https://www.ziemerauctions.com/auctions/29743/lot/35952-agri-power-5000-diesel-tractor-wide-front-regular-shift-3pt-136-x-28-good-rear-rubber-2235-hours"
+  },
+  {
+    "category": "agriculture",
+    "make": "Square Turn Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_square_turn_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012TU5"
+  },
+  {
+    "category": "agriculture",
+    "make": "Wetmore Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_wetmore_tractors.png",
+    "source": "https://www.wisconsinhistory.org/record/image/W012TX5"
+  },
+  {
+    "category": "agriculture",
+    "make": "Ford-New Holland Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_ford_new_holland_tractors.png",
+    "source": "https://archive.lib.msu.edu/tic/bigga/gc/article/1989jan.pdf"
+  },
+  {
+    "category": "commercial",
+    "make": "Sprintcar",
+    "file": "assets/img/brand-logos/commercial/avtovip_sprintcar.png",
+    "source": "https://www.sprintcarbus.cz/uploads/MB_ST%C5%98_102015.pdf"
+  },
+  {
+    "category": "commercial",
+    "make": "Furcar",
+    "file": "assets/img/brand-logos/commercial/avtovip_furcar.png",
+    "source": "https://www-europe.nissan-cdn.net/content/dam/Nissan/es/PDF/Comerciales/Cat%C3%A1logo-Carroceros-Nissan-2025.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Anaig",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_anaig.png",
+    "source": "https://scootergrisen.org/scooterhjemmeside/download/anaig_goody_brugermanual.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Engtian",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_engtian.png",
+    "source": "https://engtianvehicle.en.made-in-china.com/product/HFUAdLMEAzhO/China-Luxury-Engtian-Bajaj-Chetak-Price-Scooter-Bike1000W-1500W-Motorcycles-Vespa-Electric-Scooters-Hot-Sell-in-India.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Gaea",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_gaea.png",
+    "source": "https://www.gaeacycle.com/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Gerray",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_gerray.png",
+    "source": "https://www.brommer.nl/merk/gerray/star/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Moto Zeta",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_moto_zeta.png",
+    "source": "https://cybermotorcycle.com/marques/italian/zeta.htm"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Viraggio",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_viraggio.png",
+    "source": "https://www.brommer.nl/merk/viraggio/"
+  },
+  {
+    "category": "agriculture",
+    "make": "Century Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_century_tractors.png",
+    "source": "https://www.tractordata.com/farm-tractors/006/5/4/6547-century-2035.html"
+  },
+  {
+    "category": "agriculture",
+    "make": "Amigo lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_amigo_lawn_tractors_tractors.png",
+    "source": "https://www.wheelhorseforum.com/topic/108047-tractor-trivia-and-other-interesting-stuff-4292024/"
+  },
+  {
+    "category": "agriculture",
+    "make": "Corbitt Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_corbitt_tractors.png",
+    "source": "https://corbitttrucks.com/wp-content/uploads/2017/04/Corbitt-Registry-2016-11-19.pdf",
+    "identity_reference": "https://www.tractordata.com/farm-tractors/tractor-brands/corbitt/corbitt-tractors.html"
+  },
+  {
+    "category": "agriculture",
+    "make": "Stanley lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_stanley_lawn_tractors_tractors.png",
+    "source": "https://c.searspartsdirect.com/mmh/lis_pdf/OWNM/1109822L.pdf"
+  },
+  {
+    "category": "commercial",
+    "make": "Hvm",
+    "file": "assets/img/brand-logos/commercial/avtovip_hvm.png",
+    "source": "https://www.fehervartv.hu/_upload/editor/ujsag/2023/FeherVar20230413WEB.pdf",
+    "identity_reference": "https://bedrijfswagenrapport.nl/kenteken/V303GG.pdf"
+  },
+  {
+    "category": "agriculture",
+    "make": "Tytan Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_tytan_tractors.png",
+    "source": "https://tractormanualz.com/wp-content/uploads/2019/03/Tytan-334-Tractor-Operator-Manual.pdf"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Pulse",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_pulse.png",
+    "source": "https://news.infocar.ua/250-kubovaya_versiya_bayka_pulse_adrenaline_ot_llexeter_78768.html"
+  },
+  {
+    "category": "agriculture",
+    "make": "Fate-Root-Heath Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_fate_root_heath_tractors.png",
+    "source": "https://booksbikesboomsticks.blogspot.com/2014/08/silver-king-tractors.html"
+  },
+  {
+    "category": "agriculture",
+    "make": "Waterloo Manufacturing Company Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_waterloo_manufacturing_company_tractors.png",
+    "source": "https://tractormanualz.com/wp-content/uploads/2024/01/Waterloo-Bronco-Tractor-Specs.pdf",
+    "note": "Period Waterloo Bronco catalogue wordmark."
+  },
+  {
+    "category": "agriculture",
+    "make": "Parrett Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_parrett_tractors.png",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/d/d8/The_Tractor_field_book%2C_with_power_farm_equipment_specifications.pdf#page=84",
+    "note": "Period advertisement wordmark."
+  },
+  {
+    "category": "agriculture",
+    "make": "ATC Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_atc_tractors.png",
+    "source": "https://www.ebay.com/itm/300556706486",
+    "identity_reference": "https://tractorpedia.com/brands/atc"
+  },
+  {
+    "category": "agriculture",
+    "make": "Bima Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_bima_tractors.png",
+    "source": "https://vieilles-soupapes.1fr1.net/t37905-bima-de-gros-tracteurs"
+  },
+  {
+    "category": "agriculture",
+    "make": "Farmhand lawn tractors Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_farmhand_lawn_tractors_tractors.png",
+    "source": "https://www.ebay.com/itm/136119718400",
+    "identity_reference": "https://www.amcpartstool.com/catalogs/agco/Publications%20Catalog%20-%20FARMHAND.pdf#page=39"
+  },
+  {
+    "category": "agriculture",
+    "make": "Interstate Tractor Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_interstate_tractor_tractors.png",
+    "source": "https://www.ebay.com/itm/156331122543",
+    "identity_reference": "https://oldirongarage.com/manufacturers/interstate-engine-tractor-co/",
+    "note": "Period advertisement wordmark."
+  },
+  {
+    "category": "agriculture",
+    "make": "M-R-S Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_m_r_s_tractors.png",
+    "source": "https://trademarks.justia.com/723/05/m-r-s-72305334.html"
+  },
+  {
+    "category": "agriculture",
+    "make": "Minneapolis Tractors",
+    "file": "assets/img/brand-logos/agriculture/avtovip_minneapolis_tractors.png",
+    "source": "https://lowellsfirstlook.com/lowell-township-home-to-one-of-a-kind-tractor-collection/"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Easy Rider",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_easy_rider.png",
+    "source": "https://www.manorparkclassics.com/auction/lot/lot-36---1997-jialing-easy-rider/?lot=3287&sd=1",
+    "identity_reference": "https://suprememotos.com/other_makes/58578-easy-rider-cj50k-49cc-rev-amp-go-moped.html"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Chihui",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_chihui.png",
+    "source": "https://img2.tradewheel.com/uploads/company/brochure/902079/62a978ea48850-attachment.pdf#page=2"
+  },
+  {
+    "category": "motorcycle",
+    "make": "Viper",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_viper.png",
+    "source": "https://www.olx.ua/d/uk/obyavlenie/mototsikl-viper-250l-IDZ1hMi.html"
+  },
+  {
+    "category": "car",
+    "make": "MEV",
+    "file": "assets/img/brand-logos/car/avtovip_mev.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "JBA Motors",
+    "file": "assets/img/brand-logos/car/avtovip_jba_motors.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "TECHART",
+    "file": "assets/img/brand-logos/car/avtovip_techart.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "EDAG",
+    "file": "assets/img/brand-logos/car/avtovip_edag.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "SSC",
+    "file": "assets/img/brand-logos/car/avtovip_ssc.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "OSCA",
+    "file": "assets/img/brand-logos/car/avtovip_osca.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "FPV",
+    "file": "assets/img/brand-logos/car/avtovip_fpv.jpg",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "NEVS",
+    "file": "assets/img/brand-logos/car/avtovip_nevs.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "ZINORO",
+    "file": "assets/img/brand-logos/car/avtovip_zinoro.png",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "motorcycle",
+    "make": "LiveWire",
+    "file": "assets/img/brand-logos/motorcycle/avtovip_livewire.svg",
+    "source": "local/snapshot"
+  },
+  {
+    "category": "car",
+    "make": "Stuart Taylor",
+    "file": "assets/img/brand-logos/car/avtovip_stuart_taylor.png",
+    "source": "https://stuart-taylor.co.uk/wp-content/uploads/2020/11/cropped-stm-logo-1-192x192.png"
+  },
+  {
+    "category": "commercial",
+    "make": "Fleur De Lys",
+    "file": "assets/img/brand-logos/commercial/avtovip_fleur_de_lys.png",
+    "source": "https://merrickautomuseum.com/product/fleur-de-lys-automobiles-reproduction-vintage-vehicles-the-newark-sales-folder/"
   }
 ]
