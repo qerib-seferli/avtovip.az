@@ -569,8 +569,38 @@
       const isCountry=()=>/country/i.test(sel.id||'')||/country/i.test(sel.name||'');
       const flagFor=v=>{v=String(v||'').trim().toUpperCase();if(!/^[A-Z]{2}$/.test(v))return '';try{return String.fromCodePoint(...[...v].map(c=>127397+c.charCodeAt(0)))}catch{return ''}};
       const optionText=o=>{const raw=o?.textContent?.trim()||'';if(!isCountry()||!o?.value)return raw;const f=flagFor(o.value);return f&& !raw.startsWith(f)?`${f} ${raw}`:raw};
-      const sync=()=>{const o=sel.selectedOptions?.[0];btn.querySelector('span').textContent=optionText(o);btn.disabled=sel.disabled;};sync();
-      const open=()=>{closeAll();if(btn.disabled)return;const r=btn.getBoundingClientRect(), menu=document.createElement('div');menu.className='av-select-menu';menu.setAttribute('role','listbox');const below=innerHeight-r.bottom-10,above=r.top-10,useAbove=below<190&&above>below;const h=Math.min(320,Math.max(140,useAbove?above:below));const top=useAbove?Math.max(8,r.top-h-5):Math.min(innerHeight-h-8,r.bottom+5);const width=Math.min(Math.max(r.width,180),innerWidth-16);menu.style.left=`${Math.max(8,Math.min(innerWidth-width-8,r.left))}px`;menu.style.top=`${top}px`;menu.style.width=`${width}px`;menu.style.maxHeight=`${h}px`;menu.innerHTML=[...sel.options].map((o,i)=>`<button type="button" class="av-select-option ${o.selected?'active':''}" data-i="${i}" ${o.disabled?'disabled':''}>${esc(optionText(o))}</button>`).join('');document.body.append(menu);menu.onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;sel.selectedIndex=Number(x.dataset.i);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();menu.remove()};setTimeout(()=>document.addEventListener('pointerdown',function closer(e){if(!menu.isConnected){document.removeEventListener('pointerdown',closer,true);return}if(!menu.contains(e.target)&&e.target!==btn){menu.remove();document.removeEventListener('pointerdown',closer,true)}},true),0)};
+      const registration=sel.id==='regCountry';
+      function countryLabel(target,o){
+        target.textContent=optionText(o);
+        if(!registration||!o?.value)return;
+        if(!/^[A-Z]{2}$/.test(o.value))return;
+        const ns='http://www.w3.org/2000/svg';
+        const img=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
+        img.setAttribute('width','21');img.setAttribute('height','14');img.setAttribute('aria-hidden','true');img.style.flex='none';
+        use.setAttribute('href','assets/img/flags/countries.svg#'+o.value);
+        img.append(use);
+        target.replaceChildren(img,document.createTextNode(o.textContent));
+      }
+      if(registration){
+        sel.tabIndex=-1;btn.setAttribute('aria-haspopup','listbox');
+        sel.addEventListener('invalid',e=>{e.preventDefault();btn.focus();btn.setAttribute('aria-invalid','true');btn.click()});
+      }
+      const sync=()=>{const o=sel.selectedOptions?.[0];countryLabel(btn.querySelector('span'),o);
+        if(registration){btn.setAttribute('aria-label',sel.labels?.[0]?.textContent+' '+optionText(o));if(sel.value)btn.removeAttribute('aria-invalid')}btn.disabled=sel.disabled;};sync();
+      const open=()=>{closeAll();if(btn.disabled)return;const r=btn.getBoundingClientRect(), menu=document.createElement('div');menu.className='av-select-menu';menu.setAttribute('role','listbox');const below=innerHeight-r.bottom-10,above=r.top-10,useAbove=below<190&&above>below;const h=Math.min(320,Math.max(140,useAbove?above:below));const top=useAbove?Math.max(8,r.top-h-5):Math.min(innerHeight-h-8,r.bottom+5);const width=Math.min(Math.max(r.width,180),innerWidth-16);menu.style.left=`${Math.max(8,Math.min(innerWidth-width-8,r.left))}px`;menu.style.top=`${top}px`;menu.style.width=`${width}px`;menu.style.maxHeight=`${h}px`;menu.innerHTML=[...sel.options].map((o,i)=>`<button type="button" class="av-select-option ${o.selected?'active':''}" data-i="${i}" ${o.disabled?'disabled':''}>${esc(optionText(o))}</button>`).join('');document.body.append(menu);
+      if(registration){
+        menu.classList.add('registration-options');
+        const buttons=[...menu.children];
+        buttons.forEach((b,i)=>{countryLabel(b,sel.options[i]);b.setAttribute('role','option');b.setAttribute('aria-selected',String(sel.options[i].selected))});
+        menu.onkeydown=e=>{
+          if(e.key==='Escape'){menu.remove();btn.focus();return}
+          if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+          e.preventDefault();buttons[(buttons.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();
+        };
+        buttons[sel.selectedIndex]?.focus({preventScroll:true});
+        if(buttons[sel.selectedIndex])menu.scrollTop=Math.max(0,buttons[sel.selectedIndex].offsetTop-h/2);
+      }
+      menu.onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;sel.selectedIndex=Number(x.dataset.i);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();menu.remove();if(registration)btn.focus()};setTimeout(()=>document.addEventListener('pointerdown',function closer(e){if(!menu.isConnected){document.removeEventListener('pointerdown',closer,true);return}if(!menu.contains(e.target)&&e.target!==btn){menu.remove();document.removeEventListener('pointerdown',closer,true)}},true),0)};
       btn.onclick=open;sel.addEventListener('change',sync);new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true});
     }
     document.querySelectorAll('select').forEach(enhance);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches?.('select'))enhance(n);n.querySelectorAll?.('select').forEach(enhance)}))).observe(document.body,{childList:true,subtree:true});

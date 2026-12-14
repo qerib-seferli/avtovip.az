@@ -3252,12 +3252,14 @@
     };
     const select=$('#regCountry');
     const countryLabels={az:'Ölkə',en:'Country',ru:'Страна',tr:'Ülke',ka:'ქვეყანა'};
+    const localNames=fetch('assets/data/registration-countries.json').then(r=>r.json()).catch(()=>null);
     let revision=0;
     async function fillCountries(){
       const id=++revision,language=document.documentElement.lang;
       const label=countryLabels[language]||countryLabels.en;
       $('label[for="regCountry"]').textContent=label;
-      const countries=await intl.countries(language);
+      const names=(await localNames)?.[language];
+      const countries=names?Object.entries(names).map(([iso2,displayName])=>({iso2,displayName})):await intl.countries(language);
       if(id!==revision)return;
       const value=select.value;
       select.replaceChildren(new Option('—',''),...countries.map(c=>new Option(c.displayName||c.name,c.iso2)));
@@ -3265,6 +3267,7 @@
     }
     if(currentUser){
       const target=destination();
+      if(oauthReturn)try{currentProfile=await db.completeGoogleProfile(currentUser,currentProfile,true)}catch{}
       if(oauthReturn)sessionStorage.removeItem('avtovip-oauth-next');
       const first=Math.abs(Date.parse(currentUser.last_sign_in_at)-Date.parse(currentUser.created_at))<60000;
       if(oauthReturn&&first&&!currentProfile?.city&&!currentProfile?.state_name&&!currentUser.user_metadata?.country_code){

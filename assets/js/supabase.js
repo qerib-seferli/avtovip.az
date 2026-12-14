@@ -809,7 +809,55 @@
   window.addEventListener('beforeunload',e=>{if(busyCount>0){e.preventDefault();e.returnValue=''}});
   function busyWarning(){if(!mediaBusy())return;const w=busyNode.querySelector('.busy-warning');const messages={az:'Əməliyyat davam edir. Zəhmət olmasa gözləyin.',en:'Operation in progress. Please wait.',ru:'Операция выполняется. Пожалуйста, подождите.',tr:'İşlem devam ediyor. Lütfen bekleyin.',ka:'ოპერაცია მიმდინარეობს. გთხოვთ, დაელოდოთ.'};w.textContent=messages[localStorage.getItem('avtovip-lang')]||messages.az;w.hidden=false;}
   for(const type of ['click','pointerdown','touchstart','keydown','submit','wheel'])window.addEventListener(type,e=>{if(mediaBusy()){if(['click','pointerdown','keydown'].includes(type))busyWarning();e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
+  // Only complete missing fields or split an unchanged Google display name.
+  async function completeGoogleProfile(user,profile,callback=false){
+    const identity=user?.identities?.find(i=>i.provider==='google');
+    if(!profile||!user||(!identity&&user.app_metadata?.provider!=='google'))return profile;
+    const g={...(user.app_metadata?.provider==='google'?user.user_metadata:{}),...identity?.identity_data};
+    const clean=x=>typeof x==='string'?x.trim().replace(/\s+/g,' '):'';
+    const current=clean(profile.name), full=clean(g.full_name||g.name);
+    const split=!clean(profile.surname)&&(!current||current===full||current===clean(g.given_name));
+    if(!split&&profile.avatar_url)return profile;
+    if(callback&&user.app_metadata?.provider==='google'&&g.sub&&
+       ((split&&(!g.given_name||!g.family_name))||(!profile.avatar_url&&!g.picture&&!g.avatar_url))){
+      const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),2500);
+      try{
+        const {data}=await client.auth.getSession();
+        const token=data.session?.provider_token;
+        if(token&&data.session.user.id===user.id){
+          const r=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{
+            headers:{Authorization:'Bearer '+token},signal:ctl.signal,cache:'no-store',redirect:'error',credentials:'omit'
+          });
+          if(r.ok){
+            const claims=await r.json();
+            if(claims.sub===g.sub)Object.assign(g,claims);
+          }
+        }
+      }catch{}finally{clearTimeout(timer)}
+    }
+    const changes={};
+    if(split){
+      let first=clean(g.given_name),last=clean(g.family_name);
+      const pair=full.split(' ');
+      if(!first&&!last&&pair.length===2&&pair.every(w=>/^[\p{L}\p{M}’'-]+$/u.test(w)))[first,last]=pair;
+      if(first&&last){changes.name=first;changes.surname=last}
+      else if(!current&&(first||full))changes.name=full||first;
+    }
+    if(!profile.avatar_url){
+      try{
+        const url=new URL(g.picture||g.avatar_url);
+        if(url.protocol==='https:'&&url.hostname.endsWith('.googleusercontent.com')&&!url.username&&!url.password)changes.avatar_url=url.href;
+      }catch{}
+    }
+    if(!Object.keys(changes).length)return profile;
+    let query=client.from('users').update(changes).eq('id',user.id);
+    for(const field of Object.keys(changes))query=profile[field]==null?query.is(field,null):query.eq(field,profile[field]);
+    const {data,error}=await query.select('id').maybeSingle();
+    return !error&&data?{...profile,...changes}:profile;
+  }
+
   window.avtoDb = {
+    completeGoogleProfile,
     beginMediaOperation, mediaBusy,
     client,
     url: SUPABASE_URL,
