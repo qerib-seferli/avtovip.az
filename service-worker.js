@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-20261215-googleonly';
+const CACHE = 'avtovip-shell-20261215-privacy-v2-v2';
 const STATIC = [
   "./assets/img/brand/AvtoVIP-like-logo.webp",
   "./assets/js/social.js?av=7800e11542d2",

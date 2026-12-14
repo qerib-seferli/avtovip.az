@@ -135,7 +135,7 @@
     const root=pop.querySelector('.notification-list');if(!me){root.innerHTML=`<div class="empty-notice">${L().noNotifications}</div>`;return}
     let rows;
     try{rows=await updateNotificationBadge()}catch(error){root.textContent=error.message;return}
-    const ids=[...new Set(rows.map(x=>x.actor_id).filter(Boolean))],actors={};if(ids.length){const {data:u}=await sb.from('users').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',ids);(u||[]).forEach(x=>actors[x.id]=x)}
+    const ids=[...new Set(rows.map(x=>x.actor_id).filter(Boolean))],actors={};if(ids.length){const {data:u}=await sb.from('av_people').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',ids);(u||[]).forEach(x=>actors[x.id]=x)}
     const followers=rows.filter(n=>n.type==='follow'&&n.actor_id&&n.actor_id!==me.id).map(n=>n.actor_id);
     const known=new Set();
     if(followers.length){
@@ -244,21 +244,21 @@
       timer=setTimeout(async()=>{
         const current=++seq;feed.hidden=true;out.hidden=false;out.innerHTML='<div class="explore-search-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
         const like=`%${q}%`,qFold=foldSearch(q);
-        const usersRes=await sb.from('users').select('id,name,surname,avatar_url,whatsapp_phone,phone,trust_score,membership_tier,is_verified,city,address').limit(500);
+        const usersRes=await sb.from('av_people').select('id,name,surname,avatar_url,whatsapp_phone,phone,trust_score,membership_tier,is_verified,city,address,can_dm').limit(500);
         if(current!==seq)return;
         const matchedUsers=(usersRes.data||[]).filter(u=>foldSearch([u.name,u.surname].filter(Boolean).join(' ')).includes(qFold)).slice(0,24);
         const userIds=matchedUsers.map(u=>u.id);
         const fields='id,user_id,brand,model,generation,trim,year,city,state_name,district,country_code,price,currency,image_urls,is_vip,is_premium,vehicle_category,vehicle_specs,mileage,engine_volume,fuel,transmission,description,body_type,color,market_origin,vin,created_at';
-        const listingQuery=sb.from('elanlar').select(fields).eq('status','approved').or(`brand.ilike.${like},model.ilike.${like},generation.ilike.${like},trim.ilike.${like},city.ilike.${like},state_name.ilike.${like},district.ilike.${like},description.ilike.${like},body_type.ilike.${like},fuel.ilike.${like},transmission.ilike.${like},color.ilike.${like},market_origin.ilike.${like},vin.ilike.${like}`).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48);
+        const listingQuery=sb.from('av_listings').select(fields).eq('status','approved').or(`brand.ilike.${like},model.ilike.${like},generation.ilike.${like},trim.ilike.${like},city.ilike.${like},state_name.ilike.${like},district.ilike.${like},description.ilike.${like},body_type.ilike.${like},fuel.ilike.${like},transmission.ilike.${like},color.ilike.${like},market_origin.ilike.${like},vin.ilike.${like}`).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48);
         const tasks=[listingQuery];
-        if(/^\d{4}$/.test(q))tasks.push(sb.from('elanlar').select(fields).eq('status','approved').eq('year',Number(q)).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
-        if(userIds.length)tasks.push(sb.from('elanlar').select(fields).eq('status','approved').in('user_id',userIds).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
+        if(/^\d{4}$/.test(q))tasks.push(sb.from('av_listings').select(fields).eq('status','approved').eq('year',Number(q)).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
+        if(userIds.length)tasks.push(sb.from('av_listings').select(fields).eq('status','approved').in('user_id',userIds).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
         const results=await Promise.all(tasks);if(current!==seq)return;
         const merged=new Map();for(const r of results)for(const x of (r.data||[]))merged.set(x.id,x);
         let list=[...merged.values()];
         const uids=[...new Set(list.map(x=>x.user_id).filter(Boolean))],profiles={};
         for(const u of matchedUsers)profiles[u.id]=u;
-        if(uids.some(id=>!profiles[id])){const {data:p}=await sb.from('users').select('id,name,surname,avatar_url,whatsapp_phone,phone,trust_score,membership_tier,is_verified,city,address').in('id',uids);(p||[]).forEach(x=>profiles[x.id]=x)}
+        if(uids.some(id=>!profiles[id])){const {data:p}=await sb.from('av_people').select('id,name,surname,avatar_url,whatsapp_phone,phone,trust_score,membership_tier,is_verified,city,address,can_dm').in('id',uids);(p||[]).forEach(x=>profiles[x.id]=x)}
         const ids=list.map(x=>x.id);let likes=[],comments=[];
         let saved=[];
         if(ids.length){const [lr,cr,sr]=await Promise.all([sb.from('listing_likes').select('listing_id,user_id').in('listing_id',ids),sb.from('listing_comments').select('listing_id,id').in('listing_id',ids),me?sb.from('favorites').select('listing_id').eq('user_id',me.id).in('listing_id',ids):{}]);likes=lr.data||[];comments=cr.data||[];saved=sr.data||[]}
@@ -286,12 +286,12 @@
     else {exploreCountry='';countrySelect.value=''}
 
     countrySelect.addEventListener('change',()=>{exploreCountry=countrySelect.value;offset=0;done=false;feed.innerHTML='';more()});if(me){const [blocksRes,followsRes]=await Promise.all([sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id),sb.from('user_follows').select('following_id').eq('follower_id',me.id)]);blocked=new Set((blocksRes.data||[]).map(x=>x.blocked_id));exploreFollowing=new Set((followsRes.data||[]).map(x=>x.following_id))}else exploreFollowing=new Set();initExploreSearch();
-    async function more(){if(busy||done)return;busy=true;$('#exploreLoader').hidden=false;let q=sb.from('elanlar').select('*').eq('status','approved').order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).order('created_at',{ascending:false});if(exploreCountry)q=q.eq('country_code',exploreCountry);q=q.range(offset,offset+limit-1);const {data,error}=await q;if(error){feed.insertAdjacentHTML('beforeend',`<div class="empty-state">${esc(error.message)}</div>`);busy=false;return}offset+=limit;if((data||[]).length<limit)done=true;const rows=(data||[]).filter(x=>!blocked.has(x.user_id));rows.sort((a,b)=>(b.is_premium-a.is_premium)||(b.is_vip-a.is_vip)||(Math.random()-.5));const ids=rows.map(x=>x.id),uids=[...new Set(rows.map(x=>x.user_id))];let profiles={},likes=[],comments=[],saved=[];if(uids.length){const {data:p}=await sb.from('users').select('id,name,surname,avatar_url,whatsapp_phone,phone,trust_score,membership_tier,is_verified,city,address').in('id',uids);(p||[]).forEach(x=>profiles[x.id]=x)}if(ids.length){const [lr,cr,sr]=await Promise.all([sb.from('listing_likes').select('listing_id,user_id').in('listing_id',ids),sb.from('listing_comments').select('listing_id,id').in('listing_id',ids),me?sb.from('favorites').select('listing_id').eq('user_id',me.id).in('listing_id',ids):{}]);likes=lr.data||[];comments=cr.data||[];saved=sr.data||[]}
+    async function more(){if(busy||done)return;busy=true;$('#exploreLoader').hidden=false;let q=sb.from('av_listings').select('*').eq('status','approved').order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).order('created_at',{ascending:false});if(exploreCountry)q=q.eq('country_code',exploreCountry);q=q.range(offset,offset+limit-1);const {data,error}=await q;if(error){feed.insertAdjacentHTML('beforeend',`<div class="empty-state">${esc(error.message)}</div>`);busy=false;return}offset+=limit;if((data||[]).length<limit)done=true;const rows=(data||[]).filter(x=>!blocked.has(x.user_id));rows.sort((a,b)=>(b.is_premium-a.is_premium)||(b.is_vip-a.is_vip)||(Math.random()-.5));const ids=rows.map(x=>x.id),uids=[...new Set(rows.map(x=>x.user_id))];let profiles={},likes=[],comments=[],saved=[];if(uids.length){const {data:p}=await sb.from('av_people').select('id,name,surname,avatar_url,whatsapp_phone,phone,trust_score,membership_tier,is_verified,city,address,can_dm').in('id',uids);(p||[]).forEach(x=>profiles[x.id]=x)}if(ids.length){const [lr,cr,sr]=await Promise.all([sb.from('listing_likes').select('listing_id,user_id').in('listing_id',ids),sb.from('listing_comments').select('listing_id,id').in('listing_id',ids),me?sb.from('favorites').select('listing_id').eq('user_id',me.id).in('listing_id',ids):{}]);likes=lr.data||[];comments=cr.data||[];saved=sr.data||[]}
       const mySaves=new Set(saved.map(row=>row.listing_id));const myLikes=new Set(likes.filter(x=>x.user_id===me?.id).map(x=>x.listing_id));feed.querySelectorAll(':scope > .empty-state').forEach(x=>x.remove());feed.insertAdjacentHTML('beforeend',rows.map(x=>exploreCard(x,profiles[x.user_id]||{},likes.filter(y=>y.listing_id===x.id).length,comments.filter(y=>y.listing_id===x.id).length,myLikes.has(x.id),mySaves.has(x.id))).join(''));initExploreSlides(feed);$('#exploreLoader').hidden=true;busy=false;if(!rows.length&&done&&!feed.children.length)feed.innerHTML=`<div class="empty-state">${L().noExplore}</div>`}
     const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))more()},{rootMargin:'500px'});io.observe($('#exploreSentinel'));feed.addEventListener('click',exploreAction);await more();
   }
   function exploreCard(x,p,likes,comments,liked,saved){
-    const wa=String(p.whatsapp_phone||p.phone||x.whatsapp_phone||x.phone||'').replace(/\D/g,'');
+    const callNumber=String(p.phone||x.phone||'').replace(/\D/g,'');const wa=String(p.whatsapp_phone||x.whatsapp_phone||'').replace(/\D/g,'');
     const images=(Array.isArray(x.image_urls)?x.image_urls:[]).filter(Boolean);
     const media=images[0]||'assets/img/brand/icon-512.png';
     const imgData=encodeURIComponent(JSON.stringify(images.slice(0,15)));
@@ -305,7 +305,7 @@
     return `<article class="explore-card" data-id="${x.id}">
       <div class="explore-seller"><a href="user.html?id=${x.user_id}"><span class="explore-avatar-shell ${tier}${avatarVerifiedClass(p?.is_verified)}"><img src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierIcon}</span><span class="explore-seller-name">${verifiedIcon(p)}<strong>${esc([p.name,p.surname].filter(Boolean).join(' ')||L().user)}</strong></span></a><span class="explore-trust-stars" aria-label="Etibar ${score}/100">${trustStars}</span></div>
       <a class="explore-media" href="elan.html?id=${x.id}" data-images="${esc(imgData)}"><img loading="lazy" decoding="async" src="${esc(media)}" alt="${esc((x.brand||'')+' '+(x.model||''))}"></a>
-      <div class="explore-actions"><button data-like="${x.id}" class="explore-like ${liked?'active':''}" aria-label="Bəyən"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><b>${likes}</b></button><button data-comments="${x.id}" aria-label="Şərhlər"><i class="fa-regular fa-comment"></i><b>${comments}</b></button><button data-share="${x.id}" aria-label="Paylaş"><i class="fa-solid fa-share-nodes"></i></button><button data-save="${x.id}" class="${saved?'active':''}" aria-pressed="${saved}" aria-label="${esc(L().saved||L().favorites)}"><i class="fa-${saved?'solid':'regular'} fa-bookmark"></i></button>${wa?`<a class="explore-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}" aria-label="WhatsApp" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`:''}${wa?`<a class="explore-call" href="tel:+${wa}" aria-label="${L().call}" title="${L().call}"><i class="fa-solid fa-phone"></i></a>`:''}${x.user_id?`<a class="explore-message" href="mesajlar.html?with=${encodeURIComponent(x.user_id)}&listing=${encodeURIComponent(x.id)}" aria-label="${L().message}" title="${L().message}"><i class="fa-regular fa-comment-dots"></i></a>`:''}${canFollow?`<button class="explore-follow ${isFollowing?'active':''}" data-follow="${x.user_id}" type="button" aria-label="${isFollowing?L().following:L().follow}" title="${isFollowing?L().following:L().follow}"><i class="fa-solid ${isFollowing?'fa-user-check':'fa-user-plus'}"></i></button>`:''}</div>
+      <div class="explore-actions"><button data-like="${x.id}" class="explore-like ${liked?'active':''}" aria-label="Bəyən"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><b>${likes}</b></button><button data-comments="${x.id}" aria-label="Şərhlər"><i class="fa-regular fa-comment"></i><b>${comments}</b></button><button data-share="${x.id}" aria-label="Paylaş"><i class="fa-solid fa-share-nodes"></i></button><button data-save="${x.id}" class="${saved?'active':''}" aria-pressed="${saved}" aria-label="${esc(L().saved||L().favorites)}"><i class="fa-${saved?'solid':'regular'} fa-bookmark"></i></button>${wa?`<a class="explore-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}" aria-label="WhatsApp" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>`:''}${callNumber?`<a class="explore-call" href="tel:+${callNumber}" aria-label="${L().call}" title="${L().call}"><i class="fa-solid fa-phone"></i></a>`:''}${x.user_id&&p.can_dm?`<a class="explore-message" href="mesajlar.html?with=${encodeURIComponent(x.user_id)}&listing=${encodeURIComponent(x.id)}" aria-label="${L().message}" title="${L().message}"><i class="fa-regular fa-comment-dots"></i></a>`:''}${canFollow?`<button class="explore-follow ${isFollowing?'active':''}" data-follow="${x.user_id}" type="button" aria-label="${isFollowing?L().following:L().follow}" title="${isFollowing?L().following:L().follow}"><i class="fa-solid ${isFollowing?'fa-user-check':'fa-user-plus'}"></i></button>`:''}</div>
       <div class="explore-copy"><a href="elan.html?id=${x.id}" class="explore-title"><strong>${esc(x.brand||'')} ${esc(x.model||'')}</strong></a><b>${money(x.price,x.currency)}</b>${meta.length?`<div class="explore-meta">${meta.map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}</div>
     </article>`
   }
@@ -350,7 +350,7 @@
     m.querySelector('.modal-close').onclick=e=>{e.preventDefault();e.stopPropagation();close()};
     m.onclick=e=>{if(e.target===m){e.preventDefault();close()}};
     const list=m.querySelector('.comments-list');
-    async function load(){const {data}=await sb.from('listing_comments').select('*').eq('listing_id',id).order('created_at',{ascending:true}).limit(100);const u=[...new Set((data||[]).map(x=>x.user_id))];let ps={};if(u.length){const {data:p}=await sb.from('users').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',u);(p||[]).forEach(x=>ps[x.id]=x)}list.innerHTML=(data||[]).length?(data||[]).map(c=>{const p=ps[c.user_id]||{},tier=p.membership_tier||'free',tierIcon=tier==='vip'?'<i class="fa-solid fa-crown comment-avatar-crown"></i>':tier==='premium'?'<i class="fa-solid fa-gem comment-avatar-gem"></i>':'';return `<div class="comment-row av-post-comment" data-explore-comment-id="${esc(c.id)}"><a class="comment-avatar-shell ${tier}${avatarVerifiedClass(p?.is_verified)}" href="user.html?id=${c.user_id}"><img src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierIcon}</a><div class="comment-main"><div class="comment-meta"><a href="user.html?id=${c.user_id}"><strong>${verifiedIcon(p)}<span class="comment-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||L().user)}</span></strong></a><time>${esc(fmtDate(c.created_at))}</time></div><p>${esc(c.body)}</p>${ownerId===c.user_id?`<div class="av-post-comment-actions"><button type="button" data-explore-comment-action="edit">${esc(editLabel)}</button><button type="button" data-explore-comment-action="delete">${esc(deleteLabel)}</button></div>`:''}</div></div>`}).join(''):`<div class="empty-notice">${L().noComments}</div>`}
+    async function load(){const {data}=await sb.from('listing_comments').select('*').eq('listing_id',id).order('created_at',{ascending:true}).limit(100);const u=[...new Set((data||[]).map(x=>x.user_id))];let ps={};if(u.length){const {data:p}=await sb.from('av_people').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',u);(p||[]).forEach(x=>ps[x.id]=x)}list.innerHTML=(data||[]).length?(data||[]).map(c=>{const p=ps[c.user_id]||{},tier=p.membership_tier||'free',tierIcon=tier==='vip'?'<i class="fa-solid fa-crown comment-avatar-crown"></i>':tier==='premium'?'<i class="fa-solid fa-gem comment-avatar-gem"></i>':'';return `<div class="comment-row av-post-comment" data-explore-comment-id="${esc(c.id)}"><a class="comment-avatar-shell ${tier}${avatarVerifiedClass(p?.is_verified)}" href="user.html?id=${c.user_id}"><img src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierIcon}</a><div class="comment-main"><div class="comment-meta"><a href="user.html?id=${c.user_id}"><strong>${verifiedIcon(p)}<span class="comment-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||L().user)}</span></strong></a><time>${esc(fmtDate(c.created_at))}</time></div><p>${esc(c.body)}</p>${ownerId===c.user_id?`<div class="av-post-comment-actions"><button type="button" data-explore-comment-action="edit">${esc(editLabel)}</button><button type="button" data-explore-comment-action="delete">${esc(deleteLabel)}</button></div>`:''}</div></div>`}).join(''):`<div class="empty-notice">${L().noComments}</div>`}
     list.addEventListener('click',event=>{
       const button=event.target.closest('[data-explore-comment-action]');
       if(!button||!ownerId||me?.id!==ownerId||m.querySelector('dialog[open]'))return;
@@ -403,12 +403,26 @@
     window.visualViewport?.addEventListener('resize',fitKeyboard);window.visualViewport?.addEventListener('scroll',fitKeyboard);
     input?.addEventListener('focus',()=>{requestAnimationFrame(fitKeyboard);setTimeout(fitKeyboard,80)});input?.addEventListener('blur',()=>{m.classList.remove('keyboard-open');const card=m.querySelector('.explore-comments-card');if(card){card.style.removeProperty('height');card.style.removeProperty('max-height')}});
   }
+    async function saveBlur(){
+      try{
+        const url=(await window.avtoDb.getProfile(me.id))?.avatar_url;if(!url)return;
+        const img=new Image();img.crossOrigin='anonymous';img.src=url;
+        await Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(reject,1500))]);
+        const c=document.createElement('canvas');c.width=c.height=6;c.getContext('2d').drawImage(img,0,0,6,6);
+        await sb.rpc('av_save_blur',{thumb:c.toDataURL(),source_url:url})
+      }catch{}
+    }
+  window.avPrivacyBlur=saveBlur;
   async function initPublicUser(){
     const root=$('#publicProfile');if(!root)return;await auth();
     const id=new URLSearchParams(location.search).get('id');
     if(!id)return root.innerHTML=`<div class="empty-state">${L().notFound}</div>`;
     if(me?.id===id){location.replace('profile.html');return}
-    const {data:u,error}=await sb.from('users').select('*').eq('id',id).maybeSingle();
+    if(!root.dataset.restoreBound){
+      root.dataset.restoreBound='1';
+      window.addEventListener('pageshow',e=>{if(e.persisted){root.replaceChildren();location.reload()}});
+    }
+    const {data:u,error}=await sb.from('av_people').select('*').eq('id',id).maybeSingle();
     if(error||!u)return root.innerHTML=`<div class="empty-state">${L().notFound}</div>`;
     let following=false,blockedByMe=false,blockedMe=false;
     if(me){
@@ -418,21 +432,40 @@
         sb.from('user_blocks').select('blocker_id').eq('blocker_id',id).eq('blocked_id',me.id).maybeSingle()
       ]);following=!!f.data;blockedByMe=!!b1.data;blockedMe=!!b2.data;
     }
-    const restricted=blockedByMe||blockedMe;
-    const [{count:fc},{count:fn}]=await Promise.all([
-      sb.from('user_follows').select('*',{count:'exact',head:true}).eq('following_id',id),
-      sb.from('user_follows').select('*',{count:'exact',head:true}).eq('follower_id',id)
-    ]);
-    const followers=fc||0,followingN=fn||0;
+    const blocked=blockedByMe||blockedMe||u.blocked,restricted=blocked||u.restricted;
+    const counts=blocked?null:(await sb.rpc('av_counts',{target:id})).data;
+    const followers=counts?.fans??'–',followingN=counts?.following??'–';
+    const msg=({az:['Bu hesab gizlidir','Paylaşımları yalnız bir-birini izləyən istifadəçilər görə bilər.','Əməliyyat alınmadı'],en:['This account is private','Only mutual followers can see posts.','Action failed'],ru:['Закрытый аккаунт','Публикации видны только взаимным подписчикам.','Ошибка'],tr:['Bu hesap gizli','Paylaşımları yalnızca karşılıklı takipçiler görebilir.','İşlem başarısız'],ka:['დახურული ანგარიში','პოსტებს მხოლოდ ორმხრივი მიმდევრები ხედავენ.','შეცდომა']})[lang()]||[];
+    async function changeBlock(){
+      if(!blockedByMe)await saveBlur();
+      const r=blockedByMe?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id).select('blocked_id'):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id}).select('blocked_id');
+      if(r.error||!r.data?.length)return alert(msg[2]);location.reload()
+    }
+    async function toggleFollow(){
+      const r=following?await sb.from('user_follows').delete().eq('follower_id',me.id).eq('following_id',id):await sb.from('user_follows').insert({follower_id:me.id,following_id:id});
+      if(r.error)return alert(msg[2]);location.reload()
+    }
+    if(restricted){
+      const avatar=blocked?(u.blur_thumb||'assets/img/brand/icon-192.png'):(u.avatar_url||'assets/img/brand/icon-192.png');
+      root.innerHTML=`<section class="panel panel-pad" style="text-align:center;padding:32px 14px">
+      <span style="display:inline-block;overflow:hidden;border-radius:50%;width:94px;height:94px"><img width="94" height="94" style="object-fit:cover;${blocked?'filter:blur(8px);transform:scale(1.2)':''}" alt="" src="${esc(avatar)}"></span>
+      <h1 style="overflow-wrap:anywhere">${esc([u.name,u.surname].filter(Boolean).join(' ')||L().user)}</h1>
+      ${blocked?'':`<div class="profile-stats" style="display:flex;justify-content:center;gap:24px"><span><b>${followers}</b> ${L().followers}</span><span><b>${followingN}</b> ${L().followingCount}</span></div><h3 style="margin-top:24px"><i class="fa-solid fa-lock"></i> ${msg[0]}</h3><p class="muted">${msg[1]}</p>`}
+      ${me&&!blocked?`<button class="btn" id="followBtn">${following?L().following:L().follow}</button> `:''}
+      ${me&&(!blocked||blockedByMe)?`<button class="btn btn-outline" id="blockBtn">${blockedByMe?L().unblock:L().block}</button>`:''}</section>`;
+      if($('#followBtn'))$('#followBtn').onclick=toggleFollow;
+      if($('#blockBtn'))$('#blockBtn').onclick=changeBlock;
+      return
+    }
     const flag=u.country_code?String.fromCodePoint(...u.country_code.toUpperCase().split('').map(c=>127397+c.charCodeAt())):'';
     const tier=u.membership_tier==='premium'?'<span class="member-badge premium">PREMIUM</span>':u.membership_tier==='vip'?'<span class="member-badge vip">VIP</span>':'';
     const score=Math.max(0,Math.min(100,Math.round(Number(u.trust_score??50)))),stars=Math.max(0,Math.min(5,Math.floor(score/20)));
     const trustTone=score>=80?'#37d38a':score>=60?'#e2b83c':score>=40?'#ff9f43':'#ef4d56';
     const trust=`<div class="public-trust"><span class="public-trust-circle" style="--score:${score};--trust:${trustTone}"><b>${score}%</b></span><span class="public-trust-copy"><strong>Etibar göstəricisi</strong><span>${score}/100</span><span class="public-trust-stars">${Array.from({length:5},(_,i)=>`<i class="fa-solid fa-star ${i<stars?'earned':''}"></i>`).join('')}</span></span></div>`;
-    const phone=String(u.phone||''),wa=String(u.whatsapp_phone||u.phone||'').replace(/\D/g,'');
+    const phone=String(u.phone||''),wa=String(u.whatsapp_phone||'').replace(/\D/g,'');
     const identityHtml=`<button class="public-avatar-btn avatar-shell ${u.membership_tier||'free'}${u.is_verified?' is-verified':''}"><img src="${esc(u.avatar_url||'assets/img/brand/icon-192.png')}" alt=""></button>`;
     const bioText=String(u.bio||'').trim();
-    const locationParts = [u.state_name, u.city].map(value => String(value || '').trim()).filter(Boolean);
+    const locationParts = [u.state_name, u.city, u.address].map(value => String(value || '').trim()).filter(Boolean);
     const locationHtml = locationParts.length
       ? `<p class="muted public-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>${esc(locationParts.join(' · '))}</span></p>`
       : '';
@@ -445,7 +478,7 @@
     if(!restricted){
       const call=phone?`<a class="btn btn-sm public-call" href="tel:${esc(phone)}"><i class="fa-solid fa-phone"></i> Zəng</a>`:'<button class="btn btn-outline btn-sm" disabled><i class="fa-solid fa-phone"></i> Zəng</button>';
       const wat=wa?`<a class="btn btn-sm public-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>`:'<button class="btn btn-outline btn-sm" disabled>WhatsApp</button>';
-      actionHtml+=`<div class="public-contact-actions">${call}${wat}<a class="btn btn-sm public-message" id="publicMessageBtn" href="mesajlar.html?with=${id}"><i class="fa-regular fa-comment"></i>${L().message}</a></div>`;
+      actionHtml+=`<div class="public-contact-actions">${phone?call:""}${wa?wat:""}${u.can_dm?`<a class="btn btn-sm public-message" id="publicMessageBtn" href="mesajlar.html?with=${id}"><i class="fa-regular fa-comment"></i>${L().message}</a>`:""}</div>`;
     }
     const actions=`<div class="public-profile-actions">${actionHtml}</div>`;
     const publicCopy=({
@@ -461,7 +494,8 @@
     if(bioEl&&bioMore){requestAnimationFrame(()=>{const clipped=bioEl.scrollHeight>bioEl.clientHeight+2;if(clipped)bioMore.hidden=false});bioMore.onclick=()=>{const expanded=bioEl.classList.toggle('expanded');bioMore.textContent=expanded?'Gizlət':'Davamına bax'}}
     try{
       const node=$('#publicProfileMapCanvas');
-      if(node){
+      if(!u.country_code)node?.parentElement.remove();
+      if(node&&u.country_code){
         const waitLeaflet=async()=>{for(let i=0;i<30&&!window.L;i++)await new Promise(r=>setTimeout(r,50));return window.L};
         const Leaflet=await waitLeaflet();
         if(Leaflet){
@@ -492,11 +526,11 @@
       }
     }catch(e){console.warn('[public-profile-map]',e?.message||e)}
     root.querySelector('.public-avatar-btn').onclick=()=>avatarViewer(u.avatar_url||'assets/img/brand/icon-192.png');
-    $('#followBtn')?.addEventListener('click',async()=>{if(following)await sb.from('user_follows').delete().eq('follower_id',me.id).eq('following_id',id);else await sb.from('user_follows').insert({follower_id:me.id,following_id:id});following=!following;$('#followBtn').textContent=following?L().following:L().follow;$('#followerCount').textContent=Math.max(0,Number($('#followerCount').textContent)+(following?1:-1))});
-    $('#blockBtn')?.addEventListener('click',async()=>{if(blockedByMe)await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id);else await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});location.reload()});
+    $('#followBtn')?.addEventListener('click',toggleFollow);
+    $('#blockBtn')?.addEventListener('click',changeBlock);
     if(!restricted){
       const [lr,pr]=await Promise.all([
-        sb.from('elanlar').select('*').eq('user_id',id).in('status',['approved','sold']).order('created_at',{ascending:false}).limit(60),
+        sb.from('av_listings').select('*').eq('user_id',id).in('status',['approved','sold']).order('created_at',{ascending:false}).limit(60),
         sb.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(60)
       ]);
       const list=lr.data||[],posts=pr.data||[];
@@ -556,7 +590,7 @@
     const stats=document.createElement('div');stats.id='ownSocialStats';stats.className='profile-stats own-social-stats';stats.innerHTML=`<a href="#" data-show-social="followers"><b>${followers||0}</b>${L().followers}</a><a href="#" data-show-social="following"><b>${following||0}</b>${L().followingCount}</a><a href="#" class="blocked-users-link" data-show-social="blocked"><i class="fa-solid fa-user-slash"></i><b>${blockedCount||0}</b><span>${L().blockedUsers}</span></a>`;head.querySelector('.profile-name')?.append(stats);stats.onclick=e=>{const a=e.target.closest('[data-show-social]');if(a){e.preventDefault();openSocialList(a.dataset.showSocial)}};
   }
   async function openSocialList(kind){
-    const modal=document.createElement('div');modal.className='social-modal';const title=kind==='followers'?L().followers:kind==='following'?L().followingCount:L().blockedUsers;modal.innerHTML=`<div class="social-modal-card"><div class="social-modal-head"><strong>${title}</strong><button class="modal-close">×</button></div><div class="comments-list"><div class="empty-notice">...</div></div></div>`;document.body.append(modal);document.documentElement.classList.add('modal-open');modal.querySelector('.modal-close').onclick=()=>{modal.remove();document.documentElement.classList.remove('modal-open')};let ids=[];if(kind==='followers'){const {data}=await sb.from('user_follows').select('follower_id').eq('following_id',me.id).order('created_at',{ascending:false});ids=(data||[]).map(x=>x.follower_id)}else if(kind==='following'){const {data}=await sb.from('user_follows').select('following_id').eq('follower_id',me.id).order('created_at',{ascending:false});ids=(data||[]).map(x=>x.following_id)}else{const {data}=await sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).order('created_at',{ascending:false});ids=(data||[]).map(x=>x.blocked_id)}const root=modal.querySelector('.comments-list');if(!ids.length){root.innerHTML=`<div class="empty-notice">—</div>`;return}const {data:users}=await sb.from('users').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',ids);const map={};(users||[]).forEach(u=>map[u.id]=u);root.innerHTML=ids.map(id=>{const u=map[id]||{};return `<div class="social-person-row"><a href="user.html?id=${id}"><img src="${esc(u.avatar_url||'assets/img/brand/icon-192.png')}"><strong>${esc([u.name,u.surname].filter(Boolean).join(' ')||L().user)}</strong></a>${kind==='blocked'?`<button class="btn btn-outline btn-sm" data-unblock="${id}">${L().unblock}</button>`:''}</div>`}).join('');root.onclick=async e=>{const b=e.target.closest('[data-unblock]');if(!b)return;await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',b.dataset.unblock);b.closest('.social-person-row').remove()};
+    const modal=document.createElement('div');modal.className='social-modal';const title=kind==='followers'?L().followers:kind==='following'?L().followingCount:L().blockedUsers;modal.innerHTML=`<div class="social-modal-card"><div class="social-modal-head"><strong>${title}</strong><button class="modal-close">×</button></div><div class="comments-list"><div class="empty-notice">...</div></div></div>`;document.body.append(modal);document.documentElement.classList.add('modal-open');modal.querySelector('.modal-close').onclick=()=>{modal.remove();document.documentElement.classList.remove('modal-open')};let ids=[];if(kind==='followers'){const {data}=await sb.from('user_follows').select('follower_id').eq('following_id',me.id).order('created_at',{ascending:false});ids=(data||[]).map(x=>x.follower_id)}else if(kind==='following'){const {data}=await sb.from('user_follows').select('following_id').eq('follower_id',me.id).order('created_at',{ascending:false});ids=(data||[]).map(x=>x.following_id)}else{const {data}=await sb.from('user_blocks').select('blocked_id').eq('blocker_id',me.id).order('created_at',{ascending:false});ids=(data||[]).map(x=>x.blocked_id)}const root=modal.querySelector('.comments-list');if(!ids.length){root.innerHTML=`<div class="empty-notice">—</div>`;return}const {data:users}=await sb.from('av_people').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',ids);const map={};(users||[]).forEach(u=>map[u.id]=u);root.innerHTML=ids.map(id=>{const u=map[id]||{};return `<div class="social-person-row"><a href="user.html?id=${id}"><img src="${esc(u.avatar_url||'assets/img/brand/icon-192.png')}"><strong>${esc([u.name,u.surname].filter(Boolean).join(' ')||L().user)}</strong></a>${kind==='blocked'?`<button class="btn btn-outline btn-sm" data-unblock="${id}">${L().unblock}</button>`:''}</div>`}).join('');root.onclick=async e=>{const b=e.target.closest('[data-unblock]');if(!b)return;await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',b.dataset.unblock);b.closest('.social-person-row').remove()};
   }
 
   function setupCustomSelects(){

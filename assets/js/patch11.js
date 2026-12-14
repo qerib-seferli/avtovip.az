@@ -188,7 +188,10 @@
 
   async function syncBlockedComposer(uid){
     const pane=$('#chatPane'),peer=pane?.dataset.peer,form=$('#chatForm'),notice=$('#chatBlockedNotice');if(!uid||!peer||!form)return;
-    const {data,error}=await sb.from('user_blocks').select('blocker_id,blocked_id').or(`and(blocker_id.eq.${uid},blocked_id.eq.${peer}),and(blocker_id.eq.${peer},blocked_id.eq.${uid})`).limit(2);if(error){console.warn('[Patch11 block sync]',error);form.hidden=false;if(notice)notice.hidden=true;return}const rows=data||[],blocked=rows.length>0;form.hidden=blocked; if(notice){notice.hidden=!blocked;if(blocked)notice.textContent=tr('blocked')}
+    const {data,error}=await sb.rpc('av_can_message',{peer});
+    if(pane.dataset.peer!==peer)return;
+    const blocked=!!error||data!==true;form.hidden=blocked;
+    if(notice){notice.hidden=!blocked;if(blocked)notice.textContent=({az:'Mesaj göndərmək mümkün deyil.',ru:'Сообщения недоступны.',en:'Messaging unavailable.',tr:'Mesaj gönderilemiyor.',ka:'შეტყობინებები მიუწვდომელია.'})[document.documentElement.lang]||'DM unavailable'}
   }
   async function refreshLanguageBoundData(){
     patchAll();relocalizeProfileCountry();const {data:{session}}=await sb.auth.getSession();const uid=session?.user?.id;if(!uid)return;
