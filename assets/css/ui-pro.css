@@ -3726,3 +3726,10 @@ body[data-page="messages"] #chatEmojiPicker:not([hidden]){
 
 .av-feed-slide.active,.av-reel-viewer .av-reel-stage{touch-action:manipulation}
 .av-feed-slide.active .av-media-main,.av-reel-viewer .av-reel-media video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+.av-feed-caption.is-collapsible .av-feed-caption-text,
+.av-reel-overlay .av-reel-caption.is-collapsible{cursor:pointer;pointer-events:auto!important;touch-action:manipulation}
+.av-reel-overlay .av-reel-caption.is-collapsible.expanded{max-height:42vh;overflow-y:auto!important;overscroll-behavior:contain;touch-action:pan-y}
+.sidebar-price-history .price-row,.sidebar-price-history .price-history-values{flex-wrap:wrap}
+.notification-list .notification-row>div{min-width:0;overflow-wrap:anywhere}
+.notification-list .notify-back{flex:0 0 auto;max-width:32%;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:7px;margin-right:8px;font-size:12px}

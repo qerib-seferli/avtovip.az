@@ -172,10 +172,8 @@
   async function setupRealtime(){
     const {data:{session}}=await sb.auth.getSession();const uid=session?.user?.id;if(!uid)return;if(rtUser===uid&&rtChannels.length)return;rtUser=uid;await teardownRealtime();
     const refreshMsg=()=>{window.AvtoVIPUI?.updateMessageBadge?.(); /* app.js owns live chat updates on the messages page; avoid a second full fetch. */};
-    const refreshNotif=()=>document.dispatchEvent(new CustomEvent('avtovip:p11-notifications'));
     const refreshProfile=()=>refreshProfileLive(uid);const refreshBlocks=()=>{refreshProfileLive(uid);refreshMsg();syncBlockedComposer(uid)};
     const status=(name)=>s=>{if(s==='SUBSCRIBED')document.documentElement.dataset.realtime='on'; if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'||s==='CLOSED'){console.warn(`[AvtoVIP realtime:${name}]`,s);document.documentElement.dataset.realtime='retry';clearTimeout(rtRetry);rtRetry=setTimeout(()=>{rtUser=null;setupRealtime()},2500)}};
-    const note=document.body.dataset.page==='messages'?null:sb.channel(`p11-note-${uid}-${Date.now()}`).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:`user_id=eq.${uid}`},refreshNotif).subscribe(status('notifications'));
     const social=sb.channel(`p11-social-${uid}-${Date.now()}`)
       .on('postgres_changes',{event:'*',schema:'public',table:'user_follows',filter:`follower_id=eq.${uid}`},refreshProfile)
       .on('postgres_changes',{event:'*',schema:'public',table:'user_follows',filter:`following_id=eq.${uid}`},refreshProfile)
@@ -185,7 +183,7 @@
       .on('postgres_changes',{event:'*',schema:'public',table:'payment_requests',filter:`user_id=eq.${uid}`},refreshProfile)
       .on('postgres_changes',{event:'*',schema:'public',table:'wallet_transactions',filter:`user_id=eq.${uid}`},refreshProfile)
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'users',filter:`id=eq.${uid}`},refreshProfile).subscribe(status('finance'));
-    rtChannels=[note,social,finance].filter(Boolean);
+    rtChannels=[social,finance].filter(Boolean);
   }
 
   async function syncBlockedComposer(uid){
@@ -199,7 +197,7 @@
   }
   async function refreshNotificationBadge(){
     if(document.body.dataset.page==='messages')return; // social.js owns this badge here.
-    const badge=$('#notificationBadge'); if(!badge)return; const {data:{session}}=await sb.auth.getSession();if(!session?.user)return;const {count}=await sb.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',session.user.id).eq('is_read',false);badge.textContent=count>99?'99+':String(count||0);badge.hidden=!count;
+    document.dispatchEvent(new Event('avtovip:refresh-bell'));
   }
 
   function fixFinanceLanguage(){
@@ -225,7 +223,6 @@
   function boot(){
     patchAll(); mo.observe(document.body,{childList:true,subtree:true});
     window.addEventListener('avtovip:language',()=>setTimeout(refreshLanguageBoundData,0));
-    document.addEventListener('avtovip:p11-notifications',()=>{refreshNotificationBadge();const pop=$('#notificationPopover');if(pop){pop.remove();document.documentElement.classList.remove('popover-open')}});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!rtChannels.length)setupRealtime();refreshNotificationBadge()}});window.addEventListener('online',()=>{rtUser=null;setupRealtime()});
     setupRealtime();refreshNotificationBadge();if(document.body.dataset.page!=='messages')setTimeout(refreshLanguageBoundData,120);setTimeout(()=>{patchAll();decorateTierCards();syncCountrySelectFlags();},450);
   }

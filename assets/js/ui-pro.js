@@ -54,7 +54,13 @@
    update();setTimeout(update,180);setTimeout(update,700);
  }
  function oauth(){const card=$('.auth-card');if(!card||$('#googleAuthBtn'))return;const tabs=$('.auth-tabs');const box=document.createElement('div');box.className='av-oauth';box.innerHTML=`<button type="button" id="googleAuthBtn" class="btn btn-outline btn-block av-google"><i class="fa-brands fa-google"></i> ${t('google')}</button><div class="av-or">${t('or')}</div>`;tabs?.after(box);$('#googleAuthBtn').onclick=async()=>{const next=new URLSearchParams(location.search).get('next')||'profile.html';sessionStorage.setItem('avtovip-oauth-next',next);const redirect=new URL('login.html',location.href);redirect.searchParams.set('oauth','1');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect.href,queryParams:{prompt:'select_account'}}});if(error)$('#authStatus').textContent=error.message};if(new URLSearchParams(location.search).get('oauth')==='1')sb.auth.getSession().then(({data})=>{if(data.session)location.replace(sessionStorage.getItem('avtovip-oauth-next')||'profile.html')});}
- function realtimeSounds(){if(!sb)return;sb.auth.getSession().then(({data})=>{const id=data.session?.user?.id;if(!id)return;const c=sb.channel(`av-sound-${id}-${Date.now()}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${id}`},()=>sound('message')).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${id}`},()=>sound('notification')).subscribe();addEventListener('pagehide',()=>sb.removeChannel(c).catch(()=>{}),{once:true})})}
+ let lastBellSound="",lastBellTime=0;
+ function realtimeSounds(){if(!sb)return;sb.auth.getSession().then(({data})=>{const id=data.session?.user?.id;if(!id)return;const c=sb.channel(`av-sound-${id}-${Date.now()}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${id}`},()=>sound('message')).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${id}`},({new:n})=>{
+   if(n.type==='message')return;
+   const key=JSON.stringify([n.actor_id,n.type,n.listing_id,n.url,n.body]);
+   if(key===lastBellSound&&Date.now()-lastBellTime<2500)return;
+   lastBellSound=key;lastBellTime=Date.now();sound('notification');
+ }).subscribe();addEventListener('pagehide',()=>sb.removeChannel(c).catch(()=>{}),{once:true})})}
  function syncMobileHeaderActions(){
    const a=$('.header-actions');if(!a)return;
    const mobile=matchMedia('(max-width:900px)').matches;
