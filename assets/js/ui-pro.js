@@ -64,15 +64,15 @@
     ka:['გაგრძელება {p}-ით','ეს მეთოდი მიუწვდომელია. გამოიყენეთ ელფოსტა.','შესვლა ვერ მოხერხდა. სცადეთ ხელახლა.']
    };
    const copy=()=>labels[lang()]||labels.en;
-   box.innerHTML=`<button id="googleAuthBtn" type="button" class="btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.61 20H42V20H24v8h11.3A12 12 0 1 1 32 15l5.7-5.7A20 20 0 1 0 44 24c0-1.37-.14-2.7-.39-4z"/><path fill="#EA4335" d="M6.3 14.69l6.57 4.82A12 12 0 0 1 32 15l5.7-5.7A20 20 0 0 0 6.3 14.69"/><path fill="#34A853" d="M24 44c5.16 0 9.85-1.96 13.4-5.17l-6.19-5.24A12 12 0 0 1 12.86 28.5l-6.52 5.03A20 20 0 0 0 24 44"/><path fill="#4285F4" d="M43.61 20H24v8h11.3a12 12 0 0 1-4.09 5.59l6.19 5.24A20 20 0 0 0 44 24c0-1.37-.14-2.7-.39-4"/></svg><span></span></button><button id="appleAuthBtn" type="button" class="btn"><i class="fa-brands fa-apple" aria-hidden="true"></i><span></span></button>`;
+   box.innerHTML=`<button id="googleAuthBtn" type="button" class="btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.61 20H42V20H24v8h11.3A12 12 0 1 1 32 15l5.7-5.7A20 20 0 1 0 44 24c0-1.37-.14-2.7-.39-4z"/><path fill="#EA4335" d="M6.3 14.69l6.57 4.82A12 12 0 0 1 32 15l5.7-5.7A20 20 0 0 0 6.3 14.69"/><path fill="#34A853" d="M24 44c5.16 0 9.85-1.96 13.4-5.17l-6.19-5.24A12 12 0 0 1 12.86 28.5l-6.52 5.03A20 20 0 0 0 24 44"/><path fill="#4285F4" d="M43.61 20H24v8h11.3a12 12 0 0 1-4.09 5.59l6.19 5.24A20 20 0 0 0 44 24c0-1.37-.14-2.7-.39-4"/></svg><span></span></button>`;
    tabs.after(box);
-   const render=()=>['Google','Apple'].forEach((name,i)=>box.children[i].querySelector('span').textContent=copy()[0].replace('{p}',name));
+   const render=()=>{box.querySelector('#googleAuthBtn span').textContent=copy()[0].replace('{p}','Google')};
    render();window.addEventListener('avtovip:language',render);
    const status=$('#authStatus');status.setAttribute('role','status');
    if(new URLSearchParams(location.hash.slice(1)).has('error')||new URLSearchParams(location.search).has('error'))status.textContent=copy()[2];
    box.onclick=async e=>{
      const btn=e.target.closest('button');if(!btn||btn.disabled)return;
-     const provider=btn.id==='appleAuthBtn'?'apple':'google';
+     const provider='google';
      for(const b of box.children)b.disabled=true;
      status.textContent='';
      try{

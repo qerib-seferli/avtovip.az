@@ -3740,14 +3740,14 @@ body[data-page="reels"] .av-reels-grid>.av-hashtag-filter{grid-column:1/-1!impor
 body[data-page="auth"] .lang-picker-host .lang-picker-menu .lang-choice{display:flex!important;width:100%!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;white-space:nowrap}
 body[data-page="auth"] .lang-picker-menu .lang-choice img{margin:0!important;flex:none}
 body[data-page="auth"] .lang-picker-menu .lang-choice span{line-height:1.2!important;font-size:13px!important}
-#registerForm .register-location,.auth-card .av-oauth{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+#registerForm .register-location{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
 #registerForm .register-location .field,#regCountry,#registerForm input{min-width:0;width:100%;box-sizing:border-box}
 #regCountry{height:100%;min-height:34px;text-overflow:ellipsis;background-color:var(--av-card);color:var(--av-ink)}
 .auth-card .av-oauth .btn{display:flex!important;align-items:center;justify-content:center;gap:6px;white-space:normal!important;min-width:0;min-height:40px;padding:6px!important;font-size:12px!important;line-height:1.25;text-align:center;border:1px solid #888!important}
 .auth-card .av-oauth svg{flex:none}
 .auth-card #googleAuthBtn{background:white!important;color:#202124!important}
-.auth-card #appleAuthBtn{background:black!important;color:white!important}
-.auth-card #appleAuthBtn i{font-size:20px}
+
+
 .auth-card .auth-tabs[hidden]{display:none!important}
 
 #registerForm .av-select-btn{min-width:0;width:100%;padding:0 9px}
@@ -3756,3 +3756,5 @@ body[data-page="auth"] .lang-picker-menu .lang-choice span{line-height:1.2!impor
 #registerForm .av-select-btn[aria-invalid=true]{border-color:#e8394a!important}
 .registration-options .av-select-option{height:auto!important;min-height:38px;white-space:normal!important;overflow-wrap:anywhere}
 .registration-options .av-select-option:focus-visible{outline:2px solid #e8394a;outline-offset:-2px}
+
+.auth-card .av-oauth{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%}
