@@ -1410,7 +1410,9 @@
       const text=v=>String(v??'').trim();
       let q=sb.from('elanlar').select('*').eq('status','approved').eq('vehicle_category',category);
       if(text(filters.make))q=filterListingBrand(q,category,text(filters.make));
-      if(text(filters.model))q=q.ilike('model',`%${text(filters.model).replace(/[%,()]/g,'')}%`);
+      if(category==='aircraft'&&intl.canonicalBrand(category,text(filters.make))==='De Havilland Canada'&&text(filters.model)==='Dash 8-400'){
+        q=q.in('model',['Dash 8-400','Canada DHC-8-400 Dash 8Q']);
+      }else if(text(filters.model))q=q.ilike('model',`%${text(filters.model).replace(/[%,()]/g,'')}%`);
       if(text(filters.country))q=q.eq('country_code',text(filters.country));
       if(text(filters.region))q=q.eq('state_name',text(filters.region));
       if(text(filters.district))q=q.ilike('district',`%${text(filters.district).replace(/[%,()]/g,'')}%`);
@@ -2210,7 +2212,9 @@
       }
 
       set('brand',intl.canonicalBrand(categorySelect.value,data.brand));await wait(120);
-      set('model',data.model,{event:'input'});
+      const dhCanada=categorySelect.value==='aircraft'&&intl.canonicalBrand('aircraft',data.brand)==='De Havilland Canada';
+      const modelValue=dhCanada?String(data.model||'').replace(/^Canada DHC-8-400 Dash 8Q$/,'Dash 8-400').replace(/^Canada (?=DHC-)/,''):data.model;
+      set('model',modelValue,{event:'input'});
       ['generation','trim','district','price','year','mileage','engine_volume','engine_power','seats','owners_count','market_origin','vin','description','phone','whatsapp_phone'].forEach(k=>set(k,k==='vin'&&data.vehicle_category!=='car'?(data.vehicle_specs?.identifier??data.vin):data[k],{event:'input'}));
       const countryEl=form.elements.namedItem('country_code');
       if(countryEl&&data.country_code){

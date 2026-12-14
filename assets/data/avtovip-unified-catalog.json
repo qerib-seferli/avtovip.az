@@ -46585,20 +46585,16 @@
       "Falcon 7X",
       "Falcon 8X"
     ],
-    "De Havilland": [
-      "Canada DHC-5 Buffalo",
-      "Canada DHC-6 Twin Otter",
-      "Canada DHC-7 Dash 7",
-      "Canada DHC-8-400 Dash 8Q"
-    ],
-    "de Havilland Canada": [
+    "De Havilland Canada": [
       "CS2-2F Tracker",
       "CS2F-2 Tracker",
       "Dash 8-400",
       "DHC-2 Beaver",
       "DHC-3 Otter",
+      "DHC-5 Buffalo",
       "DHC-515",
-      "DHC-6 Twin Otter"
+      "DHC-6 Twin Otter",
+      "DHC-7 Dash 7"
     ],
     "Diamond Aircraft": [
       "DA20",

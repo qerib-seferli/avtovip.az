@@ -171,3 +171,5 @@ body[data-page="home"] #filterPanel .quick-filters :is(.field > label,.vehicle-f
   #vehicleAdvancedSection .vehicle-extra-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 #filterPanel #vehicleAdvancedSection[hidden]{display:none!important}
+
+html[data-theme="dark"] .vehicle-noncar-brands .vehicle-brand-chip img[src$="/avtovip_de_havilland_canada.png"]{filter:brightness(0) invert(1)!important}

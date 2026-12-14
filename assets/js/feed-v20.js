@@ -290,7 +290,7 @@ function setupFeedPlayback(root,cards){
  const io=new IntersectionObserver(es=>{for(const e of es)visible.set(e.target,e.intersectionRatio);choose()},{threshold:[0,.15,.35,.55,.75,1]});
  root._avVideoRegistry=elements=>{
   videos.push(...elements);
-  elements.forEach(v=>{hardenVideo(v);syncVideoBackdrop(v);io.observe(v);let dragged=false,sx=0,sy=0;v.addEventListener('pointerdown',e=>{dragged=false;sx=e.clientX;sy=e.clientY});v.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)dragged=true});v.addEventListener('click',e=>{if(dragged)return;e.preventDefault();if(v.paused){v.dataset.manualPaused='';v.muted=!soundEnabled;pauseAll(v);v.play().catch(()=>{})}else{v.dataset.manualPaused='1';v.pause()}});const progress=v.closest('.av-feed-slide')?.querySelector('.av-media-progress');bindSeek(v,progress);bindSmoothProgress(v,progress)});
+  elements.forEach(v=>{hardenVideo(v);syncVideoBackdrop(v);io.observe(v);const progress=v.closest('.av-feed-slide')?.querySelector('.av-media-progress');bindSeek(v,progress);bindSmoothProgress(v,progress)});
  };
  root._avVideoRegistry(incoming);
  root.addEventListener('click',async e=>{
@@ -333,7 +333,90 @@ function updateSaveButtons(postId){$$(`[data-post="${CSS.escape(postId)}"] [data
 async function sharePost(post){const page=post.is_reel?'reels.html':'lent.html',url=new URL(`${page}#post=${encodeURIComponent(post.id)}`,location.href).href;let shared=false;try{if(navigator.share){await navigator.share({title:'AvtoVIP',text:postText(post).text.slice(0,120),url});shared=true}else{await navigator.clipboard.writeText(url);shared=true}}catch(e){if(e?.name!=='AbortError')console.warn('[AvtoVIP share]',e)}if(shared&&me&&socialCountTablesReady){const r=await sb.from('post_shares').insert({post_id:post.id,user_id:me.id});if(!r.error){bump(sharesCount,post.id,1);$$(`[data-post="${CSS.escape(post.id)}"] .av-share-count`).forEach(n=>n.textContent=sharesCount.get(post.id)||0);if(posts[activeModalIndex]?.id===post.id){const n=$('#avReelViewer [data-post-share] b');if(n)n.textContent=sharesCount.get(post.id)||0}}}return shared}
 async function downloadMedia(post,scope=''){const media=mediaFor(post),card=$(`[data-post="${CSS.escape(String(post.id))}"]`),idx=Math.max(0,Number(card?.querySelector('.av-feed-media')?.dataset.carouselIndex||0)),item=media[idx]||media[0];if(!item?.url)return;postNotice('Media yüklənir...','info',scope==='reel'?'reel-download-notice':'');try{const r=await fetch(item.url,{mode:'cors'});if(!r.ok)throw new Error('Media yüklənə bilmədi.');const blob=await r.blob(),ext=(blob.type.split('/')[1]||new URL(item.url).pathname.split('.').pop()||'bin').replace('jpeg','jpg'),a=document.createElement('a'),obj=URL.createObjectURL(blob);a.href=obj;a.download=`avtovip-${post.id}-${idx+1}.${ext}`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),3000);postNotice('Media yükləndi.','success',scope==='reel'?'reel-download-notice':'')}catch(e){try{const a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener';a.download='';document.body.append(a);a.click();a.remove()}catch{}postNotice('Media yeni pəncərədə açıldı.','info',scope==='reel'?'reel-download-notice':'')}}
 
-function bindActions(root){root.addEventListener('click',async e=>{const card=e.target.closest('[data-post]');if(!card)return;const id=card.dataset.post,p=posts.find(x=>String(x.id)===String(id));if(!p)return;if(e.target.closest('.av-carousel-prev,.av-carousel-next,.av-media-sound,.av-media-progress'))return;const hash=e.target.closest('[data-hashtag]');if(hash){location.href=hashtagHref(hash.dataset.hashtag);return}const more=e.target.closest('[data-feed-caption-more]');if(more){const box=more.closest('.av-feed-caption-text'),caption=more.closest('.av-feed-caption');box.classList.toggle('expanded');caption?.classList.toggle('expanded',box.classList.contains('expanded'));more.textContent=box.classList.contains('expanded')?'gizlət':'davamını oxu';return}const like=e.target.closest('[data-post-like]');if(like){await toggleLike(id,like);return}const follow=e.target.closest('[data-post-follow]');if(follow){await toggleFollow(follow.dataset.postFollow);return}const save=e.target.closest('[data-post-save]');if(save){await toggleSave(id,save);return}if(e.target.closest('[data-post-download]')){await downloadMedia(p);return}if(e.target.closest('[data-post-share]')){await sharePost(p);return}if(e.target.closest('[data-post-comments]')){openPostComments(id);return}})}
+// A separate blob URL restarts the one-shot WebP even for overlapping taps.
+let heartData,heartTurn=0;
+const pendingHearts=new Set();
+function heartBlob(){
+ return heartData ||= fetch('assets/img/brand/AvtoVIP-like-logo.webp').then(r=>{
+  if(!r.ok)throw Error('WebP unavailable');
+  return r.blob();
+ }).catch(()=>{heartData=null;return null});
+}
+async function drawLike(host,reel,x,y){
+ const blob=await heartBlob();
+ if(!blob||!host.isConnected||!host.clientWidth)return;
+ const w=host.clientWidth,h=host.clientHeight;
+ const size=Math.min(reel?142:118,Math.max(78,w*.29),w*.84,h*.84);
+ const sign=reel?(++heartTurn%2?1:-1):0;
+ const angle=sign*(5+Math.random()*9);
+ const clamp=(v,max)=>Math.max(size/2,Math.min(max-size/2,v));
+ const cx=reel?clamp(x*w+sign*(5+Math.random()*8),w):w/2;
+ const cy=reel?clamp(y*h+Math.random()*10-5,h):h/2;
+ const url=URL.createObjectURL(blob);
+ const node=document.createElement('span');
+ node.setAttribute('aria-hidden','true');
+ node.className='av-like-burst';
+ node.style.cssText=`position:absolute;pointer-events:none;z-index:22;width:${size}px;height:${size}px;left:${cx}px;top:${cy}px;transform:translate(-50%,-50%) rotate(${angle}deg);background:transparent url("${url}") center/contain no-repeat`;
+ host.append(node);
+ setTimeout(()=>{node.remove();URL.revokeObjectURL(url)},1200);
+}
+function bindMediaTaps(root,reel){
+ let down=null,last=null;
+ const distance=(a,b)=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+ function reset(){down=null;clearTimeout(last?.timer);last=null}
+ function surface(e){
+  if(e.target.closest('button,a,input,.av-reel-progress,.av-media-progress,.av-reel-caption,.av-reel-user,.av-reel-actions'))return null;
+  if(!reel)return e.target.closest('.av-feed-slide.active:not(.outgoing)');
+  const stage=activeReelStage(root);
+  return !root.dataset.reelTransition&&stage?.contains(e.target)?stage:null;
+ }
+ root.addEventListener('pointerdown',e=>{
+  const host=e.isPrimary&&e.button===0?surface(e):null;
+  if(!host){reset();return}
+  down={host,e};heartBlob();
+ },true);
+ root.addEventListener('pointercancel',reset,true);
+ root.addEventListener('pointermove',e=>{
+  if(down&&e.pointerId===down.e.pointerId&&distance(down.e,e)>12)reset();
+ },true);
+ root.addEventListener('pointerup',e=>{
+  const tap=down;down=null;
+  if(!tap||tap.e.pointerId!==e.pointerId||e.timeStamp-tap.e.timeStamp>420||
+     distance(tap.e,e)>12||surface(e)!==tap.host)return;
+  const host=tap.host,card=reel?host:host.closest('[data-post]');
+  const id=reel?posts[Number(host.dataset.reelIndex)]?.id:card?.dataset.post;
+  if(!id)return;
+  if(last?.host===host&&e.timeStamp-last.e.timeStamp<=305&&distance(last.e,e)<42){
+   reset();
+   const btn=card.querySelector('[data-post-like]');
+   if(!btn)return;
+   if(!me){location.href='login.html';return}
+   const rect=host.getBoundingClientRect();
+   drawLike(host,reel,(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height);
+   if(!myLikes.has(id)&&!pendingHearts.has(id)&&!btn.disabled){
+    pendingHearts.add(id);
+    toggleLike(id,btn).catch(err=>console.warn('Like failed',err))
+     .finally(()=>{pendingHearts.delete(id);btn.disabled=false});
+   }
+   return;
+  }
+  reset();
+  last={host,e,timer:setTimeout(()=>{
+   last=null;
+   if(!host.isConnected||document.hidden)return;
+   if(reel){
+    if(root.classList.contains('open')&&!root.dataset.reelTransition&&activeReelStage(root)===host&&e.target.closest('video'))toggleViewerPlayback();
+    return;
+   }
+   const v=host.querySelector('.av-feed-video');
+   if(!v||!host.classList.contains('active')||host.classList.contains('outgoing'))return;
+   if(v.paused){v.dataset.manualPaused='';v.muted=!soundEnabled;pauseAll(v);v.play().catch(()=>{})}
+   else{v.dataset.manualPaused='1';v.pause()}
+  },310)};
+ },true);
+}
+
+function bindActions(root){bindMediaTaps(root,false);root.addEventListener('click',async e=>{const card=e.target.closest('[data-post]');if(!card)return;const id=card.dataset.post,p=posts.find(x=>String(x.id)===String(id));if(!p)return;if(e.target.closest('.av-carousel-prev,.av-carousel-next,.av-media-sound,.av-media-progress'))return;const hash=e.target.closest('[data-hashtag]');if(hash){location.href=hashtagHref(hash.dataset.hashtag);return}const more=e.target.closest('[data-feed-caption-more]');if(more){const box=more.closest('.av-feed-caption-text'),caption=more.closest('.av-feed-caption');box.classList.toggle('expanded');caption?.classList.toggle('expanded',box.classList.contains('expanded'));more.textContent=box.classList.contains('expanded')?'gizlət':'davamını oxu';return}const like=e.target.closest('[data-post-like]');if(like){await toggleLike(id,like);return}const follow=e.target.closest('[data-post-follow]');if(follow){await toggleFollow(follow.dataset.postFollow);return}const save=e.target.closest('[data-post-save]');if(save){await toggleSave(id,save);return}if(e.target.closest('[data-post-download]')){await downloadMedia(p);return}if(e.target.closest('[data-post-share]')){await sharePost(p);return}if(e.target.closest('[data-post-comments]')){openPostComments(id);return}})}
 
 async function openPostComments(postId){
  let old=$('#avPostComments');old?.remove();const viewer=$('#avReelViewer'),vv=viewer?.querySelector('video');commentsOpenedFromViewer=!!viewer?.classList.contains('open');if(vv&&!vv.paused)vv.dataset.resumeAfterComments='1',vv.pause();
@@ -355,7 +438,7 @@ async function openPostComments(postId){
  const fitKeyboard=()=>{const vv=window.visualViewport;if(!vv)return;const mobile=window.matchMedia('(max-width:800px)').matches;if(!mobile){modal.style.removeProperty('top');modal.style.removeProperty('height');modal.style.removeProperty('bottom');return}modal.style.top=`${Math.round(vv.offsetTop)}px`;modal.style.height=`${Math.round(vv.height)}px`;modal.style.bottom='auto';modal.style.setProperty('--av-kb','0px')};window.visualViewport?.addEventListener('resize',fitKeyboard);window.visualViewport?.addEventListener('scroll',fitKeyboard);input.addEventListener('focus',()=>{fitKeyboard();requestAnimationFrame(fitKeyboard)});input.addEventListener('blur',()=>requestAnimationFrame(()=>{modal.style.removeProperty('top');modal.style.removeProperty('height');modal.style.removeProperty('bottom')}));const oldFinish=finishClose;modal.__finishClose=()=>{window.visualViewport?.removeEventListener('resize',fitKeyboard);window.visualViewport?.removeEventListener('scroll',fitKeyboard);oldFinish()};
 }
 
-function openViewer(index){activeModalIndex=Math.max(0,Math.min(posts.length-1,index));pauseAll();let modal=$('#avReelViewer');if(!modal){modal=document.createElement('div');modal.id='avReelViewer';modal.className='av-reel-viewer';document.body.append(modal);modal.addEventListener('click',viewerClick);bindReelSwipe(modal);modal.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>30){e.preventDefault();showViewer(activeModalIndex+(e.deltaY>0?1:-1),e.deltaY>0?'next':'prev')}},{passive:false})}if(!viewerHistoryPushed){history.pushState({avReelViewer:true},'');viewerHistoryPushed=true}showViewer(activeModalIndex)}
+function openViewer(index){activeModalIndex=Math.max(0,Math.min(posts.length-1,index));pauseAll();let modal=$('#avReelViewer');if(!modal){modal=document.createElement('div');modal.id='avReelViewer';modal.className='av-reel-viewer';document.body.append(modal);modal.addEventListener('click',viewerClick);bindReelSwipe(modal);bindMediaTaps(modal,true);modal.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>30){e.preventDefault();showViewer(activeModalIndex+(e.deltaY>0?1:-1),e.deltaY>0?'next':'prev')}},{passive:false})}if(!viewerHistoryPushed){history.pushState({avReelViewer:true},'');viewerHistoryPushed=true}showViewer(activeModalIndex)}
 function buildReelStage(index){
  if(index<0||index>=posts.length)return null;const p=posts[index],u=users[p.user_id]||{},m=mediaFor(p).find(x=>x.video);if(!m)return null;const liked=myLikes.has(p.id),isFollow=following.has(p.user_id),cc=commentsCount.get(p.id)||0,parsed=postText(p),cap=parsed.text,hasTags=parsed.tags.length>0,expandable=cap.length>90||hasTags;const template=document.createElement('template');template.innerHTML=`<div class="av-reel-stage"><button class="av-reel-close" data-view-close aria-label="Bağla">×</button><button class="av-reel-download" data-view-download aria-label="Videonu yüklə" title="Yüklə"><i class="fa-solid fa-download"></i></button><div class="av-reel-media"><video src="${esc(m.url)}" playsinline webkit-playsinline preload="metadata" loop disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video><span class="av-reel-progress"><i></i></span><button class="av-reel-sound" type="button" aria-label="Səs"><i class="fa-solid ${soundEnabled?'fa-volume-high':'fa-volume-xmark'}"></i></button><span class="av-reel-play-state" aria-hidden="true"><i class="fa-solid fa-play"></i></span></div><div class="av-reel-overlay"><div class="av-reel-user">${author(u,p.user_id)}${p.user_id!==me?.id?`<button data-post-follow="${p.user_id}" class="av-reel-follow ${isFollow?'active':''}"><i class="fa-solid ${isFollow?'fa-user-check':'fa-user-plus'}"></i><span>${isFollow?'Takip edilir':'Takip et'}</span></button>`:''}</div>${(cap||hasTags)?`<div class="av-reel-caption${expandable?' is-collapsible':''}">${cap?`<span>${esc(cap)}</span>`:''}${expandable?'<button data-caption-more type="button">davamını oxu</button>':''}</div>`:''}${hashtagHtml(parsed.tags)}</div><div class="av-reel-actions"><button data-post-like class="${liked?'active':''}"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><b>${likes.get(p.id)||0}</b></button><button data-post-comments><i class="fa-regular fa-comment"></i><b>${cc}</b></button><button data-post-share><i class="fa-solid fa-share-nodes"></i><b>${sharesCount.get(p.id)||0}</b></button><button data-post-save class="${saved.has(p.id)?'active':''}"><i class="fa-${saved.has(p.id)?'solid':'regular'} fa-bookmark"></i><b>${savesCount.get(p.id)||0}</b></button></div></div>`;const stage=template.content.firstElementChild;
  stage.dataset.reelIndex=index;
@@ -454,7 +537,7 @@ function bindReelSwipe(modal){
    showViewer(activeModalIndex+(gesture.dy<0?1:-1),gesture.dy<0?'next':'prev');
   }else{
    clearReelDrag(modal);
-   if(!gesture.vertical&&event.target.closest('video'))toggleViewerPlayback();
+
   }
  },{passive:true});
  modal.addEventListener('touchcancel',()=>{start=null;clearReelDrag(modal)});

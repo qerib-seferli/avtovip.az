@@ -3723,3 +3723,6 @@ body[data-page="messages"] #chatEmojiPicker:not([hidden]){
 #settingsPolicies details{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 #settingsPolicies summary{padding:11px 12px;font-weight:700;cursor:pointer}
 #settingsPolicies p{margin:0;padding:0 12px 12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+
+.av-feed-slide.active,.av-reel-viewer .av-reel-stage{touch-action:manipulation}
+.av-feed-slide.active .av-media-main,.av-reel-viewer .av-reel-media video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
