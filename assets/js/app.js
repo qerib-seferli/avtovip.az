@@ -980,6 +980,13 @@
   function initThemeLang(){
     const saved=localStorage.getItem('avtovip-theme'); const theme=saved || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); document.documentElement.dataset.theme=theme;
     let langSel=$('#langSelect');
+    if(!langSel&&['feed','reels'].includes(page)){
+      const host=document.createElement('div');
+      host.hidden=true;host.style.setProperty('display','none','important');
+      host.innerHTML='<select id="langSelect" aria-label="Language"></select>';
+      document.body.append(host);
+      langSel=host.firstElementChild;
+    }
     if(!langSel && ['auth','reset'].includes(page)){const box=document.createElement('div');box.className='standalone-controls';box.innerHTML=`<div class="header-control"><select id="langSelect" aria-label="Language"><option value="az">🇦🇿</option><option value="en">🇬🇧</option><option value="ru">🇷🇺</option><option value="tr">🇹🇷</option><option value="ka">🇬🇪</option></select></div><button class="icon-btn" id="themeBtn" aria-label="Theme"></button>`;document.body.append(box);langSel=$('#langSelect')}
     $('#themeBtn')?.addEventListener('click',()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('avtovip-theme',n);renderThemeIcon()}); renderThemeIcon();
     if(langSel){const labels={az:'🇦🇿',en:'🇬🇧',ru:'🇷🇺',tr:'🇹🇷',ka:'🇬🇪'};langSel.innerHTML=Object.entries(labels).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');langSel.value=lang;langSel.addEventListener('change',()=>{lang=langSel.value;catalogLang=null;countryCatalog=[];localStorage.setItem('avtovip-lang',lang);document.documentElement.lang=lang;document.documentElement.dataset.lang=lang;applyTranslations();renderAccountButton();window.dispatchEvent(new CustomEvent('avtovip:language',{detail:{lang}}))})}
@@ -3234,7 +3241,56 @@
 
 
   async function initAuth(){
-    if(currentUser){const next=qsParam('next');location.href=next||'profile.html';return}const tabs=$$('.auth-tab');tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));$('#loginForm').hidden=b.dataset.tab!=='login';$('#registerForm').hidden=b.dataset.tab!=='register'});$('#loginForm')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);setStatus('#authStatus','Giriş edilir...');const {error}=await sb.auth.signInWithPassword({email:fd.get('email').trim(),password:fd.get('password')});if(error)setStatus('#authStatus',error.message,'error');else location.href=qsParam('next')||'profile.html'});$('#registerForm')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);if(fd.get('password')!==fd.get('password2')){setStatus('#authStatus','Şifrələr eyni deyil.','error');return}const {data,error}=await sb.auth.signUp({email:fd.get('email').trim(),password:fd.get('password'),options:{data:{name:fd.get('name').trim(),surname:fd.get('surname').trim()},emailRedirectTo:new URL('login.html',location.href).href}});if(error)setStatus('#authStatus',error.message,'error');else{setStatus('#authStatus',data.session?'Qeydiyyat tamamlandı.':'Email ünvanınıza təsdiq linki göndərildi.','success');if(data.session)setTimeout(()=>location.href='profile.html',500)}});
+    const oauthReturn=qsParam('oauth')==='1';
+    const destination=()=>{
+      try{
+        const requested=(oauthReturn&&sessionStorage.getItem('avtovip-oauth-next'))||qsParam('next');
+        const base=new URL('.',location.href),url=new URL(requested||'profile.html',base);
+        if(url.origin===base.origin&&url.pathname.startsWith(base.pathname)&&url.pathname!==location.pathname)return url.href;
+      }catch{}
+      return 'profile.html';
+    };
+    const select=$('#regCountry');
+    const countryLabels={az:'Ölkə',en:'Country',ru:'Страна',tr:'Ülke',ka:'ქვეყანა'};
+    let revision=0;
+    async function fillCountries(){
+      const id=++revision,language=document.documentElement.lang;
+      const label=countryLabels[language]||countryLabels.en;
+      $('label[for="regCountry"]').textContent=label;
+      const countries=await intl.countries(language);
+      if(id!==revision)return;
+      const value=select.value;
+      select.replaceChildren(new Option('—',''),...countries.map(c=>new Option(c.displayName||c.name,c.iso2)));
+      select.value=value;
+    }
+    if(currentUser){
+      const target=destination();
+      if(oauthReturn)sessionStorage.removeItem('avtovip-oauth-next');
+      const first=Math.abs(Date.parse(currentUser.last_sign_in_at)-Date.parse(currentUser.created_at))<60000;
+      if(oauthReturn&&first&&!currentProfile?.city&&!currentProfile?.state_name&&!currentUser.user_metadata?.country_code){
+        const form=$('#registerForm'),field=select.closest('.field');
+        $('.auth-tabs').hidden=true;$('#loginForm').hidden=true;
+        $('.av-oauth')?.remove();
+        form.replaceChildren(field,form.querySelector('button[type=submit]'));form.hidden=false;
+        const label=()=>form.querySelector('button').textContent=({az:'Davam et',en:'Continue',ru:'Продолжить',tr:'Devam et',ka:'გაგრძელება'})[lang]||'Continue';
+        label();fillCountries();window.addEventListener('avtovip:language',()=>{label();fillCountries()});
+        form.onsubmit=async e=>{
+          e.preventDefault();
+          const {error}=await sb.from('users').update({country_code:select.value}).eq('id',currentUser.id).select('id').single();
+          if(error)return setStatus('#authStatus',error.message,'error');
+          location.replace(target);
+        };
+        return;
+      }
+      location.replace(target);return;
+    }
+    fillCountries();window.addEventListener('avtovip:language',e=>{if(!e.detail?.initial)fillCountries()});
+    const tabs=$$('.auth-tab');tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));$('#loginForm').hidden=b.dataset.tab!=='login';$('#registerForm').hidden=b.dataset.tab!=='register'});$('#loginForm')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);setStatus('#authStatus','Giriş edilir...');const {error}=await sb.auth.signInWithPassword({email:fd.get('email').trim(),password:fd.get('password')});if(error)setStatus('#authStatus',error.message,'error');else location.href=destination()});$('#registerForm')?.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);if(fd.get('password')!==fd.get('password2')){setStatus('#authStatus','Şifrələr eyni deyil.','error');return}const {data,error}=await sb.auth.signUp({email:fd.get('email').trim(),password:fd.get('password'),options:{data:{name:fd.get('name').trim(),surname:fd.get('surname').trim(),country_code:fd.get('country_code')},emailRedirectTo:new URL('login.html',location.href).href}});if(error)setStatus('#authStatus',error.message,'error');else{
+      if(data.session){
+        const saved=await sb.from('users').update({country_code:fd.get('country_code')}).eq('id',data.session.user.id).select('id').single();
+        if(saved.error)return setStatus('#authStatus',saved.error.message,'error');
+      }
+      setStatus('#authStatus',data.session?'Qeydiyyat tamamlandı.':'Email ünvanınıza təsdiq linki göndərildi.','success');if(data.session)setTimeout(()=>location.href='profile.html',500)}});
   }
   async function initReset(){
     const form=$('#resetForm');if(!form)return;const hash=new URLSearchParams(location.hash.slice(1));const hasRecovery=hash.get('type')==='recovery'||params.get('code');$('#requestReset').hidden=hasRecovery;$('#setPassword').hidden=!hasRecovery;$('#requestReset').onsubmit=async e=>{e.preventDefault();const email=new FormData(e.currentTarget).get('email').trim();const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:new URL('reset-password.html',location.href).href});setStatus('#resetStatus',error?error.message:'Şifrə yeniləmə linki emailə göndərildi.',error?'error':'success')};$('#setPassword').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);if(fd.get('password')!==fd.get('password2'))return setStatus('#resetStatus','Şifrələr eyni deyil.','error');const {error}=await sb.auth.updateUser({password:fd.get('password')});setStatus('#resetStatus',error?error.message:'Şifrə yeniləndi. Giriş edə bilərsiniz.',error?'error':'success')};

@@ -813,6 +813,11 @@
     beginMediaOperation, mediaBusy,
     client,
     url: SUPABASE_URL,
+    async providerEnabled(provider){
+      const response=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY},cache:'no-store'});
+      if(!response.ok)throw new Error('Auth settings');
+      return (await response.json()).external?.[provider]===true;
+    },
     adminEmail: ADMIN_EMAIL,
     getUser,
     getProfile,

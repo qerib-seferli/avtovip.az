@@ -53,7 +53,40 @@
    const preview=$('#imagePreview',form);if(preview)new MutationObserver(update).observe(preview,{childList:true,subtree:true});
    update();setTimeout(update,180);setTimeout(update,700);
  }
- function oauth(){const card=$('.auth-card');if(!card||$('#googleAuthBtn'))return;const tabs=$('.auth-tabs');const box=document.createElement('div');box.className='av-oauth';box.innerHTML=`<button type="button" id="googleAuthBtn" class="btn btn-outline btn-block av-google"><i class="fa-brands fa-google"></i> ${t('google')}</button><div class="av-or">${t('or')}</div>`;tabs?.after(box);$('#googleAuthBtn').onclick=async()=>{const next=new URLSearchParams(location.search).get('next')||'profile.html';sessionStorage.setItem('avtovip-oauth-next',next);const redirect=new URL('login.html',location.href);redirect.searchParams.set('oauth','1');const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect.href,queryParams:{prompt:'select_account'}}});if(error)$('#authStatus').textContent=error.message};if(new URLSearchParams(location.search).get('oauth')==='1')sb.auth.getSession().then(({data})=>{if(data.session)location.replace(sessionStorage.getItem('avtovip-oauth-next')||'profile.html')});}
+ function oauth(){
+   const tabs=$('.auth-tabs');if(!tabs||tabs.hidden||$('#googleAuthBtn'))return;
+   const box=document.createElement('div');box.className='av-oauth';
+   const labels={
+    az:['{p} ilə davam et','Bu giriş üsulu hazırda aktiv deyil. E-poçtla davam edin.','Giriş alınmadı. Yenidən cəhd edin.'],
+    en:['Continue with {p}','This option is unavailable. Continue with email.','Sign-in failed. Please retry.'],
+    ru:['Продолжить с {p}','Этот способ недоступен. Войдите по почте.','Не удалось войти. Повторите попытку.'],
+    tr:['{p} ile devam et','Bu yöntem etkin değil. E-posta ile devam edin.','Giriş başarısız. Tekrar deneyin.'],
+    ka:['გაგრძელება {p}-ით','ეს მეთოდი მიუწვდომელია. გამოიყენეთ ელფოსტა.','შესვლა ვერ მოხერხდა. სცადეთ ხელახლა.']
+   };
+   const copy=()=>labels[lang()]||labels.en;
+   box.innerHTML=`<button id="googleAuthBtn" type="button" class="btn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.61 20H42V20H24v8h11.3A12 12 0 1 1 32 15l5.7-5.7A20 20 0 1 0 44 24c0-1.37-.14-2.7-.39-4z"/><path fill="#EA4335" d="M6.3 14.69l6.57 4.82A12 12 0 0 1 32 15l5.7-5.7A20 20 0 0 0 6.3 14.69"/><path fill="#34A853" d="M24 44c5.16 0 9.85-1.96 13.4-5.17l-6.19-5.24A12 12 0 0 1 12.86 28.5l-6.52 5.03A20 20 0 0 0 24 44"/><path fill="#4285F4" d="M43.61 20H24v8h11.3a12 12 0 0 1-4.09 5.59l6.19 5.24A20 20 0 0 0 44 24c0-1.37-.14-2.7-.39-4"/></svg><span></span></button><button id="appleAuthBtn" type="button" class="btn"><i class="fa-brands fa-apple" aria-hidden="true"></i><span></span></button>`;
+   tabs.after(box);
+   const render=()=>['Google','Apple'].forEach((name,i)=>box.children[i].querySelector('span').textContent=copy()[0].replace('{p}',name));
+   render();window.addEventListener('avtovip:language',render);
+   const status=$('#authStatus');status.setAttribute('role','status');
+   if(new URLSearchParams(location.hash.slice(1)).has('error')||new URLSearchParams(location.search).has('error'))status.textContent=copy()[2];
+   box.onclick=async e=>{
+     const btn=e.target.closest('button');if(!btn||btn.disabled)return;
+     const provider=btn.id==='appleAuthBtn'?'apple':'google';
+     for(const b of box.children)b.disabled=true;
+     status.textContent='';
+     try{
+       if(!await window.avtoDb.providerEnabled(provider)){status.textContent=copy()[1];return}
+       sessionStorage.setItem('avtovip-oauth-next',new URLSearchParams(location.search).get('next')||'profile.html');
+       const options={redirectTo:new URL('login.html?oauth=1',location.href).href};
+       if(provider==='google')options.queryParams={prompt:'select_account'};
+       const {error}=await sb.auth.signInWithOAuth({provider,options});
+       if(error)throw error;
+     }catch{status.textContent=copy()[2]}
+     finally{for(const b of box.children)b.disabled=false}
+   };
+ }
+
  let lastBellSound="",lastBellTime=0;
  function realtimeSounds(){if(!sb)return;sb.auth.getSession().then(({data})=>{const id=data.session?.user?.id;if(!id)return;const c=sb.channel(`av-sound-${id}-${Date.now()}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${id}`},()=>sound('message')).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${id}`},({new:n})=>{
    if(n.type==='message')return;
