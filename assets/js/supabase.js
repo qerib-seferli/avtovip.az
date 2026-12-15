@@ -12,12 +12,24 @@
     return;
   }
 
+  const base='avtovip-auth',valid=k=>/^avtovip-auth(-[a-f0-9]{32})?$/.test(k);
+  const active=()=>valid(localStorage.avActive)?localStorage.avActive:base;
+  const slot=active();
+  function switchTo(key,path='profile.html'){
+    if(!valid(key))return;
+    localStorage.removeItem('avtovip-account-cache');
+    localStorage.avActive=key;location.replace(path)
+  }
+  function syncSlot(){if(active()!==slot)location.replace('profile.html')}
+  addEventListener('storage',syncSlot);addEventListener('pageshow',syncSlot);
+  window.avSlots={slot,draft:"avtovip-listing-draft-v2"+(slot===base?"":":"+slot),switchTo,keys:()=>Object.keys(localStorage).filter(valid),
+    open:key=>valid(key)&&window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:key,detectSessionInUrl:false,autoRefreshToken:false,persistSession:true}})};
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
-      storageKey: 'avtovip-auth'
+      storageKey: slot
     },
     realtime: { params: { eventsPerSecond: 10 } }
   });
@@ -889,4 +901,165 @@
     mediaProgress,
     mediaProgressHide
   };
+})();
+
+;(()=>{
+const words={
+az:'Məndən bəhs etməyə icazə ver|Oxundu statusunu paylaş|Profili paylaş|AvtoVİP-ə qoşul|Bağlantını kopyala|QR kodu yüklə|QR kodu oxut|Hesabı dəyiş|Hesab əlavə et|Sil|Bağla|Alınmadı. Yenidən cəhd et|Kopyalandı|Seçilib|Nəticə yoxdur|Kameranı profil koduna yönəlt|Silinir…|Daxil ol',
+en:'Allow mentions|Share read receipts|Share profile|Join AvtoVIP|Copy link|Download QR code|Scan QR code|Switch account|Add account|Delete|Close|Try again|Copied|Selected|No results|Point the camera at a profile code|Deleting…|Sign in',
+ru:'Разрешить упоминания|Отчёты о прочтении|Поделиться профилем|Присоединяйтесь к AvtoVIP|Копировать ссылку|Скачать QR-код|Сканировать QR-код|Сменить аккаунт|Добавить аккаунт|Удалить|Закрыть|Повторите попытку|Скопировано|Выбрано|Нет результатов|Наведите камеру на QR-код профиля|Удаление…|Войти',
+tr:'Benden bahsedilmesine izin ver|Okundu bilgisini paylaş|Profili paylaş|AvtoVIP’e katıl|Bağlantıyı kopyala|QR kodunu indir|QR kodunu tara|Hesap değiştir|Hesap ekle|Sil|Kapat|Tekrar dene|Kopyalandı|Seçilen|Sonuç yok|Kamerayı profil koduna yönelt|Siliniyor…|Giriş yap',
+ka:'ხსენების დაშვება|წაკითხვის სტატუსის გაზიარება|პროფილის გაზიარება|შემოგვიერთდი AvtoVIP-ზე|ბმულის კოპირება|QR კოდის ჩამოტვირთვა|QR კოდის სკანირება|ანგარიშის შეცვლა|ანგარიშის დამატება|წაშლა|დახურვა|სცადე ხელახლა|დაკოპირდა|არჩეულია|შედეგი არ არის|მიმართე კამერა პროფილის კოდისკენ|იშლება…|შესვლა'};
+const t=window.avWord=i=>(words[document.documentElement.lang]||words.az).split('|')[i];
+const db=window.avtoDb?.client,el=(tag,text='',cls='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=text;return x};
+function btn(label,fn){const b=el('button',label,'btn btn-outline');b.type='button';b.onclick=fn;return b}
+const css=el('style',`
+.avLocked{max-width:530px;margin:12px auto}.avLocked h1{font-size:21px;margin:12px auto 18px}.avLockedStats{display:grid;grid-template-columns:1fr 1fr;max-width:310px;margin:auto;font-size:13px}.avLockedStats span+span{border-inline-start:1px solid #8886}.avLockedStats b{display:block;font-size:19px;margin-bottom:5px}.avLocked .btn{width:44%;max-width:165px;margin:6px 2px;height:auto;min-height:41px;white-space:normal}.avLocked p{font-size:14px;line-height:1.5;max-width:310px;margin:10px auto}
+.avPop{background:#171b23;color:#fafafa;border:1px solid #8885;border-radius:20px;width:min(92vw,390px);max-height:88dvh;padding:16px;text-align:center;margin:auto;z-index:2147483646}
+.avPop::backdrop{background:#080b11bb}.avPop .btn,.avPick .btn{color:inherit!important;white-space:normal;height:auto;min-height:42px;padding:9px;width:100%;margin:3px 0;overflow-wrap:anywhere}.avPop h3{font-size:18px;margin:9px 0 16px}.avPop canvas,.avPop video{width:78%;border-radius:14px}.avPop video{aspect-ratio:1;object-fit:cover;border:3px solid #d42b40}.avPop strong{display:block;margin:10px;overflow-wrap:anywhere}.avPop img,.avPick img{width:34px;height:34px;object-fit:cover;border-radius:50%}.avPop .avRow,.avPick .btn{display:flex;justify-content:start;text-align:start;gap:9px}.avRow b{margin-inline-start:auto;background:#b31228;color:white;padding:3px 8px;border-radius:14px}.avPop .avClose{float:right;width:34px;min-height:34px;padding:3px;font-size:20px}
+#profileName{cursor:pointer}#profileName .avCode{order:-100!important;flex:none;padding:3px;background:#10151dbb;color:white;border:none;border-radius:6px;font-size:17px;width:28px;height:28px;cursor:pointer}
+.avPick{display:grid;max-height:205px;overflow:auto;position:relative;z-index:5}.avPick:empty{display:none}.avRef{color:#e74456!important;font-weight:700;pointer-events:auto!important;text-decoration:underline;text-underline-offset:3px}
+#conversationList .conversation-item{user-select:none;-webkit-touch-callout:none}#conversationList .avChosen{box-shadow:inset 0 0 0 2px #d21e34!important;background:#cf213329!important}.avChosen:before{content:"✓";color:#ed4355;font-weight:bold}.avBatch{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px;font-size:13px}.avBatch[hidden]{display:none}
+`);document.head.append(css);
+function popup(title){
+ const d=el('dialog','','avPop'),x=btn('×',()=>d.close());x.classList.add('avClose');x.ariaLabel=t(10);
+ d.append(x,el('h3',title));document.body.append(d);d.onclose=()=>d.remove();d.showModal();return d
+}
+const icon='assets/img/brand/icon-192.png';
+function avatar(src){const a=el('img');a.src=src||icon;a.onerror=()=>{a.onerror=null;a.src=icon};return a}
+const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const libs={};
+function lib(name){return libs[name]??=new Promise((ok,no)=>{const s=el('script');s.src='assets/js/qr/'+name+'.js';s.onload=ok;s.onerror=()=>{delete libs[name];no(Error())};document.head.append(s)})}
+window.avQR=async()=>{
+ const d=popup(t(3)),status=el('div','…');d.append(status);
+ try{
+ const [{user,profile}]=await Promise.all([avtoDb.current(),lib('qrcode')]);if(!user||!d.open)throw Error();
+ const link=new URL('user.html',location.href);link.searchParams.set('id',user.id);
+ const code=qrcode(0,'H');code.addData(link.href);code.make();
+ const n=code.getModuleCount(),w=(n+8)*12,c=el('canvas');c.width=c.height=w;
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,w);
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(code.isDark(i,j)){ctx.fillStyle=i<7&&(j<7||j>=n-7)||i>=n-7&&j<7?'#ac1020':'#111620';ctx.fillRect((j+4)*12,(i+4)*12,12,12)}
+ const logo=avatar(icon);await logo.decode().catch(()=>{});if(logo.naturalWidth){ctx.fillStyle='white';ctx.fillRect(w*.412,w*.412,w*.176,w*.176);ctx.drawImage(logo,w*.425,w*.425,w*.15,w*.15)}
+ const name=[profile?.name,profile?.surname].filter(Boolean).join(' ')||'AvtoVIP';
+ const copy=async()=>{try{await navigator.clipboard.writeText(link.href);status.textContent=t(12)}catch{prompt(t(4),link.href)}};
+ status.textContent='';d.append(c,el('strong',name),btn(t(2),async()=>{try{if(navigator.share)await navigator.share({title:name,url:link.href});else await copy()}catch(e){if(e.name!=='AbortError')copy()}}),btn(t(4),copy),btn(t(5),()=>{const a=el('a');a.href=c.toDataURL();a.download='AvtoVIP-QR.png';a.click()}),btn(t(6),()=>scan(d)))
+ }catch{status.textContent=t(11)}
+};
+async function scan(parent){
+ const d=popup(t(6)),v=el('video'),hint=el('p',t(15)),c=el('canvas'),ctx=c.getContext('2d',{willReadFrequently:true});
+ d.append(v,hint);v.playsInline=v.muted=true;let stream,timer;
+ function stop(){clearTimeout(timer);stream?.getTracks().forEach(x=>x.stop());removeEventListener('pagehide',stop)}
+ d.addEventListener('close',stop);addEventListener('pagehide',stop);
+ try{
+ await lib('jsQR');if(!d.open)return;
+ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});if(!d.open)return stop();
+ v.srcObject=stream;await v.play();c.width=c.height=480;
+ function frame(){
+ if(!d.open)return stop();const w=v.videoWidth,h=v.videoHeight,l=Math.min(w,h);
+ if(l){ctx.drawImage(v,(w-l)/2,(h-l)/2,l,l,0,0,480,480);
+ const hit=jsQR(ctx.getImageData(0,0,480,480).data,480,480,{inversionAttempts:'dontInvert'});
+ if(hit){try{const url=new URL(hit.data),safe=new URL('user.html',location.href),id=url.searchParams.get('id');if(url.origin===safe.origin&&url.pathname===safe.pathname&&uuid.test(id)){safe.searchParams.set('id',id);stop();location.assign(safe.href);return}}catch{}hint.textContent=t(11)}}
+ timer=setTimeout(frame,165)}
+ frame()
+ }catch{stop();hint.textContent=t(11)}
+}
+const clients=new Map();
+async function accounts(){
+ const d=popup(t(7)),list=el('div'),end=[];
+ d.addEventListener('close',()=>end.forEach(fn=>fn()));
+ d.append(list,btn('+ '+t(8),()=>avSlots.switchTo('avtovip-auth-'+crypto.randomUUID().replaceAll('-',''),'login.html')));
+ const slots=[...new Set([avSlots.slot,...avSlots.keys()])];
+ for(const key of slots){
+ const current=key===avSlots.slot,b=btn('…',()=>avSlots.switchTo(key));b.disabled=true;b.classList.add('avRow');list.append(b);
+ (async()=>{
+ const client=current?db:clients.get(key)||avSlots.open(key);if(!current)clients.set(key,client);
+ const {data:{session}}=await client.auth.getSession();if(!session||!d.open){b.remove();return}
+ const id=session.user.id;
+ const {data:u}=await client.from('users').select('name,surname,avatar_url').eq('id',id).maybeSingle();
+ if(!d.open)return;
+ const count=el('b',current?'✓':'…');b.replaceChildren(avatar(u?.avatar_url),el('span',[u?.name,u?.surname].filter(Boolean).join(' ')||session.user.email||'AvtoVIP'),count);b.disabled=current;
+ if(current)return;
+ let seq=0;
+ async function refresh(){const k=++seq;const r=await client.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',id).eq('is_read',false);if(seq===k)count.textContent=r.error?'–':r.count>99?'99+':String(r.count)}
+ const ch=client.channel('account-'+crypto.randomUUID()).on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+id},refresh).subscribe(s=>{if(s==='SUBSCRIBED')refresh()});
+ const poll=setInterval(refresh,30000);end.push(()=>{clearInterval(poll);client.removeChannel(ch)});refresh()
+ })().catch(()=>b.textContent=t(11))
+ }
+}
+function init(){
+ if(document.querySelector('#loginForm')&&avSlots.keys().some(k=>k!==avSlots.slot)){
+ const back=btn(t(7),accounts);back.style.width='100%';document.querySelector('.auth-card')?.append(back)}
+ const h=document.getElementById('profileName');if(!h)return;
+ const add=()=>{if(h.querySelector('.avCode'))return;const b=btn('',e=>{e.stopPropagation();avQR()});b.className='avCode';b.ariaLabel=t(2);b.innerHTML='<i class="fa-solid fa-qrcode"></i>';h.prepend(b)};
+ new MutationObserver(add).observe(h,{childList:true});add();h.tabIndex=0;h.title=t(7);h.onclick=accounts;h.onkeydown=e=>{if(e.target===h&&e.key==='Enter')accounts()}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.avBatch=(uid,clear,refresh,ask)=>{
+ const root=document.getElementById('conversationList');if(!root)return;
+ const bar=el('div','','avBatch'),selected=new Set(),label=el('span'),cancel=btn('×',()=>{selected.clear();paint()}),del=btn(t(9),remove);
+ cancel.ariaLabel=t(10);bar.append(cancel,label,del);root.before(bar);
+ let busy=false,timer,x,y,held;
+ const item=e=>e.target.closest('.conversation-item[data-peer]:not([data-chat-result])');
+ function paint(){
+ bar.hidden=!selected.size&&!busy;label.textContent=busy?t(16):t(13)+' '+selected.size;
+ del.disabled=cancel.disabled=busy;
+ root.querySelectorAll('.conversation-item[data-peer]').forEach(b=>{const on=selected.has(b.dataset.peer);b.classList.toggle('avChosen',on);b.setAttribute('aria-pressed',String(on))})
+ }
+ function toggle(b){const id=b.dataset.peer;if(!selected.delete(id))selected.add(id);paint()}
+ paint();new MutationObserver(paint).observe(root,{childList:true});
+ root.addEventListener('pointerdown',e=>{
+ clearTimeout(timer);held=null;const b=item(e);if(!b||busy||e.button!==0||e.target.closest('[data-delete-conversation]'))return;
+ x=e.clientX;y=e.clientY;timer=setTimeout(()=>{held=b;toggle(b)},480)
+ });
+ root.addEventListener('pointermove',e=>{if(Math.hypot(x-e.clientX,y-e.clientY)>9)clearTimeout(timer)});
+ for(const ev of ['pointerup','pointercancel','pointerleave'])root.addEventListener(ev,()=>clearTimeout(timer));
+ root.addEventListener('contextmenu',e=>{if(item(e))e.preventDefault()});
+ root.addEventListener('click',e=>{const b=item(e);if(!b||(!busy&&!held&&!selected.size))return;e.preventDefault();e.stopImmediatePropagation();if(!busy&&held!==b)toggle(b);held=null},true);
+ async function remove(){
+ if(busy||!selected.size||!await ask())return;busy=true;paint();let failed=false;
+ try{for(const id of [...selected]){try{await clear(id);selected.delete(id)}catch{failed=true}}await refresh()}finally{busy=false;paint();if(failed)alert(t(11))}
+ }
+};
+const forms=new WeakMap();
+window.avRefs=(form,text)=>[...(forms.get(form)||new Map()).values()].filter(r=>text.includes(r.text));
+window.avSuggest=(form,initial=[])=>{
+ const field=form.querySelector('[name=caption]');if(!field)return;
+ const help=el('small',({az:'@ İstifadəçi  ·  & Mənim elanım',en:'@ Person  ·  & My listing',tr:'@ Kullanıcı  ·  & İlanım',ru:'@ Пользователь  ·  & Моё объявление',ka:'@ მომხმარებელი  ·  & ჩემი განცხადება'})[document.documentElement.lang]||'@ Person  ·  & My listing','muted');
+ field.after(help);
+ const menu=el('div','','avPick'),map=new Map(initial.map(r=>[r.text,r]));field.after(menu);forms.set(form,map);
+ let seq=0,timer;
+ function hide(){seq++;clearTimeout(timer);menu.replaceChildren()}
+ function update(){
+ hide();const end=field.selectionStart,match=field.value.slice(0,end).match(/(?:^|\s)([@&])([^@&#\n]{0,60})$/u);if(!match)return;
+ const [all,kind,q]=match,start=end-q.length-1,k=seq;
+ timer=setTimeout(async()=>{
+ try{
+ let rows;
+ if(kind==='@'){const r=await db.rpc('av_tags',{q:q.trim()});if(r.error)throw r.error;rows=r.data}
+ else{const u=await avtoDb.getUser();let query=db.from('av_cards').select('id,title,brand,model').eq('user_id',u.id).eq('status','approved');
+ const term=q.replace(/[^\p{L}\p{N} -]/gu,' ').trim();for(const word of term.split(/ +/).filter(Boolean))query=query.or(['title','brand','model'].map(x=>x+'.ilike.*'+word+'*').join(','));
+ const r=await query.order('created_at',{ascending:false}).limit(8);if(r.error)throw r.error;rows=r.data.map(x=>({id:x.id,label:x.title||[x.brand,x.model].filter(Boolean).join(' ')}))}
+ if(seq!==k)return;
+ if(!rows.length)menu.textContent=t(14);
+ for(const row of rows){
+ const text=kind+row.label;
+ const b=btn(text,()=>{if(seq!==k)return;map.set(text,{id:row.id,text});field.setRangeText(text+' ',start,end,'end');hide();field.focus()});
+ if(kind==='@')b.prepend(avatar(row.photo));b.onmousedown=e=>e.preventDefault();menu.append(b)
+ }
+ }catch{if(seq===k)menu.textContent=t(11)}
+ },180)}
+ field.addEventListener('input',update);field.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+ field.addEventListener('blur',()=>setTimeout(()=>{if(!menu.contains(document.activeElement))hide()},220));
+};
+window.avLinks=(text,refs)=>{
+ const wrap=el('span');let pos=0;
+ const links=(Array.isArray(refs)?refs:[]).filter(r=>uuid.test(r?.id)&&typeof r.text==='string'&&/^[@&].+/.test(r.text)).sort((a,b)=>b.text.length-a.text.length);
+ while(pos<text.length){
+ let at=text.length,link;
+ for(const r of links){const i=text.indexOf(r.text,pos);if(i>=0&&i<at){at=i;link=r}}
+ wrap.append(text.slice(pos,at));if(!link)break;
+ const a=el('a',link.text,'avRef');a.href=(link.text[0]==='@'?'user':'elan')+'.html?id='+link.id;wrap.append(a);pos=at+link.text.length
+ }
+ return wrap.innerHTML
+};
 })();

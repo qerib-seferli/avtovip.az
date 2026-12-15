@@ -7,7 +7,7 @@
  tr:['Gizlilik politikası','Kullanım koşulları','Profil gizliliği','Gizli hesap','Telefon numaramı göster','WhatsApp numaramı göster','Özel mesajlara izin ver','Konumumu göster','Biyografimi göster','Adresimi göster','Gizli profili yalnızca karşılıklı takipçiler görür. Ad, fotoğraf ve takip sayıları görünür kalır. Gizlenen numara WhatsApp’ta da gizlenir.','Ayarlar doğrulanamadı. Tekrar deneyin.'],
  ka:['კონფიდენციალურობის პოლიტიკა','გამოყენების პირობები','პროფილის კონფიდენციალურობა','დახურული ანგარიში','ტელეფონის ჩვენება','WhatsApp ნომრის ჩვენება','პირადი შეტყობინებების მიღება','მდებარეობის ჩვენება','ბიოგრაფიის ჩვენება','მისამართის ჩვენება','დახურულ პროფილს მხოლოდ ორმხრივი მიმდევრები ხედავენ. სახელი, ფოტო და რაოდენობები ჩანს. დამალული ნომერი WhatsApp-შიც იმალება.','პარამეტრები ვერ გადამოწმდა. სცადეთ ხელახლა.']
  };
- const fields=['locked','calls','wa','dm','geo','about','street'];
+ const fields=['locked','calls','wa','dm','geo','about','street','mentions','receipts'];
  const box=document.createElement('section');box.className='panel panel-pad';root.before(box);
  const css=document.createElement('style');
  css.textContent=`
@@ -24,9 +24,12 @@
  let state,uid,busy=false,failed=false;
  function draw(){
  const w=words[document.documentElement.lang]||words.az;
+ if(!document.querySelector('#avShareMe')){
+ const b=document.createElement('button');b.id='avShareMe';b.className='btn btn-outline';b.type='button';b.style.width='100%';b.onclick=avQR;box.after(b)}
+ document.querySelector('#avShareMe').textContent=avWord(2);
  root.removeAttribute('aria-labelledby');
  root.innerHTML=['privacy','terms'].map((k,i)=>'<a class="av-setting" href="'+k+'.html">'+w[i]+'<i class="fa-solid fa-angle-right"></i></a>').join('');
- box.innerHTML='<h3>'+w[2]+'</h3><p class="muted small">'+w[10]+'</p>'+(state?fields.map((k,i)=>'<label class="av-setting">'+w[i+3]+'<input role="switch" type="checkbox" name="'+k+'" '+(state[k]?'checked ':'')+(busy?'disabled':'')+'></label>').join(''):'')+'<div role="status">'+(failed?'<button class="btn btn-outline" type="button">'+w[11]+'</button>':!state?'…':'')+'</div>';
+ box.innerHTML='<h3>'+w[2]+'</h3><p class="muted small">'+w[10]+'</p>'+(state?fields.map((k,i)=>'<label class="av-setting">'+(i<7?w[i+3]:avWord(i-7))+'<input role="switch" type="checkbox" name="'+k+'" '+(state[k]?'checked ':'')+(busy?'disabled':'')+'></label>').join(''):'')+'<div role="status">'+(failed?'<button class="btn btn-outline" type="button">'+w[11]+'</button>':!state?'…':'')+'</div>';
  box.querySelector('button')?.addEventListener('click',load);
  }
  const db=window.avtoDb.client;
@@ -35,7 +38,7 @@
  const u=await avtoDb.getUser();if(!u){box.hidden=true;return}uid=u.id;
  const r=await db.from('av_preferences').select('*').eq('user_id',uid).maybeSingle();
  if(r.error)throw r.error;
- state=r.data||{locked:false,calls:true,wa:true,dm:true,geo:true,about:true,street:false};failed=false;
+ state=r.data||{locked:false,calls:true,wa:true,dm:true,geo:true,about:true,street:false,mentions:true,receipts:true};failed=false;
  }catch{failed=true;state=null} draw()
  }
  box.onchange=async e=>{

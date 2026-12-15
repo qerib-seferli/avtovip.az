@@ -99,7 +99,7 @@
     if(notes.some(n=>n.type==='message')){
       messages=[];
       for(let offset=0;;offset+=500){
-        const {data,error}=await sb.from('messages').select('sender_id').eq('receiver_id',me.id)
+        const {data,error}=await sb.from('av_inbox').select('sender_id').eq('receiver_id',me.id)
           .eq('is_read',false).is('deleted_at',null).order('id').range(offset,offset+499);
         if(error){messages=null;break}
         messages.push(...data);
@@ -169,7 +169,7 @@
   function setupDraftPersistence(){
     const page=document.body.dataset.page;
     if(page==='home')persistFields('avtovip-filter-draft-v2',['filterBrand','filterModel','filterState','filterCity','filterCityAdvanced','filterDistrict','filterPriceMin','filterPriceMax','filterCurrency','filterYearMin','filterYearMax','filterCondition','filterMileageMin','filterMileageMax','filterEngineMin','filterEngineMax','filterPowerMin','filterPowerMax','filterFuel','filterTransmission','filterDrivetrain','filterBody','filterColor','filterSeatsMin','filterSeatsMax','filterOwnersMax','filterGeneration','filterTrim','filterMarketOrigin','filterVin','filterCredit','filterBarter','filterDamage','filterPainted','sortListings','vipOnly'],true);
-    if(page==='create-listing')persistForm('listingForm','avtovip-listing-draft-v2');
+    if(page==='create-listing')persistForm('listingForm',(window.avSlots?.draft||'avtovip-listing-draft-v2'));
   }
   function persistFields(key,ids,trigger=false){
     let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
@@ -249,10 +249,10 @@
         const matchedUsers=(usersRes.data||[]).filter(u=>foldSearch([u.name,u.surname].filter(Boolean).join(' ')).includes(qFold)).slice(0,24);
         const userIds=matchedUsers.map(u=>u.id);
         const fields='id,user_id,brand,model,generation,trim,year,city,state_name,district,country_code,price,currency,image_urls,is_vip,is_premium,vehicle_category,vehicle_specs,mileage,engine_volume,fuel,transmission,description,body_type,color,market_origin,vin,created_at';
-        const listingQuery=sb.from('av_listings').select(fields).eq('status','approved').or(`brand.ilike.${like},model.ilike.${like},generation.ilike.${like},trim.ilike.${like},city.ilike.${like},state_name.ilike.${like},district.ilike.${like},description.ilike.${like},body_type.ilike.${like},fuel.ilike.${like},transmission.ilike.${like},color.ilike.${like},market_origin.ilike.${like},vin.ilike.${like}`).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48);
+        const listingQuery=sb.from('av_cards').select(fields).eq('status','approved').or(`brand.ilike.${like},model.ilike.${like},generation.ilike.${like},trim.ilike.${like},city.ilike.${like},state_name.ilike.${like},district.ilike.${like},description.ilike.${like},body_type.ilike.${like},fuel.ilike.${like},transmission.ilike.${like},color.ilike.${like},market_origin.ilike.${like},vin.ilike.${like}`).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48);
         const tasks=[listingQuery];
-        if(/^\d{4}$/.test(q))tasks.push(sb.from('av_listings').select(fields).eq('status','approved').eq('year',Number(q)).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
-        if(userIds.length)tasks.push(sb.from('av_listings').select(fields).eq('status','approved').in('user_id',userIds).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
+        if(/^\d{4}$/.test(q))tasks.push(sb.from('av_cards').select(fields).eq('status','approved').eq('year',Number(q)).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
+        if(userIds.length)tasks.push(sb.from('av_cards').select(fields).eq('status','approved').in('user_id',userIds).order('is_premium',{ascending:false}).order('is_vip',{ascending:false}).limit(48));
         const results=await Promise.all(tasks);if(current!==seq)return;
         const merged=new Map();for(const r of results)for(const x of (r.data||[]))merged.set(x.id,x);
         let list=[...merged.values()];
@@ -422,7 +422,7 @@
       root.dataset.restoreBound='1';
       window.addEventListener('pageshow',e=>{if(e.persisted){root.replaceChildren();location.reload()}});
     }
-    const {data:u,error}=await sb.from('av_people').select('*').eq('id',id).maybeSingle();
+    const countsJob=Promise.resolve(sb.rpc('av_counts',{target:id}));const {data:u,error}=await sb.from('av_people').select('*').eq('id',id).maybeSingle();
     if(error||!u)return root.innerHTML=`<div class="empty-state">${L().notFound}</div>`;
     let following=false,blockedByMe=false,blockedMe=false;
     if(me){
@@ -433,7 +433,7 @@
       ]);following=!!f.data;blockedByMe=!!b1.data;blockedMe=!!b2.data;
     }
     const blocked=blockedByMe||blockedMe||u.blocked,restricted=blocked||u.restricted;
-    const counts=blocked?null:(await sb.rpc('av_counts',{target:id})).data;
+    const counts=blocked?null:(await countsJob).data;
     const followers=counts?.fans??'–',followingN=counts?.following??'–';
     const msg=({az:['Bu hesab gizlidir','Paylaşımları yalnız bir-birini izləyən istifadəçilər görə bilər.','Əməliyyat alınmadı'],en:['This account is private','Only mutual followers can see posts.','Action failed'],ru:['Закрытый аккаунт','Публикации видны только взаимным подписчикам.','Ошибка'],tr:['Bu hesap gizli','Paylaşımları yalnızca karşılıklı takipçiler görebilir.','İşlem başarısız'],ka:['დახურული ანგარიში','პოსტებს მხოლოდ ორმხრივი მიმდევრები ხედავენ.','შეცდომა']})[lang()]||[];
     async function changeBlock(){
@@ -442,15 +442,16 @@
       if(r.error||!r.data?.length)return alert(msg[2]);location.reload()
     }
     async function toggleFollow(){
-      const r=following?await sb.from('user_follows').delete().eq('follower_id',me.id).eq('following_id',id):await sb.from('user_follows').insert({follower_id:me.id,following_id:id});
-      if(r.error)return alert(msg[2]);location.reload()
+      const btn=$('#followBtn');if(!btn||btn.disabled)return;btn.disabled=true;
+      try{const r=following?await sb.from('user_follows').delete().eq('follower_id',me.id).eq('following_id',id):await sb.from('user_follows').insert({follower_id:me.id,following_id:id});
+      if(r.error)return alert(msg[2]);await initPublicUser() }catch{alert(msg[2])}finally{btn.disabled=false}
     }
     if(restricted){
       const avatar=blocked?(u.blur_thumb||'assets/img/brand/icon-192.png'):(u.avatar_url||'assets/img/brand/icon-192.png');
-      root.innerHTML=`<section class="panel panel-pad" style="text-align:center;padding:32px 14px">
+      root.innerHTML=`<section class="panel panel-pad avLocked" style="text-align:center;padding:26px 12px">
       <span style="display:inline-block;overflow:hidden;border-radius:50%;width:94px;height:94px"><img width="94" height="94" style="object-fit:cover;${blocked?'filter:blur(8px);transform:scale(1.2)':''}" alt="" src="${esc(avatar)}"></span>
       <h1 style="overflow-wrap:anywhere">${esc([u.name,u.surname].filter(Boolean).join(' ')||L().user)}</h1>
-      ${blocked?'':`<div class="profile-stats" style="display:flex;justify-content:center;gap:24px"><span><b>${followers}</b> ${L().followers}</span><span><b>${followingN}</b> ${L().followingCount}</span></div><h3 style="margin-top:24px"><i class="fa-solid fa-lock"></i> ${msg[0]}</h3><p class="muted">${msg[1]}</p>`}
+      ${blocked?'':`<div class="avLockedStats"><span><b>${followers}</b> ${L().followers}</span><span><b>${followingN}</b> ${L().followingCount}</span></div><h3 style="margin-top:24px"><i class="fa-solid fa-lock"></i> ${msg[0]}</h3><p class="muted">${msg[1]}</p>`}
       ${me&&!blocked?`<button class="btn" id="followBtn">${following?L().following:L().follow}</button> `:''}
       ${me&&(!blocked||blockedByMe)?`<button class="btn btn-outline" id="blockBtn">${blockedByMe?L().unblock:L().block}</button>`:''}</section>`;
       if($('#followBtn'))$('#followBtn').onclick=toggleFollow;
@@ -530,7 +531,7 @@
     $('#blockBtn')?.addEventListener('click',changeBlock);
     if(!restricted){
       const [lr,pr]=await Promise.all([
-        sb.from('av_listings').select('*').eq('user_id',id).in('status',['approved','sold']).order('created_at',{ascending:false}).limit(60),
+        sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']).order('created_at',{ascending:false}).limit(60),
         sb.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(60)
       ]);
       const list=lr.data||[],posts=pr.data||[];

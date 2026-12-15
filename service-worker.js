@@ -1,58 +1,41 @@
-const CACHE = 'avtovip-shell-20261215-privacy-v2-v2';
+const CACHE = 'avtovip-shell-29159bfe5c8f';
 const STATIC = [
-  "./assets/img/brand/AvtoVIP-like-logo.webp",
-  "./assets/js/social.js?av=7800e11542d2",
-  "./assets/js/patch11.js?av=9b8a4f139193",
-  "./assets/js/app.js?av=3a78cd07df75",
-  "./assets/js/app.js?av=579ac8938a03",
-  "./assets/js/app.js?av=91724d5f4d95",
-  "./assets/css/ui-pro.css?av=a684a43a6c4d",
-  "./assets/js/app.js?av=957de81435ee",
-  "./assets/js/social.js?av=3909dcc9c9a2",
-  "./assets/css/ui-pro.css?av=daefa24ab2b4",
-  "./assets/js/app.js?av=033634479df7",
-  "./assets/js/supabase.js?av=fe7e489d4b1a",
-  "./assets/js/app.js?av=9941d8a90d84",
-  "./assets/js/feed-v20.js?av=5b611dfb2c00",
-  "./assets/js/social.js?av=3623e7a38800",
-  "./assets/js/app.js?av=2e313bf86cc4",
-  "./assets/css/chat-emoji.css?av=214056f56358",
-  "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
   "./admin/js/admin.js?av=62bb5103387d",
   "./assets/css/app.css?av=3b6ed49f2a29",
+  "./assets/css/chat-emoji.css?av=214056f56358",
   "./assets/css/detail-final-v124.css?av=c6e8f0bcabd1",
   "./assets/css/patch11.css?av=03817c3c1c54",
   "./assets/css/places/places.css?av=cf70c7430ebe",
   "./assets/css/profile-final.css?av=84a2b26d2a85",
-  "./assets/css/ui-pro.css?av=f707894a1bf6",
-  "./assets/css/ui-pro.css?av=85a1bf9aa620",
+  "./assets/css/ui-pro.css?av=46e1e3a13bb9",
   "./assets/css/vehicle-categories.css?av=996c2945047b",
   "./assets/data/places/categories.js?av=a4cbb381928a",
+  "./assets/img/brand/AvtoVIP-like-logo.webp",
   "./assets/img/brand/icon-192.png",
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=1fffba9e7c4d",
-  "./assets/js/app.js?av=5b51cc4afcb3",
-  "./assets/js/feed-v20.js?av=33b140eb9506",
+  "./assets/js/app.js?av=c455868f5721",
+  "./assets/js/chat-emoji.js?av=df47cd086fc4",
+  "./assets/js/feed-v20.js?av=9c4d92e4d4f8",
   "./assets/js/international.js?av=f609b8cefcdb",
-  "./assets/js/patch11.js?av=d50b31fd410a",
+  "./assets/js/patch11.js?av=f85d147ecefd",
   "./assets/js/places/place-add.js?av=1db30b6aa285",
   "./assets/js/places/place-i18n.js?av=b653a4a80b4a",
   "./assets/js/places/places.js?av=90a18e483b97",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
-  "./assets/js/profile-final.js?av=fbdb5299fed6",
-  "./assets/js/social.js?av=0435e5688ff9",
-  "./assets/js/supabase.js?av=dad8abf6266d",
-  "./assets/js/ui-pro.js?av=ea9b4b876151",
+  "./assets/js/profile-final.js?av=9288f2b0be8c",
+  "./assets/js/settings-policies.js?av=6c6534b8f935",
+  "./assets/js/social.js?av=449885388e9d",
+  "./assets/js/supabase.js?av=f24df0d9cbde",
+  "./assets/js/ui-pro.js?av=050449339e9f",
   "./assets/js/vehicle-categories.js?av=869e8c4b5f6e",
   "./site.webmanifest"
 ];
 const scope = self.registration.scope;
 const shellUrls = new Set([
-  "./assets/js/settings-policies.js?av=e225eb0a42ac",
   "./ayarlar.html",
   "./elan-ver.html",
   "./elan.html",
@@ -98,7 +81,7 @@ async function networkFirst(request, cacheKey) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request, {cache:'no-cache'});
-    if (response.ok && !response.redirected) await cache.put(cacheKey,response.clone()).catch(() => {});
+    if (response.ok && !response.redirected) void cache.put(cacheKey,response.clone()).catch(() => {});
     return response;
   } catch {
     return await cache.match(cacheKey) || Response.error();
