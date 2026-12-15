@@ -49,7 +49,7 @@
     message:{az:'Mesaj',en:'Message',ru:'Сообщение',tr:'Mesaj',ka:'შეტყობინება'},
     notifications:{az:'Bildirişlər',en:'Notifications',ru:'Уведомления',tr:'Bildirimler',ka:'შეტყობინებები'},
     trust:{az:'Etibar',en:'Trust',ru:'Доверие',tr:'Güven',ka:'ნდობა'},
-    chatService:{az:'AvtoVIP mesajlaşma',en:'AvtoVIP messaging',ru:'Чат AvtoVIP',tr:'AvtoVIP mesajlaşma',ka:'AvtoVIP მიმოწერა'},
+    chatService:{az:'VelozaGo mesajlaşma',en:'VelozaGo messaging',ru:'Чат VelozaGo',tr:'VelozaGo mesajlaşma',ka:'VelozaGo მიმოწერა'},
     markRead:{az:'Hamısını oxunmuş et',en:'Mark all read',ru:'Отметить всё прочитанным',tr:'Tümünü okundu yap',ka:'ყველას წაკითხულად მონიშვნა'},
     home:{az:'Əsas',en:'Home',ru:'Главная',tr:'Ana Sayfa',ka:'მთავარი'},
     create:{az:'Elan ver',en:'Post ad',ru:'Подать объявление',tr:'İlan Ver',ka:'განცხადების დამატება'},

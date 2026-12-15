@@ -1,7 +1,7 @@
 {
-  "name": "AvtoVİP",
-  "short_name": "AvtoVİP",
-  "description": "AvtoVİP avtomobil bazarı",
+  "name": "VelozaGo",
+  "short_name": "VelozaGo",
+  "description": "VelozaGo avtomobil bazarı",
   "id": "./",
   "start_url": "./",
   "scope": "./",

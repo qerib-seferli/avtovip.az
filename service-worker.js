@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-29159bfe5c8f';
+const CACHE = 'avtovip-shell-9f17b75f1da4';
 const STATIC = [
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
@@ -17,21 +17,22 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=c455868f5721",
+  "./assets/js/app.js?av=882385a4215d",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
-  "./assets/js/feed-v20.js?av=9c4d92e4d4f8",
+  "./assets/js/feed-v20.js?av=2e099f857aab",
   "./assets/js/international.js?av=f609b8cefcdb",
-  "./assets/js/patch11.js?av=f85d147ecefd",
+  "./assets/js/patch11.js?av=ee89bc7b611d",
   "./assets/js/places/place-add.js?av=1db30b6aa285",
   "./assets/js/places/place-i18n.js?av=b653a4a80b4a",
   "./assets/js/places/places.js?av=90a18e483b97",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=9288f2b0be8c",
-  "./assets/js/settings-policies.js?av=6c6534b8f935",
+  "./assets/js/settings-policies.js?av=8538ed44676f",
   "./assets/js/social.js?av=449885388e9d",
-  "./assets/js/supabase.js?av=f24df0d9cbde",
+  "./assets/js/supabase.js?av=cd3cdb590fc4",
   "./assets/js/ui-pro.js?av=050449339e9f",
   "./assets/js/vehicle-categories.js?av=869e8c4b5f6e",
+  "./assets/js/velozago.js?av=9f802a9b6abd",
   "./site.webmanifest"
 ];
 const scope = self.registration.scope;

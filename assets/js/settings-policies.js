@@ -11,7 +11,7 @@
  const box=document.createElement('section');box.className='panel panel-pad';root.before(box);
  const css=document.createElement('style');
  css.textContent=`
- .panel:has(>#settingsLang),.panel:has(#settingsLang){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .panel:has(>#settingsLang),.panel:has(#settingsLang){display:grid!important;grid-template-columns:1fr 1fr .88fr!important;gap:6px;align-items:end}
  .panel:has(#settingsLang) .field{margin:0!important;min-width:0}
  .field:has(#settingsLang) .av-select-btn,.field:has(#settingsTheme) .av-select-btn{min-width:0;width:100%;white-space:normal;font-size:13px}
  .av-setting{display:flex!important;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-bottom:1px solid #8883;color:inherit;font-size:14px;text-decoration:none;cursor:pointer}
@@ -19,13 +19,15 @@
  .av-setting input:checked{background:#ba1426!important}
  .av-setting input:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:white;transition:transform .18s}
  .av-setting input:checked:before{transform:translateX(18px)}
+ #avShareMe{min-width:0!important;min-height:36px;white-space:normal!important;font-size:clamp(10px,2.8vw,13px);padding:3px!important;line-height:1.15;overflow-wrap:anywhere}
+ @media(max-width:500px){body .panel:has(#settingsLang) :is(.av-select-btn,select,#avShareMe){font-size:11px!important;height:39px!important;padding:3px 4px!important;min-width:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
  .av-setting input:disabled{opacity:.6}
  `;document.head.append(css);
  let state,uid,busy=false,failed=false;
  function draw(){
  const w=words[document.documentElement.lang]||words.az;
  if(!document.querySelector('#avShareMe')){
- const b=document.createElement('button');b.id='avShareMe';b.className='btn btn-outline';b.type='button';b.style.width='100%';b.onclick=avQR;box.after(b)}
+ const b=document.createElement('button');b.id='avShareMe';b.className='btn btn-outline';b.type='button';b.style.width='100%';b.onclick=avQR;document.querySelector('#settingsLang').closest('.panel').append(b)}
  document.querySelector('#avShareMe').textContent=avWord(2);
  root.removeAttribute('aria-labelledby');
  root.innerHTML=['privacy','terms'].map((k,i)=>'<a class="av-setting" href="'+k+'.html">'+w[i]+'<i class="fa-solid fa-angle-right"></i></a>').join('');

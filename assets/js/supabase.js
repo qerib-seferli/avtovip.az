@@ -584,7 +584,7 @@
             results[index]={data:[],error:null};
           }else{
             const path=storagePathFromPublicUrl(bucket,mediaUrl);
-            if(!path)throw new Error('Media URL is not an AvtoVIP R2 or Supabase Storage URL');
+            if(!path)throw new Error('Media URL is not a VelozaGo R2 or Supabase Storage URL');
             const result=await removePaths(bucket,[path]);
             if(result?.error)throw result.error;
             results[index]=result;
@@ -905,21 +905,41 @@
 
 ;(()=>{
 const words={
-az:'Məndən bəhs etməyə icazə ver|Oxundu statusunu paylaş|Profili paylaş|AvtoVİP-ə qoşul|Bağlantını kopyala|QR kodu yüklə|QR kodu oxut|Hesabı dəyiş|Hesab əlavə et|Sil|Bağla|Alınmadı. Yenidən cəhd et|Kopyalandı|Seçilib|Nəticə yoxdur|Kameranı profil koduna yönəlt|Silinir…|Daxil ol',
-en:'Allow mentions|Share read receipts|Share profile|Join AvtoVIP|Copy link|Download QR code|Scan QR code|Switch account|Add account|Delete|Close|Try again|Copied|Selected|No results|Point the camera at a profile code|Deleting…|Sign in',
-ru:'Разрешить упоминания|Отчёты о прочтении|Поделиться профилем|Присоединяйтесь к AvtoVIP|Копировать ссылку|Скачать QR-код|Сканировать QR-код|Сменить аккаунт|Добавить аккаунт|Удалить|Закрыть|Повторите попытку|Скопировано|Выбрано|Нет результатов|Наведите камеру на QR-код профиля|Удаление…|Войти',
-tr:'Benden bahsedilmesine izin ver|Okundu bilgisini paylaş|Profili paylaş|AvtoVIP’e katıl|Bağlantıyı kopyala|QR kodunu indir|QR kodunu tara|Hesap değiştir|Hesap ekle|Sil|Kapat|Tekrar dene|Kopyalandı|Seçilen|Sonuç yok|Kamerayı profil koduna yönelt|Siliniyor…|Giriş yap',
-ka:'ხსენების დაშვება|წაკითხვის სტატუსის გაზიარება|პროფილის გაზიარება|შემოგვიერთდი AvtoVIP-ზე|ბმულის კოპირება|QR კოდის ჩამოტვირთვა|QR კოდის სკანირება|ანგარიშის შეცვლა|ანგარიშის დამატება|წაშლა|დახურვა|სცადე ხელახლა|დაკოპირდა|არჩეულია|შედეგი არ არის|მიმართე კამერა პროფილის კოდისკენ|იშლება…|შესვლა'};
+az:'Məndən bəhs etməyə icazə ver|Oxundu statusunu paylaş|Profili paylaş|VelozaGo-ya qoşul|Bağlantını kopyala|QR kodu yüklə|QR kodu oxut|Hesabı dəyiş|Hesab əlavə et|Sil|Bağla|Alınmadı. Yenidən cəhd et|Kopyalandı|Seçilib|Nəticə yoxdur|Kameranı profil koduna yönəlt|Silinir…|Daxil ol',
+en:'Allow mentions|Share read receipts|Share profile|Join VelozaGo|Copy link|Download QR code|Scan QR code|Switch account|Add account|Delete|Close|Try again|Copied|Selected|No results|Point the camera at a profile code|Deleting…|Sign in',
+ru:'Разрешить упоминания|Отчёты о прочтении|Поделиться профилем|Присоединяйтесь к VelozaGo|Копировать ссылку|Скачать QR-код|Сканировать QR-код|Сменить аккаунт|Добавить аккаунт|Удалить|Закрыть|Повторите попытку|Скопировано|Выбрано|Нет результатов|Наведите камеру на QR-код профиля|Удаление…|Войти',
+tr:'Benden bahsedilmesine izin ver|Okundu bilgisini paylaş|Profili paylaş|VelozaGo’ya katıl|Bağlantıyı kopyala|QR kodunu indir|QR kodunu tara|Hesap değiştir|Hesap ekle|Sil|Kapat|Tekrar dene|Kopyalandı|Seçilen|Sonuç yok|Kamerayı profil koduna yönelt|Siliniyor…|Giriş yap',
+ka:'ხსენების დაშვება|წაკითხვის სტატუსის გაზიარება|პროფილის გაზიარება|შემოგვიერთდი VelozaGo-ზე|ბმულის კოპირება|QR კოდის ჩამოტვირთვა|QR კოდის სკანირება|ანგარიშის შეცვლა|ანგარიშის დამატება|წაშლა|დახურვა|სცადე ხელახლა|დაკოპირდა|არჩეულია|შედეგი არ არის|მიმართე კამერა პროფილის კოდისკენ|იშლება…|შესვლა'};
 const t=window.avWord=i=>(words[document.documentElement.lang]||words.az).split('|')[i];
 const db=window.avtoDb?.client,el=(tag,text='',cls='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=text;return x};
 function btn(label,fn){const b=el('button',label,'btn btn-outline');b.type='button';b.onclick=fn;return b}
 const css=el('style',`
 .avLocked{max-width:530px;margin:12px auto}.avLocked h1{font-size:21px;margin:12px auto 18px}.avLockedStats{display:grid;grid-template-columns:1fr 1fr;max-width:310px;margin:auto;font-size:13px}.avLockedStats span+span{border-inline-start:1px solid #8886}.avLockedStats b{display:block;font-size:19px;margin-bottom:5px}.avLocked .btn{width:44%;max-width:165px;margin:6px 2px;height:auto;min-height:41px;white-space:normal}.avLocked p{font-size:14px;line-height:1.5;max-width:310px;margin:10px auto}
-.avPop{background:#171b23;color:#fafafa;border:1px solid #8885;border-radius:20px;width:min(92vw,390px);max-height:88dvh;padding:16px;text-align:center;margin:auto;z-index:2147483646}
+.avPop{background:var(--surface,#fff);color:var(--text,#151922);border:1px solid #8885;border-radius:20px;width:min(92vw,390px);max-height:88dvh;padding:16px;text-align:center;margin:auto;z-index:2147483646}
 .avPop::backdrop{background:#080b11bb}.avPop .btn,.avPick .btn{color:inherit!important;white-space:normal;height:auto;min-height:42px;padding:9px;width:100%;margin:3px 0;overflow-wrap:anywhere}.avPop h3{font-size:18px;margin:9px 0 16px}.avPop canvas,.avPop video{width:78%;border-radius:14px}.avPop video{aspect-ratio:1;object-fit:cover;border:3px solid #d42b40}.avPop strong{display:block;margin:10px;overflow-wrap:anywhere}.avPop img,.avPick img{width:34px;height:34px;object-fit:cover;border-radius:50%}.avPop .avRow,.avPick .btn{display:flex;justify-content:start;text-align:start;gap:9px}.avRow b{margin-inline-start:auto;background:#b31228;color:white;padding:3px 8px;border-radius:14px}.avPop .avClose{float:right;width:34px;min-height:34px;padding:3px;font-size:20px}
-#profileName{cursor:pointer}#profileName .avCode{order:-100!important;flex:none;padding:3px;background:#10151dbb;color:white;border:none;border-radius:6px;font-size:17px;width:28px;height:28px;cursor:pointer}
+#profileName{cursor:pointer}#profileName .avCode{order:-100!important;flex:none;padding:3px;background:transparent!important;color:inherit;border:none;box-shadow:none!important;border-radius:0;font-size:15px;width:20px;height:22px;cursor:pointer}
 .avPick{display:grid;max-height:205px;overflow:auto;position:relative;z-index:5}.avPick:empty{display:none}.avRef{color:#e74456!important;font-weight:700;pointer-events:auto!important;text-decoration:underline;text-underline-offset:3px}
-#conversationList .conversation-item{user-select:none;-webkit-touch-callout:none}#conversationList .avChosen{box-shadow:inset 0 0 0 2px #d21e34!important;background:#cf213329!important}.avChosen:before{content:"✓";color:#ed4355;font-weight:bold}.avBatch{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px;font-size:13px}.avBatch[hidden]{display:none}
+#conversationList .conversation-item{user-select:none;-webkit-touch-callout:none}#conversationList .avChosen{box-shadow:inset 0 0 0 2px #d21e34!important;background:#cf213329!important}#conversationList .conversation-item.avChosen{position:relative}
+#conversationList .avChosen .avatar-shell{position:relative}
+#conversationList .avChosen .avatar-shell:after{content:"✓";position:absolute;inset:-3px auto auto -3px;width:17px;height:17px;line-height:17px;text-align:center;color:white;background:#bb1426;border-radius:50%;font-size:11px;font-weight:900;z-index:4}.avBatch{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px;font-size:13px}.avBatch[hidden]{display:none}
+html[data-theme="light"] body[data-page="profile"] #pfProfileHead{background:#f4f6fa!important;color:#131721!important}
+html[data-theme="light"] body[data-page="profile"] #pfProfileHead .pf-profile-map{opacity:.18!important}
+html[data-theme="light"] body #pfProfileHead #profileName{color:#131721!important}
+@media(max-width:480px){body #pfProfileHead #profileName .pf-flag{font-size:13px!important}body #pfProfileHead #profileName{gap:3px!important}}
+body #pfProfileHead #profileName{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:5px!important;min-width:0;max-width:100%;white-space:nowrap!important}
+#pfProfileHead .profile-name{min-width:0!important}
+body #pfProfileHead #profileName .profile-name-label{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0;font-size:clamp(13px,3.8vw,22px)!important}
+body #pfProfileHead #profileName .pf-flag{order:10!important;margin:0!important;flex:none!important;font-size:15px}
+body #profileName .avCode{padding:0!important;min-width:0!important;display:inline-grid;place-items:center}
+.avPop .btn.btn-outline{background:var(--surface-2)!important;color:var(--text)!important;border-color:var(--line-strong)!important}
+.avPop .avClose{position:absolute;right:10px;top:8px;float:none;margin:0}
+.avPop h3{margin:5px 26px 16px}
+.avPop .vgActions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.avPop .vgActions button.btn{min-width:0!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:8px;min-height:70px!important;height:100%!important;margin:0!important;padding:6px 1px!important;font-size:clamp(9px,2.65vw,12px)!important;line-height:1.15;white-space:normal!important;overflow-wrap:anywhere}
+.vgActions i{font-size:18px;color:var(--brand-2)}
+body .avPick{grid-auto-rows:max-content;gap:5px;overscroll-behavior:contain}
+body .avPick .btn{box-sizing:border-box;min-height:42px!important;height:auto!important;margin:0!important;padding:7px 10px!important;align-items:center;color:var(--text)!important}
+body .avPick .btn img{width:26px!important;height:26px!important;flex:none;max-width:26px!important}
 `);document.head.append(css);
 function popup(title){
  const d=el('dialog','','avPop'),x=btn('×',()=>d.close());x.classList.add('avClose');x.ariaLabel=t(10);
@@ -939,10 +959,12 @@ window.avQR=async()=>{
  const n=code.getModuleCount(),w=(n+8)*12,c=el('canvas');c.width=c.height=w;
  const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,w);
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(code.isDark(i,j)){ctx.fillStyle=i<7&&(j<7||j>=n-7)||i>=n-7&&j<7?'#ac1020':'#111620';ctx.fillRect((j+4)*12,(i+4)*12,12,12)}
- const logo=avatar(icon);await logo.decode().catch(()=>{});if(logo.naturalWidth){ctx.fillStyle='white';ctx.fillRect(w*.412,w*.412,w*.176,w*.176);ctx.drawImage(logo,w*.425,w*.425,w*.15,w*.15)}
- const name=[profile?.name,profile?.surname].filter(Boolean).join(' ')||'AvtoVIP';
+ const logo=avatar(icon);await logo.decode().catch(()=>{});if(logo.naturalWidth){ctx.save();ctx.beginPath();ctx.arc(w/2,w/2,w*.09,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();ctx.beginPath();ctx.arc(w/2,w/2,w*.078,0,Math.PI*2);ctx.clip();ctx.fillStyle='#161a21';ctx.fillRect(0,0,w,w);ctx.drawImage(logo,w*.423,w*.423,w*.154,w*.154);ctx.restore()}
+ const name=[profile?.name,profile?.surname].filter(Boolean).join(' ')||'VelozaGo';
  const copy=async()=>{try{await navigator.clipboard.writeText(link.href);status.textContent=t(12)}catch{prompt(t(4),link.href)}};
- status.textContent='';d.append(c,el('strong',name),btn(t(2),async()=>{try{if(navigator.share)await navigator.share({title:name,url:link.href});else await copy()}catch(e){if(e.name!=='AbortError')copy()}}),btn(t(4),copy),btn(t(5),()=>{const a=el('a');a.href=c.toDataURL();a.download='AvtoVIP-QR.png';a.click()}),btn(t(6),()=>scan(d)))
+ status.textContent='';d.append(c,el('strong',name),btn(t(2),async()=>{try{if(navigator.share)await navigator.share({title:name,url:link.href});else await copy()}catch(e){if(e.name!=='AbortError')copy()}}),btn(t(4),copy),btn(t(5),()=>{const a=el('a');a.href=c.toDataURL();a.download='VelozaGo-QR.png';a.click()}),btn(t(6),()=>scan(d)))
+ const actions=el('div','','vgActions'),short=({az:'Paylaş|Kopyala|Yüklə|Oxut',en:'Share|Copy|Download|Scan',tr:'Paylaş|Kopyala|İndir|Tara',ru:'Поделиться|Копировать|Скачать|Сканировать',ka:'გაზიარება|კოპირება|ჩამოტვირთვა|სკანირება'})[document.documentElement.lang]||'Share|Copy|Download|Scan';
+ d.querySelectorAll('button:not(.avClose)').forEach((b,i)=>{b.ariaLabel=b.title=b.textContent;b.replaceChildren(el('i','','fa-solid fa-'+['share-nodes','link','download','camera'][i]),el('span',short.split('|')[i]));actions.append(b)});d.append(actions)
  }catch{status.textContent=t(11)}
 };
 async function scan(parent){
@@ -977,7 +999,7 @@ async function accounts(){
  const id=session.user.id;
  const {data:u}=await client.from('users').select('name,surname,avatar_url').eq('id',id).maybeSingle();
  if(!d.open)return;
- const count=el('b',current?'✓':'…');b.replaceChildren(avatar(u?.avatar_url),el('span',[u?.name,u?.surname].filter(Boolean).join(' ')||session.user.email||'AvtoVIP'),count);b.disabled=current;
+ const count=el('b',current?'✓':'…');b.replaceChildren(avatar(u?.avatar_url),el('span',[u?.name,u?.surname].filter(Boolean).join(' ')||session.user.email||'VelozaGo'),count);b.disabled=current;
  if(current)return;
  let seq=0;
  async function refresh(){const k=++seq;const r=await client.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',id).eq('is_read',false);if(seq===k)count.textContent=r.error?'–':r.count>99?'99+':String(r.count)}
@@ -1032,6 +1054,8 @@ window.avSuggest=(form,initial=[])=>{
  function update(){
  hide();const end=field.selectionStart,match=field.value.slice(0,end).match(/(?:^|\s)([@&])([^@&#\n]{0,60})$/u);if(!match)return;
  const [all,kind,q]=match,start=end-q.length-1,k=seq;
+ const token=kind+q;
+ if([...map.keys()].some(key=>token.startsWith(key)))return;
  timer=setTimeout(async()=>{
  try{
  let rows;
