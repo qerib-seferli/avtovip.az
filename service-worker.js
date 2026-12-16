@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-9f17b75f1da4';
+const CACHE = 'avtovip-shell-9f17b75f1da4-seo1';
 const STATIC = [
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
