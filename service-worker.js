@@ -1,5 +1,22 @@
-const CACHE = 'avtovip-shell-vg19-3902c2e243';
+const CACHE = 'avtovip-shell-vg20-9b37b4f4ec';
 const STATIC = [
+  "./assets/i18n/core.js?v=20",
+  "./assets/i18n/ui.css?v=20",
+  "./assets/img/flags/az.svg",
+  "./assets/img/flags/en.svg",
+  "./assets/img/flags/tr.svg",
+  "./assets/img/flags/ka.svg",
+  "./assets/img/flags/ru.svg",
+  "./assets/img/flags/countries.svg",
+  "./assets/img/flags/ar.svg",
+
+  "./assets/i18n/az.json?v=20",
+  "./assets/i18n/en.json?v=20",
+  "./assets/i18n/ru.json?v=20",
+  "./assets/i18n/tr.json?v=20",
+  "./assets/i18n/ka.json?v=20",
+  "./assets/i18n/ar.json?v=20",
+
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
   "./admin/js/admin.js?av=62bb5103387d",
@@ -17,20 +34,20 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=845995ff47e8",
+  "./assets/js/app.js?av=b5574997d049",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=a6c6abbabc35",
-  "./assets/js/international.js?av=f609b8cefcdb",
-  "./assets/js/patch11.js?av=69db85ef8a0b",
+  "./assets/js/international.js?av=068cacf01aa4",
+  "./assets/js/patch11.js?av=11d20b22142b",
   "./assets/js/places/place-add.js?av=1db30b6aa285",
   "./assets/js/places/place-i18n.js?av=b653a4a80b4a",
   "./assets/js/places/places.js?av=345c8306398b",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
-  "./assets/js/profile-final.js?av=9288f2b0be8c",
-  "./assets/js/settings-policies.js?av=8541036116ec",
-  "./assets/js/social.js?av=449885388e9d",
-  "./assets/js/supabase.js?av=cd3cdb590fc4",
-  "./assets/js/ui-pro.js?av=5b4c1a94dac3",
+  "./assets/js/profile-final.js?av=8af001702c73",
+  "./assets/js/settings-policies.js?av=addd64d45b64",
+  "./assets/js/social.js?av=ee3985eb424c",
+  "./assets/js/supabase.js?av=66a1c065a1d1",
+  "./assets/js/ui-pro.js?av=ebeed2e732cb",
   "./assets/js/vehicle-categories.js?av=869e8c4b5f6e",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./site.webmanifest"
@@ -105,7 +122,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (!/\.(?:css|js|webmanifest|png|jpg|jpeg|webp|svg|ico)$/.test(url.pathname)) return;
+  if (!staticUrls.has(url.href) && !/\.(?:css|js|webmanifest|png|jpg|jpeg|webp|svg|ico)$/.test(url.pathname)) return;
   if (staticUrls.has(url.href)) {
     event.respondWith((async () => (await (await caches.open(CACHE)).match(request)) || fetch(request))());
   } else {

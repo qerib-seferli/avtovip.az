@@ -55,7 +55,7 @@
     create:{az:'Elan ver',en:'Post ad',ru:'Подать объявление',tr:'İlan Ver',ka:'განცხადების დამატება'},
     profile:{az:'Profil',en:'Profile',ru:'Профиль',tr:'Profil',ka:'პროფილი'},
   };
-  const tr = key => T[key]?.[lang()] || T[key]?.en || key;
+  const tr = key => T[key]?.[lang()] || VG.t(T[key]?.az||key);
   const reverse = new Map();
   Object.entries(T).forEach(([k,o])=>Object.values(o).forEach(v=>reverse.set(String(v).trim(),k)));
 
@@ -89,7 +89,7 @@
     const ids=['filterCountry','filterCountryAdvanced','profileCountry','countryCode'];
     ids.forEach(id=>{
       const sel=root.getElementById?root.getElementById(id):document.getElementById(id); if(!sel)return;
-      const wrap=sel.closest('.av-select'); const btn=wrap?.querySelector('.av-select-btn span'); if(!btn)return;
+      const wrap=sel.closest('.av-select'); const btn=wrap?.querySelector('.av-select-btn span'); if(!btn||btn.querySelector('svg.vg-country'))return;
       const opt=sel.selectedOptions?.[0], code=sel.value, label=opt?.textContent?.trim()||'';
       if(code){const flag=isoFlag(code); const clean=label.replace(/^\p{Regional_Indicator}{2}\s*/u,'').replace(/^[\u{1F1E6}-\u{1F1FF}]{2}\s*/u,'');btn.textContent=`${flag?flag+' ':''}${clean}`}
       else btn.textContent=label;
@@ -98,7 +98,8 @@
 
   const flagAssets={AZ:'assets/img/flags/az.svg',GB:'assets/img/flags/en.svg',RU:'assets/img/flags/ru.svg',TR:'assets/img/flags/tr.svg',GE:'assets/img/flags/ka.svg',US:'assets/img/flags/us.svg'};
   function flagImg(code, cls='profile-country-flag-img'){
-    const src=flagAssets[String(code||'').toUpperCase()];
+    const iso=String(code||'').toUpperCase(),src=flagAssets[iso];
+    if(!src&&/^[A-Z]{2}$/.test(iso))return `<svg class="${cls}" width="21" height="14" aria-label="${iso}"><use href="assets/img/flags/countries.svg#${iso}"/></svg>`;
     return src?`<img class="${cls}" src="${src}" alt="${String(code||'').toUpperCase()}">`:'';
   }
   async function relocalizeProfileCountry(){
@@ -116,7 +117,7 @@
     }catch(e){console.warn('[Patch11 country i18n]',e)}
   }
   function fixCountryFlags(){
-    $$('.profile-country-flag').forEach(el=>{const code=(el.getAttribute('aria-label')||el.dataset.country||'').toUpperCase();const html=flagImg(code);if(html)el.innerHTML=html;});
+    $$('.profile-country-flag').forEach(el=>{const code=(el.getAttribute('aria-label')||el.dataset.country||'').toUpperCase();const html=flagImg(code);if(html&&el.dataset.flagRendered!==code){el.innerHTML=html;el.dataset.flagRendered=code};});
     // Public profile stores country code before the name. Replace plain ISO code with a real local flag where possible.
     $$('.public-profile-head .profile-country-flag-img').forEach(img=>{img.style.objectFit='cover'});
   }

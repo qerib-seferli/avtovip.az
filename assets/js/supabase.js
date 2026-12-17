@@ -910,7 +910,7 @@ en:'Allow mentions|Share read receipts|Share profile|Join VelozaGo|Copy link|Dow
 ru:'Разрешить упоминания|Отчёты о прочтении|Поделиться профилем|Присоединяйтесь к VelozaGo|Копировать ссылку|Скачать QR-код|Сканировать QR-код|Сменить аккаунт|Добавить аккаунт|Удалить|Закрыть|Повторите попытку|Скопировано|Выбрано|Нет результатов|Наведите камеру на QR-код профиля|Удаление…|Войти',
 tr:'Benden bahsedilmesine izin ver|Okundu bilgisini paylaş|Profili paylaş|VelozaGo’ya katıl|Bağlantıyı kopyala|QR kodunu indir|QR kodunu tara|Hesap değiştir|Hesap ekle|Sil|Kapat|Tekrar dene|Kopyalandı|Seçilen|Sonuç yok|Kamerayı profil koduna yönelt|Siliniyor…|Giriş yap',
 ka:'ხსენების დაშვება|წაკითხვის სტატუსის გაზიარება|პროფილის გაზიარება|შემოგვიერთდი VelozaGo-ზე|ბმულის კოპირება|QR კოდის ჩამოტვირთვა|QR კოდის სკანირება|ანგარიშის შეცვლა|ანგარიშის დამატება|წაშლა|დახურვა|სცადე ხელახლა|დაკოპირდა|არჩეულია|შედეგი არ არის|მიმართე კამერა პროფილის კოდისკენ|იშლება…|შესვლა'};
-const t=window.avWord=i=>(words[document.documentElement.lang]||words.az).split('|')[i];
+const t=window.avWord=i=>words[document.documentElement.lang]?.split('|')[i]??window.VG?.t(words.az.split('|')[i])??words.az.split('|')[i];
 const db=window.avtoDb?.client,el=(tag,text='',cls='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=text;return x};
 function btn(label,fn){const b=el('button',label,'btn btn-outline');b.type='button';b.onclick=fn;return b}
 const css=el('style',`
@@ -1046,7 +1046,7 @@ const forms=new WeakMap();
 window.avRefs=(form,text)=>[...(forms.get(form)||new Map()).values()].filter(r=>text.includes(r.text));
 window.avSuggest=(form,initial=[])=>{
  const field=form.querySelector('[name=caption]');if(!field)return;
- const help=el('small',({az:'@ İstifadəçi  ·  & Mənim elanım',en:'@ Person  ·  & My listing',tr:'@ Kullanıcı  ·  & İlanım',ru:'@ Пользователь  ·  & Моё объявление',ka:'@ მომხმარებელი  ·  & ჩემი განცხადება'})[document.documentElement.lang]||'@ Person  ·  & My listing','muted');
+ const help=el('small',({ar:'@ مستخدم  ·  & إعلاني',az:'@ İstifadəçi  ·  & Mənim elanım',en:'@ Person  ·  & My listing',tr:'@ Kullanıcı  ·  & İlanım',ru:'@ Пользователь  ·  & Моё объявление',ka:'@ მომხმარებელი  ·  & ჩემი განცხადება'})[document.documentElement.lang]||'@ Person  ·  & My listing','muted');
  field.after(help);
  const menu=el('div','','avPick'),map=new Map(initial.map(r=>[r.text,r]));field.after(menu);forms.set(form,map);
  let seq=0,timer;

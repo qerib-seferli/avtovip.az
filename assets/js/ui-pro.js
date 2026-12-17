@@ -57,6 +57,7 @@
    const tabs=$('.auth-tabs');if(!tabs||tabs.hidden||$('#googleAuthBtn'))return;
    const box=document.createElement('div');box.className='av-oauth';
    const labels={
+    ar:['المتابعة باستخدام {p}','استخدم بريدك الإلكتروني للمتابعة.','تعذر تسجيل الدخول. حاول مجددًا.'],
     az:['{p} ilə davam et','Bu giriş üsulu hazırda aktiv deyil. E-poçtla davam edin.','Giriş alınmadı. Yenidən cəhd edin.'],
     en:['Continue with {p}','This option is unavailable. Continue with email.','Sign-in failed. Please retry.'],
     ru:['Продолжить с {p}','Этот способ недоступен. Войдите по почте.','Не удалось войти. Повторите попытку.'],
@@ -132,7 +133,7 @@
    else if(profileLink.dataset.avOriginalHref){profileLink.href=profileLink.dataset.avOriginalHref;profileLink.dataset.nav='profile';profileLink.innerHTML=profileLink.dataset.avOriginalHtml||'<i class="fa-regular fa-user"></i><span>Profil</span>';profileLink.classList.toggle('active',page==='profile')}
  }
  function vgLabel(){
- const label=({az:'Lent',ru:'Лента',tr:'Akış',ka:'ლენტა',en:'Feed'})[document.documentElement.lang]||'Lent';
+ const label=({az:'Lent',ru:'Лента',tr:'Akış',ka:'ლენტა',ar:'آخر الأخبار',en:'Feed'})[document.documentElement.lang]||'Lent';
  if(page==='feed'||page==='reels')document.title=(page==='feed'?label:'Reels')+' — VelozaGo';
  document.querySelectorAll('a[href="lent.html"]').forEach(a=>{
  a.title=label;a.setAttribute('aria-label',label);
@@ -179,7 +180,7 @@
    tools.innerHTML=`<a class="av-rail-action" href="ayarlar.html"><i class="fa-solid fa-gear"></i><span data-av-rail-label="settings">${t('settings')}</span></a><button class="av-rail-action" type="button" data-av-lang><img class="av-rail-flag" data-av-rail-flag src="assets/img/flags/${lang()}.svg" alt=""><span data-av-rail-label="language">${t('language')}</span></button><button class="av-rail-action" type="button" data-av-theme><i class="fa-solid fa-circle-half-stroke"></i><span data-av-rail-label="theme">${t('theme')}</span></button>`;
    nav.append(tools);
    tools.querySelector('[data-av-theme]').addEventListener('click',()=>$('#themeBtn')?.click());
-   tools.querySelector('[data-av-lang]').addEventListener('click',()=>{const sel=$('#langSelect');if(!sel)return;const order=['az','en','ru','tr','ka'];const i=Math.max(0,order.indexOf(sel.value));sel.value=order[(i+1)%order.length];sel.dispatchEvent(new Event('change',{bubbles:true}))});
+   tools.querySelector('[data-av-lang]').addEventListener('click',e=>VG.rail(e.currentTarget));
  }
  function pullRefresh(){
    /* Native one-finger scrolling only. Custom pull-to-refresh is intentionally disabled:

@@ -513,322 +513,57 @@
   const CITIES = ['Bakı','Bərdə','Gəncə','Mingəçevir','Naxçıvan','Sumqayıt','Xırdalan'];
   let countryCatalog=[]; let vehicleMakes=[]; let activeLocationData=null;
 
-  const I18N = {
-    az:{home:'Əsas',favorites:'Sevimlilər',messages:'Mesajlar',profile:'Profil',create:'Elan ver',login:'Giriş',logout:'Çıxış',search:'Axtar',advanced:'Ətraflı',all:'Hamısı',brand:'Marka',model:'Model',price:'Qiymət',year:'İl',mileage:'Yürüş',city:'Şəhər',newListings:'Son elanlar',smartTitle:'Nə axtardığınızı adi cümlə ilə yazın',smartHint:'Məsələn: 30 minə qədər, 2018-dən yuxarı, avtomat ağ Toyota, kredit olsun.',storyTitle:'Avto Hekayələr',storySub:'24 saatlıq premium vitrin',addStory:'Hekayə yerləşdir',empty:'Uyğun nəticə tapılmadı.',pending:'Moderasiya gözləyir',approved:'Aktiv',rejected:'Rədd edildi',sold:'Satılıb',save:'Yadda saxla',cancel:'Ləğv et',send:'Göndər',call:'Zəng et',whatsapp:'WhatsApp',compare:'Müqayisə',share:'Paylaş',report:'Şikayət',goodPrice:'Yaxşı qiymət',marketPrice:'Bazar qiymətində',highPrice:'Bazardan yüksək',install:'Tətbiqi yüklə'},
-    en:{home:'Home',favorites:'Favorites',messages:'Messages',profile:'Profile',create:'Post ad',login:'Sign in',logout:'Sign out',search:'Search',advanced:'More filters',all:'All',brand:'Make',model:'Model',price:'Price',year:'Year',mileage:'Mileage',city:'City',newListings:'Latest listings',smartTitle:'Describe the car you want in a sentence',smartHint:'Example: white automatic Toyota under 30k, 2018+, with credit.',storyTitle:'Auto Stories',storySub:'24-hour premium showcase',addStory:'Post story',empty:'No matching results.',pending:'Pending review',approved:'Active',rejected:'Rejected',sold:'Sold',save:'Save',cancel:'Cancel',send:'Send',call:'Call',whatsapp:'WhatsApp',compare:'Compare',share:'Share',report:'Report',goodPrice:'Good price',marketPrice:'Market price',highPrice:'Above market',install:'Install app'},
-    ru:{home:'Главная',favorites:'Избранное',messages:'Сообщения',profile:'Профиль',create:'Подать объявление',login:'Войти',logout:'Выйти',search:'Поиск',advanced:'Фильтры',all:'Все',brand:'Марка',model:'Модель',price:'Цена',year:'Год',mileage:'Пробег',city:'Город',newListings:'Новые объявления',smartTitle:'Опишите нужный автомобиль обычной фразой',smartHint:'Например: белая Toyota автомат до 30 тыс., от 2018 года, в кредит.',storyTitle:'Авто Истории',storySub:'Премиум-витрина на 24 часа',addStory:'Добавить историю',empty:'Подходящих результатов нет.',pending:'На модерации',approved:'Активно',rejected:'Отклонено',sold:'Продано',save:'Сохранить',cancel:'Отмена',send:'Отправить',call:'Позвонить',whatsapp:'WhatsApp',compare:'Сравнить',share:'Поделиться',report:'Пожаловаться',goodPrice:'Хорошая цена',marketPrice:'Рыночная цена',highPrice:'Выше рынка',install:'Установить'},
-    tr:{home:'Ana Sayfa',favorites:'Favoriler',messages:'Mesajlar',profile:'Profil',create:'İlan Ver',login:'Giriş',logout:'Çıkış',search:'Ara',advanced:'Detaylı Filtre',all:'Tümü',brand:'Marka',model:'Model',price:'Fiyat',year:'Yıl',mileage:'Kilometre',city:'Şehir',newListings:'Yeni İlanlar',smartTitle:'Aradığınız aracı normal bir cümleyle yazın',smartHint:'Örnek: 30 bin altı, 2018 üstü, beyaz otomatik Toyota, kredi olsun.',storyTitle:'Avto Hikayeler',storySub:'24 saatlik premium vitrin',addStory:'Hikaye Ekle',empty:'Uygun sonuç bulunamadı.',pending:'İncelemede',approved:'Aktif',rejected:'Reddedildi',sold:'Satıldı',save:'Kaydet',cancel:'İptal',send:'Gönder',call:'Ara',whatsapp:'WhatsApp',compare:'Karşılaştır',share:'Paylaş',report:'Şikayet Et',goodPrice:'İyi fiyat',marketPrice:'Piyasa fiyatı',highPrice:'Piyasanın üstünde',install:'Uygulamayı yükle'},
-    ka:{home:'მთავარი',favorites:'რჩეულები',messages:'შეტყობინებები',profile:'პროფილი',create:'განცხადების დამატება',login:'შესვლა',logout:'გასვლა',search:'ძებნა',advanced:'დეტალური ფილტრი',all:'ყველა',brand:'ბრენდი',model:'მოდელი',price:'ფასი',year:'წელი',mileage:'გარბენი',city:'ქალაქი',newListings:'ახალი განცხადებები',smartTitle:'აღწერეთ სასურველი ავტომობილი ჩვეულებრივი წინადადებით',smartHint:'მაგალითი: თეთრი ავტომატური Toyota 30 ათასამდე, 2018+.',storyTitle:'ავტო ისტორიები',storySub:'24 საათიანი პრემიუმ ვიტრინა',addStory:'ისტორიის დამატება',empty:'შესაბამისი შედეგი ვერ მოიძებნა.',pending:'მოდერაციაზე',approved:'აქტიური',rejected:'უარყოფილია',sold:'გაყიდულია',save:'შენახვა',cancel:'გაუქმება',send:'გაგზავნა',call:'დარეკვა',whatsapp:'WhatsApp',compare:'შედარება',share:'გაზიარება',report:'საჩივარი',goodPrice:'კარგი ფასი',marketPrice:'საბაზრო ფასი',highPrice:'ბაზარზე მაღალი',install:'აპის დაყენება'}
-  };
-  const STATIC_I18N = {
-    'Ad':['Name','Имя'],'Soyad':['Surname','Фамилия'],'Telefon':['Phone','Телефон'],'Telefon *':['Phone *','Телефон *'],'Ünvan':['Address','Адрес'],'Haqqında':['About','О себе'],
-    'Əsas səhifə':['Home','Главная'],'Avtomobil tap':['Find a car','Найти авто'],'Axtarış':['Search','Поиск'],'Ətraflı':['More filters','Фильтры'],'Sıfırla':['Reset','Сбросить'],
-    'Markalar':['Makes','Марки'],'Son elanlar':['Latest listings','Новые объявления'],'Yeni elan':['New ad','Новое объявление'],'Yeni elanlar':['New ads','Новые объявления'],
-    'Qiymət min':['Min price','Цена от'],'Qiymət max':['Max price','Цена до'],'İl min':['Year from','Год от'],'İl max':['Year to','Год до'],'Yürüş max':['Max mileage','Пробег до'],
-    'Ban növü':['Body type','Кузов'],'Yanacaq':['Fuel','Топливо'],'Sürətlər qutusu':['Transmission','Коробка передач'],'Ötürücü':['Drive','Привод'],'Rəng':['Color','Цвет'],'Şəhər':['City','Город'],'Şəhər *':['City *','Город *'],
-    'Kredit':['Credit','Кредит'],'Barter':['Trade-in','Бартер'],'Kredit mümkündür':['Credit available','Возможен кредит'],'Barter mümkündür':['Trade-in available','Возможен бартер'],
-    'Ən yeni':['Newest','Новые'],'Qiymət ↑':['Price ↑','Цена ↑'],'Qiymət ↓':['Price ↓','Цена ↓'],'İl ↓':['Year ↓','Год ↓'],'Sırala':['Sort','Сортировка'],
-    'Avtomobil elanı yerləşdir':['Post a vehicle ad','Разместить объявление'],'Məlumatları dəqiq doldurun. Yeni elan əvvəlcə moderasiyaya göndərilir.':['Enter accurate information. New ads are reviewed before publication.','Заполните данные точно. Новое объявление сначала проходит модерацию.'],
-    'Əsas məlumatlar':['Main details','Основные данные'],'Marka *':['Make *','Марка *'],'Model *':['Model *','Модель *'],'Nəsil':['Generation','Поколение'],'Komplektasiya':['Trim','Комплектация'],'Buraxılış ili *':['Year *','Год выпуска *'],'Qiymət *':['Price *','Цена *'],'Valyuta':['Currency','Валюта'],
-    'Texniki məlumatlar':['Technical details','Технические данные'],'Mühərrik, L':['Engine, L','Двигатель, л'],'Güc, a.g.':['Power, hp','Мощность, л.с.'],'Yürüş, km *':['Mileage, km *','Пробег, км *'],'Oturacaq sayı':['Seats','Количество мест'],'Sahib sayı':['Owners','Количество владельцев'],'Bazar mənşəyi':['Market origin','Рынок происхождения'],
-    'Yeni avtomobil':['New vehicle','Новый автомобиль'],'Vuruğu var':['Has accident damage','Есть повреждения'],'Rənglənib':['Repainted','Красился'],'Təchizat':['Equipment','Оснащение'],'Şəkillər':['Photos','Фотографии'],
-    'Minimum 3, maksimum 15 şəkil. Hər fayl maksimum 10 MB.':['Minimum 3, maximum 15 photos. Each file up to 10 MB.','Минимум 3, максимум 15 фото. Каждый файл до 10 МБ.'],
-    'Satıcı və açıqlama':['Seller and description','Продавец и описание'],'WhatsApp nömrəsi':['WhatsApp number','Номер WhatsApp'],'Açıqlama':['Description','Описание'],'Moderasiyaya göndər':['Send for review','Отправить на модерацию'],
-    '24 saatlıq Avto Hekayə':['24-hour Auto Story','Авто-история на 24 часа'],'24 saatlıq premium vitrin':['24-hour premium showcase','Премиум-витрина на 24 часа'],'Hekayə yerləşdir':['Post story','Добавить историю'],
-    'Şəkil və ya video *':['Photo or video *','Фото или видео *'],'Elana bağla':['Link to an ad','Привязать к объявлению'],'Elana bağlama':['Do not link','Не привязывать'],'Qısa mətn':['Short text','Короткий текст'],'Aktivləşdirmə':['Activation','Активация'],
-    'Ödəniş üsulu':['Payment method','Способ оплаты'],'Kartdan karta':['Card transfer','Перевод на карту'],'Digər/manual':['Other/manual','Другое/вручную'],'Ödəniş qeydi':['Payment note','Комментарий к оплате'],'Hekayə sorğusu göndər':['Submit story request','Отправить заявку на историю'],
-    'İlk mərhələdə manual təsdiq':['Manual approval at the first stage','На первом этапе ручное подтверждение'],
-    'Sayt pulun gəldiyini avtomatik təsdiqləmir. Admin paneldə yoxlanıldıqdan sonra hekayə aktivləşdirilir.':['The site does not auto-confirm receipt of funds. The story is activated after admin verification.','Сайт не подтверждает оплату автоматически. История активируется после проверки администратором.'],
-    'Avtomobilləri müqayisə et':['Compare vehicles','Сравнить автомобили'],'Maksimum 4 elanı yan-yana müqayisə edin.':['Compare up to 4 ads side by side.','Сравнивайте до 4 объявлений рядом.'],'Elan seç':['Select ad','Выберите объявление'],
-    'Bəyəndiyiniz avtomobillər və qiymət endirimi bildirişləri.':['Cars you liked and price-drop alerts.','Избранные авто и уведомления о снижении цены.'],
-    'Satıcı və alıcı arasında real-time yazışma.':['Real-time chat between buyer and seller.','Чат в реальном времени между покупателем и продавцом.'],'Söhbət':['Conversation','Диалог'],'VelozaGo mesajlaşma':['VelozaGo messaging','Чат VelozaGo'],
-    'Profil məlumatları':['Profile details','Данные профиля'],'Mənim elanlarım':['My ads','Мои объявления'],'Bildirişlər':['Notifications','Уведомления'],'Ödəniş sorğuları':['Payment requests','Заявки на оплату'],'Yadda saxla':['Save','Сохранить'],'Çıxış':['Sign out','Выйти'],
-    'VelozaGo hesabı':['VelozaGo account','Аккаунт VelozaGo'],'Elan, mesaj, sevimlilər və premium xidmətlər bir hesabda.':['Ads, messages, favorites and premium services in one account.','Объявления, сообщения, избранное и премиум-услуги в одном аккаунте.'],
-    'Giriş et':['Sign in','Войти'],'Qeydiyyat':['Register','Регистрация'],'Hesab yarat':['Create account','Создать аккаунт'],'Email':['Email','Email'],'Şifrə':['Password','Пароль'],'Şifrə təkrar':['Repeat password','Повторите пароль'],'Şifrəni unutmusunuz?':['Forgot password?','Забыли пароль?'],
-    'Şifrəni yenilə':['Reset password','Сбросить пароль'],'Hesabınıza yenidən giriş üçün təhlükəsiz link alın.':['Get a secure link to regain access to your account.','Получите безопасную ссылку для восстановления доступа.'],'Link göndər':['Send link','Отправить ссылку'],'Giriş səhifəsinə qayıt':['Back to sign in','Вернуться ко входу'],'Yeni şifrə':['New password','Новый пароль'],'Şifrəni dəyiş':['Change password','Изменить пароль'],
-    'Tətbiqi yüklə':['Install app','Установить приложение'],'VelozaGo-nu telefona tətbiq kimi əlavə edin.':['Add VelozaGo to your phone as an app.','Добавьте VelozaGo на телефон как приложение.'],
-    'Ölkə':['Country','Страна'],'Ölkə *':['Country *','Страна *'],'Region / Ştat':['Region / State','Регион / Штат'],'Rayon / Bölgə':['District / Area','Район / Округ'],'Qiymət və il':['Price and year','Цена и год'],'Texniki göstəricilər':['Technical specifications','Технические характеристики'],'Əlavə şərtlər':['Additional conditions','Дополнительные условия'],'Avtomobilin təchizatı':['Vehicle equipment','Оснащение автомобиля'],'Yürüş min':['Min mileage','Пробег от'],'Mühərrik min, L':['Engine min, L','Двигатель от, л'],'Mühərrik max, L':['Engine max, L','Двигатель до, л'],'Güc min, a.g.':['Min power, hp','Мощность от, л.с.'],'Güc max, a.g.':['Max power, hp','Мощность до, л.с.'],'Oturacaq min':['Min seats','Мест от'],'Oturacaq max':['Max seats','Мест до'],'Sahib sayı max':['Max owners','Владельцев до'],'Vəziyyət':['Condition','Состояние'],'Sürülmüş':['Used','С пробегом'],'Yeni':['New','Новый'],'Bazar mənşəyi':['Market origin','Рынок происхождения'],'Məkan':['Location','Местоположение'],'Yürüş ↑':['Mileage ↑','Пробег ↑'],'Hamısı':['All','Все'],'Seçin':['Select','Выберите'],
-    'Premium avtomobil bazarı':['Premium car marketplace','Премиум авторынок'],'Avtomobil bazarının ağıllı tərəfi.':['The smarter side of the car market.','Умная сторона авторынка.'],'Al, sat, müqayisə et, qiyməti analiz et və satıcı ilə birbaşa əlaqə saxla.':['Buy, sell, compare, analyze prices and contact the seller directly.','Покупайте, продавайте, сравнивайте, анализируйте цены и связывайтесь с продавцом напрямую.'],
-    'Bir toxunuşla filtr':['One-tap filters','Фильтры в одно касание'],'Premium və VIP elanlar ön sırada':['Premium and VIP ads come first','Premium и VIP объявления выше'],'WhatsApp əlaqəsi':['WhatsApp contact','Связь через WhatsApp'],'Sevimli':['Favorite','Избранное'],'Aktiv elan':['Active ads','Активные объявления']
-  };
-
-
-  const BRAND_BY_LANG = {
-    az:{name:'VelozaGo',tagline:'Premium avtomobil bazarı'},
-    en:{name:'VelozaGo',tagline:'Premium car marketplace'},
-    ru:{name:'VelozaGo',tagline:'Премиум авторынок'},
-    tr:{name:'VelozaGo',tagline:'Premium otomobil pazarı'},
-    ka:{name:'VelozaGo',tagline:'პრემიუმ ავტომობილების ბაზარი'}
-  };
-
-  const DOMAIN_TEXT = {
-    'Benzin':{en:'Petrol',ru:'Бензин',tr:'Benzin',ka:'ბენზინი'},'Dizel':{en:'Diesel',ru:'Дизель',tr:'Dizel',ka:'დიზელი'},'Qaz':{en:'Gas/LPG',ru:'Газ/LPG',tr:'LPG/Gaz',ka:'გაზი/LPG'},'Elektro':{en:'Electric',ru:'Электро',tr:'Elektrik',ka:'ელექტრო'},'Hibrid':{en:'Hybrid',ru:'Гибрид',tr:'Hibrit',ka:'ჰიბრიდი'},'Plug-in Hibrid':{en:'Plug-in hybrid',ru:'Plug-in гибрид',tr:'Plug-in hibrit',ka:'Plug-in ჰიბრიდი'},'Hidrogen':{en:'Hydrogen',ru:'Водород',tr:'Hidrojen',ka:'წყალბადი'},'Dizel-Hibrid':{en:'Diesel hybrid',ru:'Дизель-гибрид',tr:'Dizel hibrit',ka:'დიზელ-ჰიბრიდი'},
-    'Avtomat (AT)':{en:'Automatic (AT)',ru:'Автомат (AT)',tr:'Otomatik (AT)',ka:'ავტომატური (AT)'},'Avtomat (DHT)':{en:'Automatic (DHT)',ru:'Автомат (DHT)',tr:'Otomatik (DHT)',ka:'ავტომატური (DHT)'},'Avtomat (Robot)':{en:'Automated manual (Robot)',ru:'Робот',tr:'Robotik',ka:'რობოტი'},'Avtomat (Variator)':{en:'CVT',ru:'Вариатор',tr:'CVT',ka:'ვარიატორი'},'Avtomat (Reduktor)':{en:'Reducer / single-speed',ru:'Редуктор',tr:'Redüktör',ka:'რედუქტორი'},'Mexaniki (MT)':{en:'Manual (MT)',ru:'Механика (MT)',tr:'Manuel (MT)',ka:'მექანიკური (MT)'},
-    'Ön':{en:'Front-wheel drive',ru:'Передний',tr:'Önden çekiş',ka:'წინა ამძრავი'},'Arxa':{en:'Rear-wheel drive',ru:'Задний',tr:'Arkadan çekiş',ka:'უკანა ამძრავი'},'Tam':{en:'All-wheel drive',ru:'Полный',tr:'Dört çeker',ka:'სრული ამძრავი'},
-    'Video seçilməyib.':{en:'No video selected',ru:'Видео не выбрано',tr:'Video seçilmedi',ka:'ვიდეო არ არის არჩეული'},
-    'Mövcud video saxlanılır.':{en:'Existing video will be kept',ru:'Текущее видео будет сохранено',tr:'Mevcut video korunacak',ka:'არსებული ვიდეო შენარჩუნდება'},
-    'Elan üçün valyuta seçin.':{en:'Select a currency for the listing.',ru:'Выберите валюту объявления.',tr:'İlan için para birimi seçin.',ka:'აირჩიეთ განცხადების ვალუტა.'},
-    'Bu valyuta elan bazasında qəbul edilmədi.':{en:'The listing database rejected this currency.',ru:'База объявлений отклонила эту валюту.',tr:'İlan veritabanı bu para birimini kabul etmedi.',ka:'განცხადებების ბაზამ ეს ვალუტა არ მიიღო.'},
-    'Avtobus':{en:'Bus',ru:'Автобус',tr:'Otobüs',ka:'ავტობუსი'},'Avtokran':{en:'Mobile crane',ru:'Автокран',tr:'Mobil vinç',ka:'ავტოკრანი'},'Dartqı':{en:'Tractor unit',ru:'Тягач',tr:'Çekici',ka:'საწევარი'},'Fastbek':{en:'Fastback',ru:'Фастбек',tr:'Fastback',ka:'ფასტბეკი'},'Fayton':{en:'Phaeton',ru:'Фаэтон',tr:'Fayton',ka:'ფაეტონი'},'Furqon':{en:'Cargo van',ru:'Фургон',tr:'Panelvan',ka:'ფურგონი'},'Hetçbek (3 qapı)':{en:'Hatchback (3-door)',ru:'Хэтчбек (3 дв.)',tr:'Hatchback (3 kapı)',ka:'ჰეჩბეკი (3 კარი)'},'Hetçbek (4 qapı)':{en:'Hatchback (4-door)',ru:'Хэтчбек (4 дв.)',tr:'Hatchback (4 kapı)',ka:'ჰეჩბეკი (4 კარი)'},'Hetçbek (5 qapı)':{en:'Hatchback (5-door)',ru:'Хэтчбек (5 дв.)',tr:'Hatchback (5 kapı)',ka:'ჰეჩბეკი (5 კარი)'},'Kabriolet':{en:'Convertible',ru:'Кабриолет',tr:'Cabrio',ka:'კაბრიოლეტი'},'Karvan':{en:'Caravan',ru:'Караван',tr:'Karavan',ka:'ქარავანი'},'Kompakt-Van':{en:'Compact van',ru:'Компактвэн',tr:'Kompakt van',ka:'კომპაქტ-ვენი'},'Kupe':{en:'Coupe',ru:'Купе',tr:'Coupe',ka:'კუპე'},'Kvadrosikl':{en:'Quadricycle',ru:'Квадрицикл',tr:'Quadricycle',ka:'კვადროციკლი'},'Liftbek':{en:'Liftback',ru:'Лифтбек',tr:'Liftback',ka:'ლიფტბეკი'},'Limuzin':{en:'Limousine',ru:'Лимузин',tr:'Limuzin',ka:'ლიმუზინი'},'Mikroavtobus':{en:'Minibus',ru:'Микроавтобус',tr:'Minibüs',ka:'მიკროავტობუსი'},'Mikrovan':{en:'Microvan',ru:'Микровэн',tr:'Microvan',ka:'მიკროვენი'},'Minivan':{en:'Minivan',ru:'Минивэн',tr:'Minivan',ka:'მინივენი'},'Moped':{en:'Moped',ru:'Мопед',tr:'Moped',ka:'მოპედი'},'Motosiklet':{en:'Motorcycle',ru:'Мотоцикл',tr:'Motosiklet',ka:'მოტოციკლი'},'Offroader / SUV (3 qapı)':{en:'SUV (3-door)',ru:'Внедорожник / SUV (3 дв.)',tr:'SUV (3 kapı)',ka:'SUV (3 კარი)'},'Offroader / SUV (5 qapı)':{en:'SUV (5-door)',ru:'Внедорожник / SUV (5 дв.)',tr:'SUV (5 kapı)',ka:'SUV (5 კარი)'},'Offroader / SUV (açıq)':{en:'Open SUV',ru:'Открытый внедорожник',tr:'Açık SUV',ka:'ღია SUV'},'Pikap (bir yarım kabin)':{en:'Pickup (extended cab)',ru:'Пикап (полуторная кабина)',tr:'Pickup (uzatılmış kabin)',ka:'პიკაპი (გრძელი კაბინა)'},'Pikap (ikiqat kabin)':{en:'Pickup (double cab)',ru:'Пикап (двойная кабина)',tr:'Pickup (çift kabin)',ka:'პიკაპი (ორმაგი კაბინა)'},'Pikap (tək kabin)':{en:'Pickup (single cab)',ru:'Пикап (одинарная кабина)',tr:'Pickup (tek kabin)',ka:'პიკაპი (ერთი კაბინა)'},'Qolfkar':{en:'Golf cart',ru:'Гольф-кар',tr:'Golf aracı',ka:'გოლფ-ქარი'},'Rodster':{en:'Roadster',ru:'Родстер',tr:'Roadster',ka:'როდსტერი'},'Sedan':{en:'Sedan',ru:'Седан',tr:'Sedan',ka:'სედანი'},'Skuter':{en:'Scooter',ru:'Скутер',tr:'Scooter',ka:'სკუტერი'},'Spidster':{en:'Speedster',ru:'Спидстер',tr:'Speedster',ka:'სპიდსტერი'},'SUV Kupe':{en:'SUV Coupe',ru:'SUV Купе',tr:'SUV Coupe',ka:'SUV კუპე'},'Tarqa':{en:'Targa',ru:'Тарга',tr:'Targa',ka:'ტარგა'},'Trisikl':{en:'Tricycle',ru:'Трицикл',tr:'Tricycle',ka:'ტრიციკლი'},'Universal (3 qapı)':{en:'Wagon (3-door)',ru:'Универсал (3 дв.)',tr:'Station wagon (3 kapı)',ka:'უნივერსალი (3 კარი)'},'Universal (5 qapı)':{en:'Wagon (5-door)',ru:'Универсал (5 дв.)',tr:'Station wagon (5 kapı)',ka:'უნივერსალი (5 კარი)'},'Van':{en:'Van',ru:'Вэн',tr:'Van',ka:'ვენი'},'Yük maşını':{en:'Truck',ru:'Грузовик',tr:'Kamyon',ka:'სატვირთო'},'Digər':{en:'Other',ru:'Другое',tr:'Diğer',ka:'სხვა'}
-  };
-
-  /* Complete UI fallback map. Values not explicitly translated never leak Azerbaijani
-     into non-AZ locales: EN is the final safe fallback. */
-  const FULL_TEXT = {
-    'VelozaGo SMART MARKETPLACE':{en:'VelozaGo SMART MARKETPLACE',ru:'VelozaGo УМНЫЙ АВТОРЫНОК',tr:'VelozaGo AKILLI OTOMOBİL PAZARI',ka:'VelozaGo ჭკვიანი ავტობაზარი'},
-    'Pulsuz ağıllı axtarış':{en:'Free smart search',ru:'Бесплатный умный поиск',tr:'Ücretsiz akıllı arama',ka:'უფასო ჭკვიანი ძებნა'},
-    'Elan yerləşdir':{en:'Post ad',ru:'Подать объявление',tr:'İlan ver',ka:'განცხადების დამატება'},
-    'Avtomobil tap':{en:'Find a car',ru:'Найти авто',tr:'Araç bul',ka:'ავტომობილის პოვნა'},
-    'Markalar':{en:'Makes',ru:'Марки',tr:'Markalar',ka:'ბრენდები'},
-    'Bir toxunuşla filtr':{en:'One-tap filters',ru:'Фильтр в одно касание',tr:'Tek dokunuşla filtre',ka:'ერთი შეხებით ფილტრი'},
-    'Məkan':{en:'Location',ru:'Местоположение',tr:'Konum',ka:'მდებარეობა'},
-    'Qiymət və il':{en:'Price and year',ru:'Цена и год',tr:'Fiyat ve yıl',ka:'ფასი და წელი'},
-    'Texniki göstəricilər':{en:'Technical specifications',ru:'Технические характеристики',tr:'Teknik özellikler',ka:'ტექნიკური მახასიათებლები'},
-    'Əlavə şərtlər':{en:'Additional conditions',ru:'Дополнительные условия',tr:'Ek koşullar',ka:'დამატებითი პირობები'},
-    'Avtomobilin təchizatı':{en:'Vehicle equipment',ru:'Оснащение автомобиля',tr:'Araç donanımı',ka:'ავტომობილის აღჭურვილობა'},
-    'Premium və VIP elanlar ön sırada':{en:'Premium and VIP ads come first',ru:'Premium и VIP объявления показываются первыми',tr:'Premium ve VIP ilanlar önce gösterilir',ka:'Premium და VIP განცხადებები პირველ რიგში ჩანს'},
-    'Aktiv elan':{en:'Active ads',ru:'Активные объявления',tr:'Aktif ilanlar',ka:'აქტიური განცხადებები'},
-    'Sevimli':{en:'Favorites',ru:'Избранное',tr:'Favoriler',ka:'რჩეულები'},
-    'WhatsApp əlaqəsi':{en:'WhatsApp contact',ru:'Связь через WhatsApp',tr:'WhatsApp iletişimi',ka:'WhatsApp კავშირი'},
-    'Ölkə':{en:'Country',ru:'Страна',tr:'Ülke',ka:'ქვეყანა'},'Ölkə *':{en:'Country *',ru:'Страна *',tr:'Ülke *',ka:'ქვეყანა *'},
-    'Region / Ştat':{en:'Region / State',ru:'Регион / Штат',tr:'Bölge / Eyalet',ka:'რეგიონი / შტატი'},
-    'Rayon / Bölgə':{en:'District / Area',ru:'Район / Округ',tr:'İlçe / Bölge',ka:'რაიონი / ზონა'},
-    'Hamısı':{en:'All',ru:'Все',tr:'Tümü',ka:'ყველა'},'Seçin':{en:'Select',ru:'Выберите',tr:'Seçin',ka:'აირჩიეთ'},
-    'Qiymət min':{en:'Min price',ru:'Цена от',tr:'Min fiyat',ka:'მინ. ფასი'},'Qiymət max':{en:'Max price',ru:'Цена до',tr:'Maks fiyat',ka:'მაქს. ფასი'},
-    'İl min':{en:'Year from',ru:'Год от',tr:'Min yıl',ka:'წლიდან'},'İl max':{en:'Year to',ru:'Год до',tr:'Maks yıl',ka:'წლამდე'},
-    'Vəziyyət':{en:'Condition',ru:'Состояние',tr:'Durum',ka:'მდგომარეობა'},'Yeni':{en:'New',ru:'Новый',tr:'Yeni',ka:'ახალი'},'Sürülmüş':{en:'Used',ru:'С пробегом',tr:'İkinci el',ka:'მეორადი'},
-    'Yürüş min':{en:'Min mileage',ru:'Пробег от',tr:'Min km',ka:'მინ. გარბენი'},'Yürüş max':{en:'Max mileage',ru:'Пробег до',tr:'Maks km',ka:'მაქს. გარბენი'},
-    'Mühərrik min, L':{en:'Engine min, L',ru:'Двигатель от, л',tr:'Motor min, L',ka:'ძრავი მინ, ლ'},'Mühərrik max, L':{en:'Engine max, L',ru:'Двигатель до, л',tr:'Motor maks, L',ka:'ძრავი მაქს, ლ'},
-    'Güc min, a.g.':{en:'Min power, hp',ru:'Мощность от, л.с.',tr:'Min güç, bg',ka:'მინ. სიმძლავრე, ცხ.ძ.'},'Güc max, a.g.':{en:'Max power, hp',ru:'Мощность до, л.с.',tr:'Maks güç, bg',ka:'მაქს. სიმძლავრე, ცხ.ძ.'},
-    'Oturacaq min':{en:'Min seats',ru:'Мест от',tr:'Min koltuk',ka:'მინ. ადგილი'},'Oturacaq max':{en:'Max seats',ru:'Мест до',tr:'Maks koltuk',ka:'მაქს. ადგილი'},'Sahib sayı max':{en:'Max owners',ru:'Владельцев до',tr:'Maks sahip',ka:'მაქს. მფლობელი'},
-    'Sırala':{en:'Sort',ru:'Сортировка',tr:'Sırala',ka:'დალაგება'},'Ən yeni':{en:'Newest',ru:'Сначала новые',tr:'En yeni',ka:'უახლესი'},
-    'Sıfırla':{en:'Reset',ru:'Сбросить',tr:'Sıfırla',ka:'გასუფთავება'},
-    'Yürüş ↑':{en:'Mileage ↑',ru:'Пробег ↑',tr:'Kilometre ↑',ka:'გარბენი ↑'},
-    'Avtomobil elanı yerləşdir':{en:'Post a vehicle ad',ru:'Разместить объявление',tr:'Araç ilanı ver',ka:'ავტომობილის განცხადების დამატება'},
-    'Məlumatları dəqiq doldurun. Yeni elan əvvəlcə moderasiyaya göndərilir.':{en:'Enter accurate information. New ads are reviewed before publication.',ru:'Заполните данные точно. Новое объявление сначала проходит модерацию.',tr:'Bilgileri doğru doldurun. Yeni ilan önce moderasyona gönderilir.',ka:'შეავსეთ მონაცემები ზუსტად. ახალი განცხადება ჯერ მოდერაციას გაივლის.'},
-    'Əsas məlumatlar':{en:'Main details',ru:'Основные данные',tr:'Temel bilgiler',ka:'ძირითადი ინფორმაცია'},
-    'Marka *':{en:'Make *',ru:'Марка *',tr:'Marka *',ka:'ბრენდი *'},'Model *':{en:'Model *',ru:'Модель *',tr:'Model *',ka:'მოდელი *'},
-    'Nəsil':{en:'Generation',ru:'Поколение',tr:'Nesil',ka:'თაობა'},'Komplektasiya':{en:'Trim',ru:'Комплектация',tr:'Donanım paketi',ka:'კომპლექტაცია'},
-    'Buraxılış ili *':{en:'Year *',ru:'Год выпуска *',tr:'Model yılı *',ka:'გამოშვების წელი *'},'Qiymət *':{en:'Price *',ru:'Цена *',tr:'Fiyat *',ka:'ფასი *'},'Valyuta':{en:'Currency',ru:'Валюта',tr:'Para birimi',ka:'ვალუტა'},
-    'Texniki məlumatlar':{en:'Technical details',ru:'Технические данные',tr:'Teknik bilgiler',ka:'ტექნიკური ინფორმაცია'},
-    'Ban növü':{en:'Body type',ru:'Кузов',tr:'Kasa tipi',ka:'ძარის ტიპი'},'Rəng':{en:'Color',ru:'Цвет',tr:'Renk',ka:'ფერი'},'Yanacaq':{en:'Fuel',ru:'Топливо',tr:'Yakıt',ka:'საწვავი'},'Sürətlər qutusu':{en:'Transmission',ru:'Коробка передач',tr:'Şanzıman',ka:'გადაცემათა კოლოფი'},'Ötürücü':{en:'Drive',ru:'Привод',tr:'Çekiş',ka:'ამძრავი'},
-    'Mühərrik, L':{en:'Engine, L',ru:'Двигатель, л',tr:'Motor, L',ka:'ძრავი, ლ'},'Güc, a.g.':{en:'Power, hp',ru:'Мощность, л.с.',tr:'Güç, bg',ka:'სიმძლავრე, ცხ.ძ.'},'Yürüş, km *':{en:'Mileage, km *',ru:'Пробег, км *',tr:'Kilometre, km *',ka:'გარბენი, კმ *'},
-    'Oturacaq sayı':{en:'Seats',ru:'Количество мест',tr:'Koltuk sayısı',ka:'ადგილების რაოდენობა'},'Sahib sayı':{en:'Owners',ru:'Количество владельцев',tr:'Sahip sayısı',ka:'მფლობელების რაოდენობა'},'Bazar mənşəyi':{en:'Market origin',ru:'Рынок происхождения',tr:'Pazar menşei',ka:'ბაზრის წარმომავლობა'},
-    'Yeni avtomobil':{en:'New vehicle',ru:'Новый автомобиль',tr:'Sıfır araç',ka:'ახალი ავტომობილი'},'Kredit mümkündür':{en:'Credit available',ru:'Возможен кредит',tr:'Kredi mümkün',ka:'კრედიტი შესაძლებელია'},'Barter mümkündür':{en:'Trade-in available',ru:'Возможен обмен',tr:'Takas mümkün',ka:'გაცვლა შესაძლებელია'},'Vuruğu var':{en:'Has accident damage',ru:'Есть повреждения',tr:'Hasar kaydı var',ka:'აქვს ავარიული დაზიანება'},'Rənglənib':{en:'Repainted',ru:'Красился',tr:'Boyalı',ka:'შეღებილია'},
-    'Təchizat':{en:'Equipment',ru:'Оснащение',tr:'Donanım',ka:'აღჭურვილობა'},'Şəkillər':{en:'Photos',ru:'Фотографии',tr:'Fotoğraflar',ka:'ფოტოები'},
-    'Minimum 3, maksimum 15 şəkil. Hər fayl maksimum 10 MB.':{en:'Minimum 3, maximum 15 photos. Images are optimized before upload.',ru:'Минимум 3, максимум 15 фото. Изображения оптимизируются перед загрузкой.',tr:'En az 3, en fazla 15 fotoğraf. Görseller yüklemeden önce optimize edilir.',ka:'მინიმუმ 3, მაქსიმუმ 15 ფოტო. სურათები ატვირთვამდე ოპტიმიზდება.'},
-    'Satıcı və açıqlama':{en:'Seller and description',ru:'Продавец и описание',tr:'Satıcı ve açıklama',ka:'გამყიდველი და აღწერა'},'Telefon *':{en:'Phone *',ru:'Телефон *',tr:'Telefon *',ka:'ტელეფონი *'},'WhatsApp nömrəsi':{en:'WhatsApp number',ru:'Номер WhatsApp',tr:'WhatsApp numarası',ka:'WhatsApp ნომერი'},'Açıqlama':{en:'Description',ru:'Описание',tr:'Açıklama',ka:'აღწერა'},'Moderasiyaya göndər':{en:'Send for review',ru:'Отправить на модерацию',tr:'Moderasyona gönder',ka:'მოდერაციაზე გაგზავნა'},
-    'Avtomobilin vəziyyəti, servis tarixi və digər vacib məlumatları yazın.':{en:'Describe the vehicle condition, service history and other important information.',ru:'Опишите состояние автомобиля, историю обслуживания и другие важные сведения.',tr:'Aracın durumunu, servis geçmişini ve diğer önemli bilgileri yazın.',ka:'აღწერეთ ავტომობილის მდგომარეობა, სერვისის ისტორია და სხვა მნიშვნელოვანი ინფორმაცია.'},
-    'Mesajlar':{en:'Messages',ru:'Сообщения',tr:'Mesajlar',ka:'შეტყობინებები'},'Satıcı və alıcı arasında real-time yazışma.':{en:'Real-time chat between buyer and seller.',ru:'Чат в реальном времени между покупателем и продавцом.',tr:'Alıcı ve satıcı arasında gerçek zamanlı mesajlaşma.',ka:'რეალურ დროში ჩატი მყიდველსა და გამყიდველს შორის.'},'Söhbət':{en:'Conversation',ru:'Диалог',tr:'Sohbet',ka:'საუბარი'},'VelozaGo mesajlaşma':{en:'VelozaGo messaging',ru:'Чат VelozaGo',tr:'VelozaGo mesajlaşma',ka:'VelozaGo მიმოწერა'},
-    'Sevimlilər':{en:'Favorites',ru:'Избранное',tr:'Favoriler',ka:'რჩეულები'},'Bəyəndiyiniz avtomobillər və qiymət endirimi bildirişləri.':{en:'Cars you liked and price-drop alerts.',ru:'Избранные авто и уведомления о снижении цены.',tr:'Beğendiğiniz araçlar ve fiyat düşüş bildirimleri.',ka:'რჩეული ავტომობილები და ფასის შემცირების შეტყობინებები.'},
-    'Müqayisə':{en:'Compare',ru:'Сравнить',tr:'Karşılaştır',ka:'შედარება'},'Avtomobilləri müqayisə et':{en:'Compare vehicles',ru:'Сравнить автомобили',tr:'Araçları karşılaştır',ka:'ავტომობილების შედარება'},'Maksimum 4 elanı yan-yana müqayisə edin.':{en:'Compare up to 4 ads side by side.',ru:'Сравнивайте до 4 объявлений рядом.',tr:'En fazla 4 ilanı yan yana karşılaştırın.',ka:'შეადარეთ მაქსიმუმ 4 განცხადება გვერდიგვერდ.'},'Elan seç':{en:'Select ad',ru:'Выберите объявление',tr:'İlan seç',ka:'აირჩიეთ განცხადება'},
-    'Profil məlumatları':{en:'Profile details',ru:'Данные профиля',tr:'Profil bilgileri',ka:'პროფილის მონაცემები'},'Mənim elanlarım':{en:'My ads',ru:'Мои объявления',tr:'İlanlarım',ka:'ჩემი განცხადებები'},'Ödəniş sorğuları':{en:'Payment requests',ru:'Заявки на оплату',tr:'Ödeme talepleri',ka:'გადახდის მოთხოვნები'},'Bildirişlər':{en:'Notifications',ru:'Уведомления',tr:'Bildirimler',ka:'შეტყობინებები'},'Etibar':{en:'Trust',ru:'Доверие',tr:'Güven',ka:'ნდობა'},
-    'Ad':{en:'Name',ru:'Имя',tr:'Ad',ka:'სახელი'},'Soyad':{en:'Surname',ru:'Фамилия',tr:'Soyad',ka:'გვარი'},'Telefon':{en:'Phone',ru:'Телефон',tr:'Telefon',ka:'ტელეფონი'},'Ünvan':{en:'Address',ru:'Адрес',tr:'Adres',ka:'მისამართი'},'Haqqında':{en:'About',ru:'О себе',tr:'Hakkında',ka:'შესახებ'},'Yadda saxla':{en:'Save',ru:'Сохранить',tr:'Kaydet',ka:'შენახვა'},'Çıxış':{en:'Sign out',ru:'Выйти',tr:'Çıkış',ka:'გასვლა'},'Yeni elan':{en:'New ad',ru:'Новое объявление',tr:'Yeni ilan',ka:'ახალი განცხადება'},
-    'VelozaGo hesabı':{en:'VelozaGo account',ru:'Аккаунт VelozaGo',tr:'VelozaGo hesabı',ka:'VelozaGo ანგარიში'},'Elan, mesaj, sevimlilər və premium xidmətlər bir hesabda.':{en:'Ads, messages, favorites and premium services in one account.',ru:'Объявления, сообщения, избранное и премиум-услуги в одном аккаунте.',tr:'İlanlar, mesajlar, favoriler ve premium hizmetler tek hesapta.',ka:'განცხადებები, შეტყობინებები, რჩეულები და პრემიუმ სერვისები ერთ ანგარიშში.'},
-    'Giriş':{en:'Sign in',ru:'Вход',tr:'Giriş',ka:'შესვლა'},'Qeydiyyat':{en:'Register',ru:'Регистрация',tr:'Kayıt',ka:'რეგისტრაცია'},'Email':{en:'Email',ru:'Email',tr:'E-posta',ka:'ელფოსტა'},'Şifrə':{en:'Password',ru:'Пароль',tr:'Şifre',ka:'პაროლი'},'Şifrə təkrar':{en:'Repeat password',ru:'Повторите пароль',tr:'Şifre tekrar',ka:'გაიმეორეთ პაროლი'},'Giriş et':{en:'Sign in',ru:'Войти',tr:'Giriş yap',ka:'შესვლა'},'Hesab yarat':{en:'Create account',ru:'Создать аккаунт',tr:'Hesap oluştur',ka:'ანგარიშის შექმნა'},'Şifrəni unutmusunuz?':{en:'Forgot password?',ru:'Забыли пароль?',tr:'Şifrenizi mi unuttunuz?',ka:'დაგავიწყდათ პაროლი?'},'Əsas səhifə':{en:'Home',ru:'Главная',tr:'Ana sayfa',ka:'მთავარი'},
-    'Şifrəni yenilə':{en:'Reset password',ru:'Сбросить пароль',tr:'Şifreyi yenile',ka:'პაროლის აღდგენა'},'Hesabınıza yenidən giriş üçün təhlükəsiz link alın.':{en:'Get a secure link to regain access to your account.',ru:'Получите безопасную ссылку для восстановления доступа.',tr:'Hesabınıza yeniden erişmek için güvenli bağlantı alın.',ka:'მიიღეთ უსაფრთხო ბმული ანგარიშზე წვდომის აღსადგენად.'},'Link göndər':{en:'Send link',ru:'Отправить ссылку',tr:'Bağlantı gönder',ka:'ბმულის გაგზავნა'},'Yeni şifrə':{en:'New password',ru:'Новый пароль',tr:'Yeni şifre',ka:'ახალი პაროლი'},'Təkrar':{en:'Repeat',ru:'Повторите',tr:'Tekrar',ka:'გაიმეორეთ'},'Şifrəni dəyiş':{en:'Change password',ru:'Изменить пароль',tr:'Şifreyi değiştir',ka:'პაროლის შეცვლა'},'Giriş səhifəsinə qayıt':{en:'Back to sign in',ru:'Вернуться ко входу',tr:'Girişe dön',ka:'შესვლაზე დაბრუნება'},
-    '24 saatlıq Avto Hekayə':{en:'24-hour Auto Story',ru:'Авто-история на 24 часа',tr:'24 saatlik Oto Hikaye',ka:'24-საათიანი ავტო ისტორია'},'Instagram/WhatsApp status tipli premium vitrin. Admin ödənişi təsdiqləyəndən sonra 24 saat aktiv qalır.':{en:'Premium Instagram/WhatsApp-style showcase. It stays active for 24 hours after payment approval.',ru:'Премиум-витрина в стиле Instagram/WhatsApp. Активна 24 часа после подтверждения оплаты.',tr:'Instagram/WhatsApp tarzı premium vitrin. Ödeme onayından sonra 24 saat aktif kalır.',ka:'Instagram/WhatsApp-ის სტილის პრემიუმ ვიტრინა. გადახდის დადასტურების შემდეგ 24 საათი აქტიურია.'},
-    'Şəkil və ya video *':{en:'Photo or video *',ru:'Фото или видео *',tr:'Fotoğraf veya video *',ka:'ფოტო ან ვიდეო *'},'Elana bağla':{en:'Link to an ad',ru:'Привязать к объявлению',tr:'İlana bağla',ka:'განცხადებასთან დაკავშირება'},'Elana bağlama':{en:'Do not link',ru:'Не привязывать',tr:'İlana bağlama',ka:'არ დააკავშირო'},'Qısa mətn':{en:'Short text',ru:'Короткий текст',tr:'Kısa metin',ka:'მოკლე ტექსტი'},'Aktivləşdirmə':{en:'Activation',ru:'Активация',tr:'Aktivasyon',ka:'აქტივაცია'},'İlk mərhələdə manual təsdiq':{en:'Manual approval at the first stage',ru:'На первом этапе ручное подтверждение',tr:'İlk aşamada manuel onay',ka:'პირველ ეტაპზე ხელით დადასტურება'},'Ödəniş üsulu':{en:'Payment method',ru:'Способ оплаты',tr:'Ödeme yöntemi',ka:'გადახდის მეთოდი'},'Kartdan karta':{en:'Card transfer',ru:'Перевод на карту',tr:'Karta havale',ka:'ბარათზე გადარიცხვა'},'Digər/manual':{en:'Other/manual',ru:'Другое/вручную',tr:'Diğer/manuel',ka:'სხვა/ხელით'},'Ödəniş qeydi':{en:'Payment note',ru:'Комментарий к оплате',tr:'Ödeme notu',ka:'გადახდის შენიშვნა'},'Hekayə sorğusu göndər':{en:'Submit story request',ru:'Отправить заявку на историю',tr:'Hikaye talebi gönder',ka:'ისტორიის მოთხოვნის გაგზავნა'},
-    'Yüklənir...':{en:'Loading...',ru:'Загрузка...',tr:'Yükleniyor...',ka:'იტვირთება...'},'Elan yüklənir...':{en:'Loading ad...',ru:'Объявление загружается...',tr:'İlan yükleniyor...',ka:'განცხადება იტვირთება...'},
-    'Mesaj yoxdur.':{en:'No messages.',ru:'Сообщений нет.',tr:'Mesaj yok.',ka:'შეტყობინებები არ არის.'},'İstifadəçi':{en:'User',ru:'Пользователь',tr:'Kullanıcı',ka:'მომხმარებელი'},
-    'Satıldı':{en:'Sold',ru:'Продано',tr:'Satıldı',ka:'გაყიდულია'},'Sil':{en:'Delete',ru:'Удалить',tr:'Sil',ka:'წაშლა'},'baxış':{en:'views',ru:'просмотров',tr:'görüntüleme',ka:'ნახვა'},
-    'Tətbiqi yüklə':{en:'Install app',ru:'Установить приложение',tr:'Uygulamayı yükle',ka:'აპის დაყენება'},'VelozaGo-nu telefona tətbiq kimi əlavə edin.':{en:'Add VelozaGo to your phone as an app.',ru:'Добавьте VelozaGo на телефон как приложение.',tr:'VelozaGo uygulamasını telefonunuza ekleyin.',ka:'დაამატეთ VelozaGo ტელეფონში აპის სახით.'},
-    'Premium avtomobil bazarı':{en:'Premium car marketplace',ru:'Премиум авторынок',tr:'Premium otomobil pazarı',ka:'პრემიუმ ავტომობილების ბაზარი'},
-    'Avtomobil bazarının ağıllı tərəfi.':{en:'The smarter side of the car market.',ru:'Умная сторона авторынка.',tr:'Otomobil pazarının akıllı tarafı.',ka:'ავტობაზრის ჭკვიანი მხარე.'},
-    'Al, sat, müqayisə et, qiyməti analiz et və satıcı ilə birbaşa əlaqə saxla.':{en:'Buy, sell, compare, analyze prices and contact the seller directly.',ru:'Покупайте, продавайте, сравнивайте, анализируйте цены и связывайтесь с продавцом напрямую.',tr:'Al, sat, karşılaştır, fiyatı analiz et ve satıcıyla doğrudan iletişime geç.',ka:'იყიდეთ, გაყიდეთ, შეადარეთ, გააანალიზეთ ფასი და პირდაპირ დაუკავშირდით გამყიდველს.'}
-  };
-
-
-  Object.assign(FULL_TEXT, {
-    'Sevimlilərdən çıxarıldı':{en:'Removed from favorites.',ru:'Удалено из избранного.',tr:'Favorilerden çıkarıldı.',ka:'რჩეულებიდან წაიშალა.'},
-    'Sevimlilərə əlavə edildi':{en:'Added to favorites.',ru:'Добавлено в избранное.',tr:'Favorilere eklendi.',ka:'რჩეულებში დაემატა.'},
-    'Maksimum 4 avtomobil müqayisə oluna bilər.':{en:'You can compare up to 4 vehicles.',ru:'Можно сравнить максимум 4 автомобиля.',tr:'En fazla 4 araç karşılaştırılabilir.',ka:'შესაძლებელია მაქსიმუმ 4 ავტომობილის შედარება.'},
-    'Müqayisəyə əlavə edildi':{en:'Added to comparison.',ru:'Добавлено к сравнению.',tr:'Karşılaştırmaya eklendi.',ka:'შედარებაში დაემატა.'},
-    'Müqayisədən çıxarıldı':{en:'Removed from comparison.',ru:'Удалено из сравнения.',tr:'Karşılaştırmadan çıkarıldı.',ka:'შედარებიდან წაიშალა.'},
-    'Bu brauzerdə səsli axtarış dəstəklənmir':{en:'Voice search is not supported in this browser.',ru:'Голосовой поиск не поддерживается в этом браузере.',tr:'Bu tarayıcı sesli aramayı desteklemiyor.',ka:'ამ ბრაუზერში ხმოვანი ძებნა არ არის მხარდაჭერილი.'},
-    'Səs tanınmadı. Yenidən cəhd edin.':{en:'Voice was not recognized. Try again.',ru:'Речь не распознана. Попробуйте снова.',tr:'Ses algılanamadı. Tekrar deneyin.',ka:'ხმა ვერ ამოიცნო. სცადეთ თავიდან.'},
-    'Elan tapılmadı.':{en:'Ad not found.',ru:'Объявление не найдено.',tr:'İlan bulunamadı.',ka:'განცხადება ვერ მოიძებნა.'},
-    'Satıcı':{en:'Seller',ru:'Продавец',tr:'Satıcı',ka:'გამყიდველი'},
-    'Şəxsi satıcı':{en:'Private seller',ru:'Частный продавец',tr:'Bireysel satıcı',ka:'კერძო გამყიდველი'},
-    'Açıqlama əlavə edilməyib.':{en:'No description added.',ru:'Описание не добавлено.',tr:'Açıklama eklenmemiş.',ka:'აღწერა არ არის დამატებული.'},
-    'Mesaj yaz':{en:'Message',ru:'Написать',tr:'Mesaj yaz',ka:'მიწერა'},
-    'Təhlükəsiz alış':{en:'Safe purchase',ru:'Безопасная покупка',tr:'Güvenli alışveriş',ka:'უსაფრთხო შეძენა'},
-    'Link kopyalandı.':{en:'Link copied.',ru:'Ссылка скопирована.',tr:'Bağlantı kopyalandı.',ka:'ბმული დაკოპირდა.'},
-    'Şəkillər yüklənir...':{en:'Uploading photos...',ru:'Загрузка фотографий...',tr:'Fotoğraflar yükleniyor...',ka:'ფოტოები იტვირთება...'},
-    'Minimum 3 avtomobil şəkli əlavə edin.':{en:'Add at least 3 vehicle photos.',ru:'Добавьте минимум 3 фотографии автомобиля.',tr:'En az 3 araç fotoğrafı ekleyin.',ka:'დაამატეთ ავტომობილის მინიმუმ 3 ფოტო.'},
-    'Vacib sahələri doldurun.':{en:'Fill in the required fields.',ru:'Заполните обязательные поля.',tr:'Zorunlu alanları doldurun.',ka:'შეავსეთ სავალდებულო ველები.'},
-    'Bu ölkə/valyuta bazarda aktiv deyil.':{en:'This country/currency is not available in the marketplace.',ru:'Эта страна/валюта недоступна на площадке.',tr:'Bu ülke/para birimi pazarda kullanılamıyor.',ka:'ეს ქვეყანა/ვალუტა ბაზარზე ხელმისაწვდომი არ არის.'},
-    'Elan moderasiyaya göndərildi.':{en:'Ad sent for review.',ru:'Объявление отправлено на модерацию.',tr:'İlan moderasyona gönderildi.',ka:'განცხადება გაიგზავნა მოდერაციაზე.'},
-    'Elan yaradıldı və admin yoxlamasına göndərildi.':{en:'Ad created and sent for admin review.',ru:'Объявление создано и отправлено администратору на проверку.',tr:'İlan oluşturuldu ve yönetici incelemesine gönderildi.',ka:'განცხადება შეიქმნა და ადმინისტრატორის შემოწმებაზე გაიგზავნა.'},
-    'Şəkil və ya video seçin.':{en:'Select a photo or video.',ru:'Выберите фото или видео.',tr:'Fotoğraf veya video seçin.',ka:'აირჩიეთ ფოტო ან ვიდეო.'},
-    'Video maksimum 30 MB ola bilər.':{en:'Video can be up to 30 MB.',ru:'Размер видео — не более 30 МБ.',tr:'Video en fazla 30 MB olabilir.',ka:'ვიდეო მაქსიმუმ 30 მბ შეიძლება იყოს.'},
-    'Hekayə yaradıldı. Ödəniş sorğusu admin təsdiqini gözləyir.':{en:'Story created. The payment request is awaiting admin approval.',ru:'История создана. Заявка на оплату ожидает подтверждения администратора.',tr:'Hikaye oluşturuldu. Ödeme talebi yönetici onayını bekliyor.',ka:'ისტორია შეიქმნა. გადახდის მოთხოვნა ადმინისტრატორის დადასტურებას ელოდება.'},
-    'Admin ödənişi təsdiqlədikdən sonra hekayə 24 saatlıq aktiv olacaq.':{en:'The story will be active for 24 hours after admin approves the payment.',ru:'История будет активна 24 часа после подтверждения оплаты администратором.',tr:'Yönetici ödemeyi onayladıktan sonra hikaye 24 saat aktif olacaktır.',ka:'ადმინისტრატორის მიერ გადახდის დადასტურების შემდეგ ისტორია 24 საათით გააქტიურდება.'},
-    'Profil yeniləndi.':{en:'Profile updated.',ru:'Профиль обновлён.',tr:'Profil güncellendi.',ka:'პროფილი განახლდა.'},
-    'Profil şəkli yeniləndi.':{en:'Profile photo updated.',ru:'Фото профиля обновлено.',tr:'Profil fotoğrafı güncellendi.',ka:'პროფილის ფოტო განახლდა.'},
-    'Hələ elan yerləşdirməmisiniz.':{en:'You have not posted any ads yet.',ru:'У вас пока нет объявлений.',tr:'Henüz ilan vermediniz.',ka:'ჯერ განცხადება არ დაგიმატებიათ.'},
-    'Giriş edilir...':{en:'Signing in...',ru:'Выполняется вход...',tr:'Giriş yapılıyor...',ka:'მიმდინარეობს შესვლა...'},
-    'Şifrələr eyni deyil.':{en:'Passwords do not match.',ru:'Пароли не совпадают.',tr:'Şifreler eşleşmiyor.',ka:'პაროლები არ ემთხვევა.'},
-    'Qeydiyyat tamamlandı.':{en:'Registration completed.',ru:'Регистрация завершена.',tr:'Kayıt tamamlandı.',ka:'რეგისტრაცია დასრულდა.'},
-    'Email ünvanınıza təsdiq linki göndərildi.':{en:'A confirmation link was sent to your email.',ru:'Ссылка для подтверждения отправлена на ваш email.',tr:'E-posta adresinize doğrulama bağlantısı gönderildi.',ka:'დადასტურების ბმული გაიგზავნა თქვენს ელფოსტაზე.'},
-    'Bəli':{en:'Yes',ru:'Да',tr:'Evet',ka:'დიახ'},'Xeyr':{en:'No',ru:'Нет',tr:'Hayır',ka:'არა'},
-    'Gözlənilməz xəta baş verdi.':{en:'An unexpected error occurred.',ru:'Произошла непредвиденная ошибка.',tr:'Beklenmeyen bir hata oluştu.',ka:'მოხდა მოულოდნელი შეცდომა.'},
-    'Axtarış':{en:'Search',ru:'Поиск',tr:'Arama',ka:'ძებნა'},
-    'Axtar':{en:'Search',ru:'Найти',tr:'Ara',ka:'ძებნა'},
-    'Ətraflı filtr':{en:'Advanced filters',ru:'Расширенные фильтры',tr:'Gelişmiş filtreler',ka:'გაფართოებული ფილტრები'},
-    'Filtri aç':{en:'Open filters',ru:'Открыть фильтры',tr:'Filtreleri aç',ka:'ფილტრების გახსნა'},
-    'Filtri bağla':{en:'Close filters',ru:'Закрыть фильтры',tr:'Filtreleri kapat',ka:'ფილტრების დახურვა'}
-  });
-
-
-  Object.assign(FULL_TEXT, {
-    'Avtomobilləri müqayisə et':{en:'Compare vehicles',ru:'Сравнить автомобили',tr:'Araçları karşılaştır',ka:'ავტომობილების შედარება'},
-    'Maksimum 4 elanı yan-yana müqayisə edin.':{en:'Compare up to 4 ads side by side.',ru:'Сравнивайте до 4 объявлений рядом.',tr:'En fazla 4 ilanı yan yana karşılaştırın.',ka:'შეადარეთ მაქსიმუმ 4 განცხადება გვერდიგვერდ.'},
-    'Elan seç':{en:'Choose ad',ru:'Выберите объявление',tr:'İlan seç',ka:'აირჩიეთ განცხადება'},
-    'Müqayisə üçün elan kartlarında “Müqayisə” düyməsinə toxunun.':{en:'Tap “Compare” on listing cards to add vehicles.',ru:'Нажмите «Сравнить» на карточках объявлений.',tr:'Araç eklemek için ilan kartındaki “Karşılaştır” düğmesine dokunun.',ka:'ავტომობილის დასამატებლად განცხადების ბარათზე დააჭირეთ „შედარებას“.'},
-    'Mesaj yoxdur.':{en:'No messages.',ru:'Сообщений нет.',tr:'Mesaj yok.',ka:'შეტყობინებები არ არის.'},
-    'Mesaj yazın...':{en:'Write a message...',ru:'Напишите сообщение...',tr:'Mesaj yazın...',ka:'დაწერეთ შეტყობინება...'},
-    'Söhbət':{en:'Conversation',ru:'Диалог',tr:'Sohbet',ka:'საუბარი'},
-    'VelozaGo mesajlaşma':{en:'VelozaGo messaging',ru:'Чат VelozaGo',tr:'VelozaGo mesajlaşma',ka:'VelozaGo მიმოწერა'},
-    'Şəhər':{en:'City',ru:'Город',tr:'Şehir',ka:'ქალაქი'},'Ünvan':{en:'Address',ru:'Адрес',tr:'Adres',ka:'მისამართი'},
-    'Haqqında':{en:'About',ru:'О себе',tr:'Hakkında',ka:'შესახებ'},'Etibar':{en:'Trust',ru:'Доверие',tr:'Güven',ka:'ნდობა'},
-    'Profil məlumatları':{en:'Profile information',ru:'Данные профиля',tr:'Profil bilgileri',ka:'პროფილის ინფორმაცია'},
-    'Mənim elanlarım':{en:'My listings',ru:'Мои объявления',tr:'İlanlarım',ka:'ჩემი განცხადებები'},
-    'Yeni elan':{en:'New ad',ru:'Новое объявление',tr:'Yeni ilan',ka:'ახალი განცხადება'},
-    'Ödəniş sorğuları':{en:'Payment requests',ru:'Запросы на оплату',tr:'Ödeme talepleri',ka:'გადახდის მოთხოვნები'},
-    'Bildirişlər':{en:'Notifications',ru:'Уведомления',tr:'Bildirimler',ka:'შეტყობინებები'},
-    'Ödəniş sorğusu yoxdur.':{en:'No payment requests.',ru:'Нет запросов на оплату.',tr:'Ödeme talebi yok.',ka:'გადახდის მოთხოვნა არ არის.'},
-    'Yeni bildiriş yoxdur.':{en:'No new notifications.',ru:'Новых уведомлений нет.',tr:'Yeni bildirim yok.',ka:'ახალი შეტყობინება არ არის.'},
-    'Telefon':{en:'Phone',ru:'Телефон',tr:'Telefon',ka:'ტელეფონი'},'Soyad':{en:'Surname',ru:'Фамилия',tr:'Soyad',ka:'გვარი'},'Ad':{en:'Name',ru:'Имя',tr:'Ad',ka:'სახელი'},
-    'Avtomobil elanı yerləşdir':{en:'Post a vehicle ad',ru:'Подать объявление об автомобиле',tr:'Araç ilanı ver',ka:'ავტომობილის განცხადების დამატება'},
-    'Məlumatları dəqiq doldurun. Yeni elan əvvəlcə moderasiyaya göndərilir.':{en:'Fill in the details accurately. New ads are reviewed before publication.',ru:'Заполните данные точно. Новое объявление сначала отправляется на модерацию.',tr:'Bilgileri doğru doldurun. Yeni ilan önce moderasyona gönderilir.',ka:'შეავსეთ ინფორმაცია ზუსტად. ახალი განცხადება ჯერ მოდერაციაზე იგზავნება.'},
-    'Əsas məlumatlar':{en:'Main information',ru:'Основная информация',tr:'Temel bilgiler',ka:'ძირითადი ინფორმაცია'},
-    'Texniki məlumatlar':{en:'Technical information',ru:'Технические данные',tr:'Teknik bilgiler',ka:'ტექნიკური ინფორმაცია'},
-    'Təchizat':{en:'Equipment',ru:'Оснащение',tr:'Donanım',ka:'აღჭურვილობა'},'Şəkillər':{en:'Photos',ru:'Фотографии',tr:'Fotoğraflar',ka:'ფოტოები'},
-    'Satıcı və açıqlama':{en:'Seller and description',ru:'Продавец и описание',tr:'Satıcı ve açıklama',ka:'გამყიდველი და აღწერა'},
-    'Açıqlama':{en:'Description',ru:'Описание',tr:'Açıklama',ka:'აღწერა'},'Moderasiyaya göndər':{en:'Send for review',ru:'Отправить на модерацию',tr:'Moderasyona gönder',ka:'მოდერაციაზე გაგზავნა'},
-    'Ban növü':{en:'Body type',ru:'Тип кузова',tr:'Kasa tipi',ka:'ძარის ტიპი'},'Rəng':{en:'Color',ru:'Цвет',tr:'Renk',ka:'ფერი'},
-    'Yanacaq':{en:'Fuel',ru:'Топливо',tr:'Yakıt',ka:'საწვავი'},'Sürətlər qutusu':{en:'Transmission',ru:'Коробка передач',tr:'Şanzıman',ka:'გადაცემათა კოლოფი'},
-    'Ötürücü':{en:'Drivetrain',ru:'Привод',tr:'Çekiş',ka:'ამძრავი'},'Mühərrik, L':{en:'Engine, L',ru:'Двигатель, л',tr:'Motor, L',ka:'ძრავა, ლ'},
-    'Güc, a.g.':{en:'Power, hp',ru:'Мощность, л.с.',tr:'Güç, hp',ka:'სიმძლავრე, ცხ.ძ.'},'Yürüş, km *':{en:'Mileage, km *',ru:'Пробег, км *',tr:'Kilometre, km *',ka:'გარბენი, კმ *'},
-    'Oturacaq sayı':{en:'Seats',ru:'Количество мест',tr:'Koltuk sayısı',ka:'ადგილების რაოდენობა'},'Sahib sayı':{en:'Owners',ru:'Количество владельцев',tr:'Sahip sayısı',ka:'მფლობელების რაოდენობა'},
-    'Yeni avtomobil':{en:'New vehicle',ru:'Новый автомобиль',tr:'Yeni araç',ka:'ახალი ავტომობილი'},'Kredit mümkündür':{en:'Credit available',ru:'Возможен кредит',tr:'Kredi mümkün',ka:'კრედიტი შესაძლებელია'},
-    'Barter mümkündür':{en:'Trade-in available',ru:'Возможен обмен',tr:'Takas mümkün',ka:'გაცვლა შესაძლებელია'},'Vuruğu var':{en:'Has accident damage',ru:'Есть повреждения',tr:'Hasar kaydı var',ka:'აქვს დაზიანება'},
-    'Rənglənib':{en:'Repainted',ru:'Красился',tr:'Boyalı',ka:'შეღებილია'},'Nəsil':{en:'Generation',ru:'Поколение',tr:'Nesil',ka:'თაობა'},'Komplektasiya':{en:'Trim',ru:'Комплектация',tr:'Donanım paketi',ka:'კომპლექტაცია'},
-    'Bazar mənşəyi':{en:'Market origin',ru:'Рынок происхождения',tr:'Pazar menşei',ka:'ბაზრის წარმოშობა'},
-    'Qiymət min':{en:'Min price',ru:'Цена от',tr:'Min fiyat',ka:'მინ. ფასი'},'Qiymət max':{en:'Max price',ru:'Цена до',tr:'Maks fiyat',ka:'მაქს. ფასი'},
-    'İl min':{en:'Min year',ru:'Год от',tr:'Min yıl',ka:'მინ. წელი'},'İl max':{en:'Max year',ru:'Год до',tr:'Maks yıl',ka:'მაქს. წელი'},
-    'Yürüş max':{en:'Max mileage',ru:'Пробег до',tr:'Maks kilometre',ka:'მაქს. გარბენი'},'Sırala':{en:'Sort',ru:'Сортировка',tr:'Sırala',ka:'დალაგება'},
-    'Ən yeni':{en:'Newest',ru:'Сначала новые',tr:'En yeni',ka:'უახლესი'},'Qiymət ↑':{en:'Price ↑',ru:'Цена ↑',tr:'Fiyat ↑',ka:'ფასი ↑'},'Qiymət ↓':{en:'Price ↓',ru:'Цена ↓',tr:'Fiyat ↓',ka:'ფასი ↓'},'İl ↓':{en:'Year ↓',ru:'Год ↓',tr:'Yıl ↓',ka:'წელი ↓'},'Sıfırla':{en:'Reset',ru:'Сбросить',tr:'Sıfırla',ka:'გასუფთავება'},
-    'Hekayə yerləşdir':{en:'Post story',ru:'Добавить историю',tr:'Hikaye ekle',ka:'ისტორიის დამატება'},'Avto Hekayələr':{en:'Auto Stories',ru:'Авто Истории',tr:'Oto Hikayeler',ka:'ავტო ისტორიები'},
-    '24 saatlıq premium vitrin':{en:'24-hour premium showcase',ru:'Премиум-витрина на 24 часа',tr:'24 saatlik premium vitrin',ka:'24 საათიანი პრემიუმ ვიტრინა'},
-    'Model':{en:'Model',ru:'Модель',tr:'Model',ka:'მოდელი'},'Marka':{en:'Make',ru:'Марка',tr:'Marka',ka:'ბრენდი'},
-    'Məs: 25 minə qədər ailə üçün avtomat SUV...':{en:'E.g. automatic family SUV under 25k...',ru:'Напр.: семейный SUV автомат до 25 тыс....',tr:'Örn: 25 bin altı aile için otomatik SUV...',ka:'მაგ.: ოჯახისთვის ავტომატური SUV 25 ათასამდე...'},
-    'Rayon, county, district...':{en:'District, county, area...',ru:'Район, округ, область...',tr:'İlçe, bölge...',ka:'რაიონი, ოლქი...'},
-    'Rəsmi diler / ABŞ / Koreya...':{en:'Official dealer / USA / Korea...',ru:'Официальный дилер / США / Корея...',tr:'Yetkili bayi / ABD / Kore...',ka:'ოფიციალური დილერი / აშშ / კორეა...'},
-    'Müqayisə üçün elan kartlarında “Müqayisə” düyməsinə toxunun.':{en:'Tap “Compare” on listing cards to add cars here.',ru:'Нажмите «Сравнить» на карточке объявления, чтобы добавить авто.',tr:'Araç eklemek için ilan kartındaki “Karşılaştır” düğmesine dokunun.',ka:'ავტომობილის დასამატებლად განცხადების ბარათზე დააჭირეთ „შედარებას“.'},
-    'Mesaj yoxdur.':{en:'No messages yet.',ru:'Сообщений пока нет.',tr:'Henüz mesaj yok.',ka:'შეტყობინებები ჯერ არ არის.'},
-    'Mesaj yazın...':{en:'Write a message...',ru:'Напишите сообщение...',tr:'Mesaj yazın...',ka:'დაწერეთ შეტყობინება...'},
-    'Hələ elan yerləşdirməmisiniz.':{en:'You have not posted any listings yet.',ru:'Вы ещё не разместили объявлений.',tr:'Henüz ilan vermediniz.',ka:'თქვენ ჯერ განცხადება არ დაგიმატებიათ.'},
-    'Ödəniş sorğusu yoxdur.':{en:'No payment requests.',ru:'Запросов на оплату нет.',tr:'Ödeme talebi yok.',ka:'გადახდის მოთხოვნები არ არის.'},
-    'Yeni bildiriş yoxdur.':{en:'No new notifications.',ru:'Новых уведомлений нет.',tr:'Yeni bildirim yok.',ka:'ახალი შეტყობინებები არ არის.'},
-    'Şəhər':{en:'City',ru:'Город',tr:'Şehir',ka:'ქალაქი'},
-    'Şəxsi satıcı':{en:'Private seller',ru:'Частный продавец',tr:'Bireysel satıcı',ka:'კერძო გამყიდველი'},
-    'Diler':{en:'Dealer',ru:'Дилер',tr:'Bayi',ka:'დილერი'},
-    'Etibar':{en:'Trust',ru:'Доверие',tr:'Güven',ka:'ნდობა'},
-    'Mesaj yaz':{en:'Message',ru:'Написать',tr:'Mesaj yaz',ka:'მიწერა'},
-    'Təhlükəsiz alış':{en:'Safe purchase',ru:'Безопасная покупка',tr:'Güvenli alışveriş',ka:'უსაფრთხო ყიდვა'},
-    'Ödəniş etməzdən əvvəl avtomobili və sənədləri yerində yoxlayın. Şübhəli elanları bizə bildirin.':{en:'Inspect the vehicle and documents in person before paying. Report suspicious listings to us.',ru:'Перед оплатой лично проверьте автомобиль и документы. Сообщайте нам о подозрительных объявлениях.',tr:'Ödeme yapmadan önce aracı ve belgeleri yerinde kontrol edin. Şüpheli ilanları bize bildirin.',ka:'გადახდამდე ადგილზე შეამოწმეთ ავტომობილი და დოკუმენტები. საეჭვო განცხადებები შეგვატყობინეთ.'},
-    'Elana bax':{en:'View listing',ru:'Открыть объявление',tr:'İlanı gör',ka:'განცხადების ნახვა'},
-    'Median':{en:'Median',ru:'Медиана',tr:'Medyan',ka:'მედიანა'},
-    'İl':{en:'Year',ru:'Год',tr:'Yıl',ka:'წელი'},
-    'Ban':{en:'Body',ru:'Кузов',tr:'Kasa',ka:'ძარა'},
-    'Mühərrik':{en:'Engine',ru:'Двигатель',tr:'Motor',ka:'ძრავი'},
-    'Güc':{en:'Power',ru:'Мощность',tr:'Güç',ka:'სიმძლავრე'},
-    'Yürüş':{en:'Mileage',ru:'Пробег',tr:'Kilometre',ka:'გარბენი'},
-    'Bazar':{en:'Market',ru:'Рынок',tr:'Pazar',ka:'ბაზარი'},
-    'Vəziyyət':{en:'Condition',ru:'Состояние',tr:'Durum',ka:'მდგომარეობა'},
-    'Bu brauzerdə səsli axtarış dəstəklənmir':{en:'Voice search is not supported in this browser.',ru:'Этот браузер не поддерживает голосовой поиск.',tr:'Bu tarayıcı sesli aramayı desteklemiyor.',ka:'ამ ბრაუზერში ხმოვანი ძიება არ არის მხარდაჭერილი.'},
-    'Səs tanınmadı. Yenidən cəhd edin.':{en:'Voice was not recognized. Please try again.',ru:'Речь не распознана. Попробуйте ещё раз.',tr:'Ses algılanamadı. Tekrar deneyin.',ka:'ხმა ვერ ამოიცნო. სცადეთ კიდევ ერთხელ.'},
-    'iPhone/iPad: Safari → Paylaş → Add to Home Screen.':{en:'iPhone/iPad: Safari → Share → Add to Home Screen.',ru:'iPhone/iPad: Safari → Поделиться → На экран «Домой».',tr:'iPhone/iPad: Safari → Paylaş → Ana Ekrana Ekle.',ka:'iPhone/iPad: Safari → გაზიარება → მთავარ ეკრანზე დამატება.'},
-    'Gözlənilməz xəta baş verdi.':{en:'An unexpected error occurred.',ru:'Произошла непредвиденная ошибка.',tr:'Beklenmeyen bir hata oluştu.',ka:'მოულოდნელი შეცდომა მოხდა.'},
-    'Ödəniş sorğusu göndərildi.':{en:'Payment request sent.',ru:'Запрос на оплату отправлен.',tr:'Ödeme talebi gönderildi.',ka:'გადახდის მოთხოვნა გაიგზავნა.'},
-    'Şikayət admin yoxlamasına göndərildi.':{en:'Report sent for admin review.',ru:'Жалоба отправлена на проверку администратору.',tr:'Şikayet yönetici incelemesine gönderildi.',ka:'საჩივარი ადმინისტრატორის შემოწმებაზე გაიგზავნა.'},
-    'Elanı “Satılıb” statusuna keçirək?':{en:'Mark this listing as sold?',ru:'Отметить объявление как проданное?',tr:'Bu ilan satıldı olarak işaretlensin mi?',ka:'მოვნიშნოთ განცხადება გაყიდულად?'},
-    'Bu elanı silmək istəyirsiniz?':{en:'Do you want to delete this listing?',ru:'Удалить это объявление?',tr:'Bu ilanı silmek istiyor musunuz?',ka:'გსურთ ამ განცხადების წაშლა?'},
-    'Şifrə yeniləmə linki emailə göndərildi.':{en:'Password reset link was sent by email.',ru:'Ссылка для сброса пароля отправлена на email.',tr:'Şifre yenileme bağlantısı e-postaya gönderildi.',ka:'პაროლის აღდგენის ბმული ელფოსტაზე გაიგზავნა.'},
-    'Şifrə yeniləndi. Giriş edə bilərsiniz.':{en:'Password updated. You can sign in now.',ru:'Пароль обновлён. Теперь можно войти.',tr:'Şifre güncellendi. Şimdi giriş yapabilirsiniz.',ka:'პაროლი განახლდა. ახლა შეგიძლიათ შესვლა.'},
-    'Balans və ödənişlər':{en:'Balance & payments',ru:'Баланс и платежи',tr:'Bakiye ve ödemeler',ka:'ბალანსი და გადახდები'},
-    'Xidmətlər, balans artırmaları və ödəniş tarixçəsi.':{en:'Services, top-ups and payment history.',ru:'Услуги, пополнения и история платежей.',tr:'Hizmetler, bakiye yüklemeleri ve ödeme geçmişi.',ka:'სერვისები, ბალანსის შევსება და გადახდების ისტორია.'},
-    'Balans':{en:'Balance',ru:'Баланс',tr:'Bakiye',ka:'ბალანსი'},'Balansı artır':{en:'Top up',ru:'Пополнить',tr:'Bakiye yükle',ka:'ბალანსის შევსება'},
-    'Ödənişlər':{en:'Payments',ru:'Платежи',tr:'Ödemeler',ka:'გადახდები'},'Balans əməliyyatları':{en:'Balance activity',ru:'Операции по балансу',tr:'Bakiye hareketleri',ka:'ბალანსის ოპერაციები'},
-    'Balans əməliyyatı yoxdur.':{en:'No balance activity.',ru:'Операций по балансу нет.',tr:'Bakiye hareketi yok.',ka:'ბალანსის ოპერაციები არ არის.'},
-    'Balans əməliyyatı':{en:'Balance transaction',ru:'Операция по балансу',tr:'Bakiye işlemi',ka:'ბალანსის ოპერაცია'},
-    'Balansı artır':{en:'Top up balance',ru:'Пополнить баланс',tr:'Bakiye yükle',ka:'ბალანსის შევსება'},
-    'Balansa əlavə etmək istədiyiniz məbləği yazın':{en:'Enter the amount you want to add',ru:'Введите сумму пополнения',tr:'Eklemek istediğiniz tutarı girin',ka:'შეიყვანეთ დასამატებელი თანხა'},
-    'Sorğu yarat':{en:'Create request',ru:'Создать заявку',tr:'Talep oluştur',ka:'მოთხოვნის შექმნა'},
-    'Balans artırma sorğusu yaradıldı.':{en:'Top-up request created.',ru:'Заявка на пополнение создана.',tr:'Bakiye yükleme talebi oluşturuldu.',ka:'ბალანსის შევსების მოთხოვნა შეიქმნა.'},
-    'Bu istifadəçini blokdan çıxarmadan mesaj yaza bilməzsiniz.':{en:'Unblock this user before sending a message.',ru:'Сначала разблокируйте пользователя, чтобы отправить сообщение.',tr:'Mesaj göndermek için önce bu kullanıcının engelini kaldırın.',ka:'შეტყობინების გასაგზავნად ჯერ მომხმარებელი განბლოკეთ.'},
-    'Bu istifadəçi sizi bloklayıb. Mesaj göndərmək mümkün deyil.':{en:'This user has blocked you. Messaging is unavailable.',ru:'Этот пользователь заблокировал вас. Отправка сообщений недоступна.',tr:'Bu kullanıcı sizi engelledi. Mesaj gönderilemez.',ka:'ამ მომხმარებელმა დაგბლოკათ. შეტყობინების გაგზავნა შეუძლებელია.'},
-    'Kəşfet':{en:'Explore',ru:'Обзор',tr:'Keşfet',ka:'აღმოაჩინე'},'Sizin üçün seçilən elanlar və profillər.':{en:'Listings and profiles selected for you.',ru:'Подобранные для вас объявления и профили.',tr:'Sizin için seçilen ilanlar ve profiller.',ka:'თქვენთვის შერჩეული განცხადებები და პროფილები.'},
-    'Marka, model, insan adı...':{en:'Make, model, person name...',ru:'Марка, модель, имя пользователя...',tr:'Marka, model, kişi adı...',ka:'ბრენდი, მოდელი, მომხმარებლის სახელი...'}
-  });
-
-
-  Object.assign(FULL_TEXT, {
-    'Baxış':{en:'views',ru:'просм.',tr:'görüntüleme',ka:'ნახვა'},
-    'Satıldı':{en:'Sold',ru:'Продано',tr:'Satıldı',ka:'გაყიდულია'},
-    'Sil':{en:'Delete',ru:'Удалить',tr:'Sil',ka:'წაშლა'},
-    '0 elan':{en:'0 ads',ru:'0 объявл.',tr:'0 ilan',ka:'0 განცხადება'},
-    'Pulsuz ağıllı axtarış':{en:'Free smart search',ru:'Бесплатный умный поиск',tr:'Ücretsiz akıllı arama',ka:'უფასო ჭკვიანი ძებნა'},
-    'Markalar':{en:'Makes',ru:'Марки',tr:'Markalar',ka:'ბრენდები'},
-    'Bir toxunuşla filtr':{en:'One-tap filter',ru:'Фильтр в одно касание',tr:'Tek dokunuşla filtre',ka:'ფილტრი ერთი შეხებით'},
-    'Məkan':{en:'Location',ru:'Местоположение',tr:'Konum',ka:'მდებარეობა'},
-    'Qiymət və il':{en:'Price & year',ru:'Цена и год',tr:'Fiyat ve yıl',ka:'ფასი და წელი'},
-    'Texniki göstəricilər':{en:'Technical specifications',ru:'Технические характеристики',tr:'Teknik özellikler',ka:'ტექნიკური მახასიათებლები'},
-    'Əlavə şərtlər':{en:'Additional conditions',ru:'Дополнительные условия',tr:'Ek koşullar',ka:'დამატებითი პირობები'},
-    'Avtomobilin təchizatı':{en:'Vehicle equipment',ru:'Оснащение автомобиля',tr:'Araç donanımı',ka:'ავტომობილის აღჭურვილობა'},
-    'Sırala':{en:'Sort',ru:'Сортировка',tr:'Sırala',ka:'დალაგება'},
-    'Ölkə':{en:'Country',ru:'Страна',tr:'Ülke',ka:'ქვეყანა'},
-    'Region / Ştat':{en:'Region / State',ru:'Регион / Штат',tr:'Bölge / Eyalet',ka:'რეგიონი / შტატი'},
-    'Rayon / Bölgə':{en:'District / Area',ru:'Район / Область',tr:'İlçe / Bölge',ka:'რაიონი / რეგიონი'},
-    'Qiymət min':{en:'Min price',ru:'Цена от',tr:'Min fiyat',ka:'მინ. ფასი'},
-    'Qiymət max':{en:'Max price',ru:'Цена до',tr:'Maks fiyat',ka:'მაქს. ფასი'},
-    'Valyuta':{en:'Currency',ru:'Валюта',tr:'Para birimi',ka:'ვალუტა'},
-    'İl min':{en:'Min year',ru:'Год от',tr:'Min yıl',ka:'მინ. წელი'},
-    'İl max':{en:'Max year',ru:'Год до',tr:'Maks yıl',ka:'მაქს. წელი'},
-    'Kredit':{en:'Credit',ru:'Кредит',tr:'Kredi',ka:'კრედიტი'},
-    'Barter':{en:'Trade-in',ru:'Обмен',tr:'Takas',ka:'ბარტერი'},
-    'Vuruğu var':{en:'Damaged',ru:'Есть повреждения',tr:'Hasarlı',ka:'დაზიანებულია'},
-    'Rənglənib':{en:'Repainted',ru:'Красился',tr:'Boyalı',ka:'შეღებილია'}
-  });
-
-  Object.assign(FULL_TEXT, {
-    'Məs: Camry':{en:'e.g. Camry',ru:'Напр.: Camry',tr:'Örn: Camry',ka:'მაგ: Camry'},
-    'Məs: XSE':{en:'e.g. XSE',ru:'Напр.: XSE',tr:'Örn: XSE',ka:'მაგ: XSE'},
-    'Məs: XV70':{en:'e.g. XV70',ru:'Напр.: XV70',tr:'Örn: XV70',ka:'მაგ: XV70'},
-    'Şəhər *':{en:'City *',ru:'Город *',tr:'Şehir *',ka:'ქალაქი *'},
-    'Avtomobil haqqında qısa premium təqdimat':{en:'Short premium description of the vehicle',ru:'Краткое премиум-описание автомобиля',tr:'Araç için kısa premium tanıtım',ka:'ავტომობილის მოკლე პრემიუმ აღწერა'},
-    'Əməliyyat/telefon qeydi':{en:'Payment/phone note',ru:'Примечание к оплате/телефону',tr:'Ödeme/telefon notu',ka:'გადახდის/ტელეფონის შენიშვნა'},
-    'Təhlükəsiz ödəniş və balans dəstəyi':{en:'Secure payment and balance support',ru:'Безопасная оплата и поддержка баланса',tr:'Güvenli ödeme ve bakiye desteği',ka:'უსაფრთხო გადახდა და ბალანსის მხარდაჭერა'},
-    'Ödəniş sorğusu':{en:'Payment request',ru:'Запрос на оплату',tr:'Ödeme talebi',ka:'გადახდის მოთხოვნა'},
-    'Ödəniş üsulu ölkədən asılı olmayaraq universal göstərilir. Onlayn merchant inteqrasiyası aktiv edilənədək sorğular təhlükəsiz şəkildə yoxlanılır.':{en:'The payment method is shown universally. Requests are securely reviewed until online merchant processing is enabled.',ru:'Способ оплаты отображается универсально. До подключения онлайн-эквайринга заявки безопасно проверяются.',tr:'Ödeme yöntemi evrensel gösterilir. Online merchant entegrasyonu açılana kadar talepler güvenli biçimde kontrol edilir.',ka:'გადახდის მეთოდი უნივერსალურად ჩანს. ონლაინ merchant ინტეგრაციამდე მოთხოვნები უსაფრთხოდ მოწმდება.'},
-    'ABŞ / Koreya / Rəsmi diler...':{en:'USA / Korea / Official dealer...',ru:'США / Корея / Официальный дилер...',tr:'ABD / Kore / Yetkili bayi...',ka:'აშშ / კორეა / ოფიციალური დილერი...'},
-    'Məs: G30 / XV70':{en:'e.g. G30 / XV70',ru:'Напр.: G30 / XV70',tr:'Örn: G30 / XV70',ka:'მაგ: G30 / XV70'},
-    'Məs: XSE / AMG':{en:'e.g. XSE / AMG',ru:'Напр.: XSE / AMG',tr:'Örn: XSE / AMG',ka:'მაგ: XSE / AMG'},
-    'Səslə axtar':{en:'Voice search',ru:'Голосовой поиск',tr:'Sesli ara',ka:'ხმოვანი ძებნა'},
-    'Təmizlə':{en:'Clear',ru:'Очистить',tr:'Temizle',ka:'გასუფთავება'}
-  });
-
-  let lang = ['az','en','ru','tr','ka'].includes(localStorage.getItem('avtovip-lang')) ? localStorage.getItem('avtovip-lang') : 'az';
+  const uiKeys = {
+  "home": "Əsas",
+  "favorites": "Sevimlilər",
+  "messages": "Mesajlar",
+  "profile": "Profil",
+  "create": "Elan ver",
+  "login": "Giriş",
+  "logout": "Çıxış",
+  "search": "Axtar",
+  "advanced": "Ətraflı",
+  "all": "Hamısı",
+  "brand": "Marka",
+  "model": "Model",
+  "price": "Qiymət",
+  "year": "İl",
+  "mileage": "Yürüş",
+  "city": "Şəhər",
+  "newListings": "Son elanlar",
+  "smartTitle": "Nə axtardığınızı adi cümlə ilə yazın",
+  "smartHint": "Məsələn: 30 minə qədər, 2018-dən yuxarı, avtomat ağ Toyota, kredit olsun.",
+  "storyTitle": "Avto Hekayələr",
+  "storySub": "24 saatlıq premium vitrin",
+  "addStory": "Hekayə yerləşdir",
+  "empty": "Uyğun nəticə tapılmadı.",
+  "pending": "Moderasiya gözləyir",
+  "approved": "Aktiv",
+  "rejected": "Rədd edildi",
+  "sold": "Satılıb",
+  "save": "Yadda saxla",
+  "cancel": "Ləğv et",
+  "send": "Göndər",
+  "call": "Zəng et",
+  "whatsapp": "WhatsApp",
+  "compare": "Müqayisə",
+  "share": "Paylaş",
+  "report": "Şikayət",
+  "goodPrice": "Yaxşı qiymət",
+  "marketPrice": "Bazar qiymətində",
+  "highPrice": "Bazardan yüksək",
+  "install": "Tətbiqi yüklə"
+};
+  const pageTitle=document.title;
+  let lang=VG.code;
   let catalogLang = null;
   let currentUser = null;
   let currentProfile = null;
   let deferredInstallPrompt = null;
 
-  const t = key => I18N[lang]?.[key] || I18N.az[key] || key;
+  const t = key => VG.t(uiKeys[key] || key);
   const esc = (v='') => String(v).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-  const locale = () => intl?.locale?.(lang) || ({az:'az-AZ',ru:'ru-RU',tr:'tr-TR',ka:'ka-GE'})[lang] || 'en-US';
+  const locale = () => intl?.locale?.(lang) || ({az:'az-AZ',ru:'ru-RU',tr:'tr-TR',ka:'ka-GE',ar:'ar-SA'})[lang] || 'en-US';
   const money = (v,c='AZN') => intl?.formatMoney?.(v,c,lang) || `${Number(v || 0).toLocaleString(locale(),{maximumFractionDigits:0})} ${c}`;
   const dateText = v => v ? new Intl.DateTimeFormat(locale(),{day:'2-digit',month:'short',year:'numeric'}).format(new Date(v)) : '-';
   const timeText = v => v ? new Intl.DateTimeFormat(locale(),{hour:'2-digit',minute:'2-digit'}).format(new Date(v)) : '';
@@ -840,9 +575,9 @@
   function runtimeText(message=''){
     const raw=String(message||'');
     const labels={'Yazışmanı sil':['Delete conversation','Удалить переписку','Sohbeti sil','საუბრის წაშლა'],'Ləğv et':['Cancel','Отмена','İptal','გაუქმება'],'Mesajı sil':['Delete message','Удалить сообщение','Mesajı sil','შეტყობინების წაშლა'],'Hər kəs üçün sil':['Delete for everyone','Удалить у всех','Herkesten sil','ყველასთვის წაშლა'],'Yalnız özümdən sil':['Delete for me','Удалить у меня','Benden sil','ჩემთვის წაშლა']};
-    if(Object.hasOwn(labels,raw))return labels[raw][['en','ru','tr','ka'].indexOf(lang)]||raw;
+    if(VG.t(raw)!==raw)return VG.t(raw);if(Object.hasOwn(labels,raw))return labels[raw][['en','ru','tr','ka'].indexOf(lang)]||raw;
     if(lang==='az') return raw;
-    if(FULL_TEXT[raw]?.[lang]) return FULL_TEXT[raw][lang];
+    if(VG.t(raw)!==raw)return VG.t(raw);
     const fileTooLarge=raw.match(/^(.+) 10 MB-dan böyükdür\.$/); if(fileTooLarge){const m={en:`${fileTooLarge[1]} is larger than 10 MB.`,ru:`${fileTooLarge[1]} больше 10 МБ.`,tr:`${fileTooLarge[1]} 10 MB'dan büyük.`,ka:`${fileTooLarge[1]} 10 მბ-ზე დიდია.`};return m[lang]||m.en}
     const known=[
       ['File signature mismatch',{en:'The file content does not match its format.',ru:'Содержимое файла не соответствует формату.',tr:'Dosya içeriği biçimiyle eşleşmiyor.',ka:'ფაილის შიგთავსი ფორმატს არ ემთხვევა.'}],
@@ -853,7 +588,7 @@
       ['Password should be at least 6 characters',{en:'Password is too short.',ru:'Пароль слишком короткий.',tr:'Şifre çok kısa.',ka:'პაროლი ძალიან მოკლეა.'}]
     ];
     const hit=known.find(([needle])=>raw.includes(needle)); if(hit)return hit[1][lang]||hit[1].en;
-    return lang==='en'?raw:(FULL_TEXT[raw]?.en||raw);
+    return VG.t(raw);
   }
   function toast(message,type='info',title=''){
     let stack=$('#toastStack'); if(!stack){stack=document.createElement('div');stack.id='toastStack';stack.className='toast-stack';document.body.append(stack)}
@@ -928,61 +663,21 @@
     a.classList.add('account-hydrated');
   }
   function pathFor(file){ return page==='admin' ? `../${file}` : file; }
-  function staticText(v){
-    if(lang==='az') return v;
-    if(FULL_TEXT[v]?.[lang]) return FULL_TEXT[v][lang];
-    if(DOMAIN_TEXT[v]?.[lang]) return DOMAIN_TEXT[v][lang];
-    const pair=STATIC_I18N[v];
-    if(pair){if(lang==='ru')return pair[1];return pair[0]}
-    /* Never leak Azerbaijani static UI into another selected language. */
-    return FULL_TEXT[v]?.en || v;
-  }
+  const staticText=VG.t;
   function optionLabel(item){ return item?.[lang] || item?.en || item?.value || ''; }
   function colorLabel(item){ return optionLabel(item); }
   function byLocale(a,b){const c=intl?.collator?.(lang)||new Intl.Collator(locale(),{numeric:true,sensitivity:'base'});return c.compare(String(a||''),String(b||''))}
   function equipmentLabel(value){const item=EQUIPMENT_OPTIONS.find(x=>x.value===value);return item?optionLabel(item):intl?.featureLabel(value,lang)||staticText(value)}
-  function localizeBranding(){
-    const brand=BRAND_BY_LANG[lang]||BRAND_BY_LANG.en;
-    $$('.brand-copy strong').forEach(el=>el.textContent=brand.name);
-    $$('.brand-copy span').forEach(el=>el.textContent=brand.tagline);
-    $$('img[alt="VelozaGo"]').forEach(el=>el.alt=brand.name);
-    if(document.title){const suffix=document.title.split('—')[0].trim();const titleMap={'Giriş':{en:'Sign in',ru:'Вход',tr:'Giriş',ka:'შესვლა'},'Profil':{en:'Profile',ru:'Профиль',tr:'Profil',ka:'პროფილი'},'Mesajlar':{en:'Messages',ru:'Сообщения',tr:'Mesajlar',ka:'შეტყობინებები'},'Sevimlilər':{en:'Favorites',ru:'Избранное',tr:'Favoriler',ka:'რჩეულები'},'Müqayisə':{en:'Compare',ru:'Сравнение',tr:'Karşılaştır',ka:'შედარება'},'Elan yerləşdir':{en:'Post ad',ru:'Подать объявление',tr:'İlan ver',ka:'განცხადების დამატება'},'Hekayə yerləşdir':{en:'Post story',ru:'Добавить историю',tr:'Hikaye ekle',ka:'ისტორიის დამატება'},'Şifrə yenilə':{en:'Reset password',ru:'Сброс пароля',tr:'Şifre yenile',ka:'პაროლის აღდგენა'}};const first=titleMap[suffix]?.[lang]||titleMap[suffix]?.en||suffix;document.title=page==='home'?`${brand.name} — ${({az:'Nəqliyyat və sosial platforma',en:'Transport and social platform',ru:'Транспортная и социальная платформа',tr:'Ulaşım ve sosyal platform',ka:'ტრანსპორტისა და სოციალური პლატფორმა'}[lang]||'Transport and social platform')}`:`${first} — ${brand.name}`}
-  }
-  function translateStaticDom(){
-    if(!document.body)return;
-    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const nodes=[]; let n; while((n=walker.nextNode()))nodes.push(n);
-    nodes.forEach(node=>{const parent=node.parentElement;if(!parent||['SCRIPT','STYLE','TEXTAREA'].includes(parent.tagName)||parent.closest('[data-no-static-i18n]'))return;const raw=(node.__azText??node.nodeValue).trim();if(!raw)return;if(node.__azText===undefined)node.__azText=node.nodeValue;const translated=staticText(raw);if(translated!==raw){const lead=node.__azText.match(/^\s*/)?.[0]||'';const tail=node.__azText.match(/\s*$/)?.[0]||'';node.nodeValue=lead+translated+tail;}else if(lang==='az')node.nodeValue=node.__azText;});
-    $$('input[placeholder],textarea[placeholder]').forEach(el=>{if(!el.dataset.azPlaceholder)el.dataset.azPlaceholder=el.placeholder;el.placeholder=lang==='az'?el.dataset.azPlaceholder:staticText(el.dataset.azPlaceholder)});
-    $$('[title]').forEach(el=>{if(!el.dataset.azTitle)el.dataset.azTitle=el.title;el.title=lang==='az'?el.dataset.azTitle:staticText(el.dataset.azTitle)});
-    $$('[aria-label]').forEach(el=>{if(!el.dataset.azAria)el.dataset.azAria=el.getAttribute('aria-label')||'';const base=el.dataset.azAria;if(base)el.setAttribute('aria-label',lang==='az'?base:staticText(base))});
-    $$('select option').forEach(o=>{if(!o.dataset.azLabel)o.dataset.azLabel=o.textContent;o.textContent=lang==='az'?o.dataset.azLabel:staticText(o.dataset.azLabel)});
-  }
-  let i18nMutationTimer = 0;
-  function observeDynamicI18n(){
-    if(!document.body || document.body.dataset.i18nObserved==='1') return;
-    document.body.dataset.i18nObserved='1';
-    const observer=new MutationObserver(mutations=>{
-      // AZ is the source language: dynamic content needs no full-page translation.
-      // A complete DOM walk on every list/card insertion stalls Safari's main thread.
-      if(lang==='az')return;
-      if(!mutations.some(m=>m.addedNodes.length))return;
-      clearTimeout(i18nMutationTimer);
-      i18nMutationTimer=setTimeout(()=>{
-        const run=()=>{translateStaticDom();localizeBranding();};
-        if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1200});
-        else setTimeout(run,0);
-      },250);
-    });
-    observer.observe(document.body,{childList:true,subtree:true});
-  }
   function applyTranslations(){
-    document.documentElement.lang=lang; $$('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(I18N[lang]?.[k])el.textContent=t(k)});
-    $$('[data-i18n-placeholder]').forEach(el=>{const k=el.dataset.i18nPlaceholder;if(I18N[lang]?.[k])el.placeholder=t(k)}); translateStaticDom(); localizeBranding();
+    for(const el of $$('[data-i18n]'))if(uiKeys[el.dataset.i18n])el.textContent=t(el.dataset.i18n);
+    for(const el of $$('[data-i18n-placeholder]'))if(uiKeys[el.dataset.i18nPlaceholder])el.placeholder=t(el.dataset.i18nPlaceholder);
+    VG.apply();
+    document.title=pageTitle.split(' — ').map(VG.t).join(' — ');
   }
   function initThemeLang(){
     const saved=localStorage.getItem('avtovip-theme'); const theme=saved || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); document.documentElement.dataset.theme=theme;
     let langSel=$('#langSelect');
-    if(!langSel&&['feed','reels'].includes(page)){
+    if(!langSel&&['feed','reels','create-post'].includes(page)){
       const host=document.createElement('div');
       host.hidden=true;host.style.setProperty('display','none','important');
       host.innerHTML='<select id="langSelect" aria-label="Language"></select>';
@@ -991,7 +686,18 @@
     }
     if(!langSel && ['auth','reset'].includes(page)){const box=document.createElement('div');box.className='standalone-controls';box.innerHTML=`<div class="header-control"><select id="langSelect" aria-label="Language"><option value="az">🇦🇿</option><option value="en">🇬🇧</option><option value="ru">🇷🇺</option><option value="tr">🇹🇷</option><option value="ka">🇬🇪</option></select></div><button class="icon-btn" id="themeBtn" aria-label="Theme"></button>`;document.body.append(box);langSel=$('#langSelect')}
     $('#themeBtn')?.addEventListener('click',()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;localStorage.setItem('avtovip-theme',n);renderThemeIcon()}); renderThemeIcon();
-    if(langSel){const labels={az:'🇦🇿',en:'🇬🇧',ru:'🇷🇺',tr:'🇹🇷',ka:'🇬🇪'};langSel.innerHTML=Object.entries(labels).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');langSel.value=lang;langSel.addEventListener('change',()=>{lang=langSel.value;catalogLang=null;countryCatalog=[];localStorage.setItem('avtovip-lang',lang);document.documentElement.lang=lang;document.documentElement.dataset.lang=lang;applyTranslations();renderAccountButton();window.dispatchEvent(new CustomEvent('avtovip:language',{detail:{lang}}))})}
+    VG.options(document.getElementById('settingsLang'));
+    if(langSel){
+      VG.options(langSel);
+      langSel.addEventListener('change',async()=>{
+        if(!await VG.change(langSel.value)){langSel.value=VG.code;return}
+        lang=VG.code;catalogLang=null;countryCatalog=[];
+        const settings=document.getElementById('settingsLang');
+        if(settings)settings.value=lang;
+        applyTranslations();renderAccountButton();
+        window.dispatchEvent(new CustomEvent('avtovip:language',{detail:{lang}}));
+      });
+    }
     applyTranslations();
   }
   function renderThemeIcon(){const b=$('#themeBtn');if(b)b.innerHTML=`<i class="fa-solid ${document.documentElement.dataset.theme==='dark'?'fa-sun':'fa-moon'}"></i>`}
@@ -1313,7 +1019,7 @@
         <div class="listing-title">${esc(x.brand)} ${esc(x.model)}</div>
         ${variant?`<div class="listing-variant">${esc(variant)}</div>`:''}
         <div class="listing-meta">${specs.map(v=>`<span class="listing-meta-item">${esc(v)}</span>`).join('')}</div>
-        <div class="listing-footer"><span class="listing-location">${x.country_code?`<img class="listing-country-flag-img" src="https://flagcdn.com/24x18/${esc(String(x.country_code).toLowerCase())}.png" alt="${esc(x.country_code)}" width="24" height="18" loading="lazy" decoding="async">`:''}<span>${esc(place)}</span></span><span class="listing-age">${relative(x.published_at||x.created_at)}</span></div>
+        <div class="listing-footer"><span class="listing-location">${VG.countryFlag(x.country_code,'listing-country-flag-img')}<span>${esc(place)}</span></span><span class="listing-age">${relative(x.published_at||x.created_at)}</span></div>
         <div class="listing-card-actions"><button class="btn btn-outline btn-sm grow" data-compare="${x.id}"><i class="fa-solid fa-code-compare"></i><span>${cids.includes(x.id)?'✓':t('compare')}</span></button></div>
       </div></article>`;
   }
@@ -1485,7 +1191,7 @@
     const btn=$('#voiceBtn'); if(!btn)return; const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR){btn.disabled=true;btn.title=runtimeText('Bu brauzerdə səsli axtarış dəstəklənmir');return}
     const rec=new SR();rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
-    const setRecognitionLanguage=()=>{rec.lang=({az:'az-AZ',en:'en-US',ru:'ru-RU',tr:'tr-TR',ka:'ka-GE'})[lang]||navigator.language||'az-AZ'};setRecognitionLanguage();
+    const setRecognitionLanguage=()=>{rec.lang=({az:'az-AZ',en:'en-US',ru:'ru-RU',tr:'tr-TR',ka:'ka-GE',ar:'ar-SA'})[lang]||navigator.language||'az-AZ'};setRecognitionLanguage();
     window.addEventListener('avtovip:language',setRecognitionLanguage);
     btn.addEventListener('click',()=>{try{setRecognitionLanguage();rec.start();btn.classList.add('is-listening')}catch{}});
     rec.onresult=e=>{let transcript='';let finalText='';for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0]?.transcript||'';transcript+=part;if(e.results[i].isFinal)finalText+=part}const input=$('#smartSearchInput');if(input)input.value=(finalText||transcript).trim();if(finalText.trim())applySmartSearch(finalText.trim())};
@@ -3307,7 +3013,7 @@
       return 'profile.html';
     };
     const select=$('#regCountry');
-    const countryLabels={az:'Ölkə',en:'Country',ru:'Страна',tr:'Ülke',ka:'ქვეყანა'};
+    const countryLabels={ar:'البلد',az:'Ölkə',en:'Country',ru:'Страна',tr:'Ülke',ka:'ქვეყანა'};
     const localNames=fetch('assets/data/registration-countries.json').then(r=>r.json()).catch(()=>null);
     let revision=0;
     async function fillCountries(){
@@ -3382,7 +3088,7 @@
   }
 
   async function boot(){
-    initThemeLang();observeDynamicI18n();initBottomNav();initPWA();
+    initThemeLang();VG.observe();VG.ready.then(applyTranslations);initBottomNav();initPWA();
     if(page==='create-story')setupFriendlyFileInput($('#storyMedia'),{kind:'media'});
     // Reveal after all synchronous DOMContentLoaded layout patches have run.
     requestAnimationFrame(() => document.documentElement.classList.remove('av-preboot'));
@@ -3400,4 +3106,4 @@
 })();
 
 /* Global Places shortcut: created synchronously from existing header structure and kept at one fixed position. */
-(()=>{const labels={az:'Məkanlar',en:'Places',ru:'Места',tr:'Mekanlar',ka:'ადგილები'};function sync(){const l=localStorage.getItem('avtovip-lang')||'az';document.querySelectorAll('[data-av-place-label]').forEach(x=>x.textContent=labels[l]||labels.az)}function boot(){const body=document.body;if(!body||['auth','reset','admin'].includes(body.dataset.page))return;const row=document.querySelector('.header-row'),brand=row?.querySelector('.brand');if(row&&brand&&!row.querySelector('.av-places-shortcut')){const a=document.createElement('a');a.className='av-places-shortcut';a.href='places.html';a.setAttribute('aria-label','Məkanlar');a.innerHTML='<i class="fa-solid fa-location-dot"></i><span data-av-place-label>Məkanlar</span>';brand.after(a)}sync()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();window.addEventListener('avtovip:language',sync);window.addEventListener('storage',e=>{if(e.key==='avtovip-lang')sync()})})();
+(()=>{const labels={ar:'الأماكن',az:'Məkanlar',en:'Places',ru:'Места',tr:'Mekanlar',ka:'ადგილები'};function sync(){const l=localStorage.getItem('avtovip-lang')||'az';document.querySelectorAll('[data-av-place-label]').forEach(x=>x.textContent=labels[l]||labels.az)}function boot(){const body=document.body;if(!body||['auth','reset','admin'].includes(body.dataset.page))return;const row=document.querySelector('.header-row'),brand=row?.querySelector('.brand');if(row&&brand&&!row.querySelector('.av-places-shortcut')){const a=document.createElement('a');a.className='av-places-shortcut';a.href='places.html';a.setAttribute('aria-label','Məkanlar');a.innerHTML='<i class="fa-solid fa-location-dot"></i><span data-av-place-label>Məkanlar</span>';brand.after(a)}sync()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();window.addEventListener('avtovip:language',sync);window.addEventListener('storage',e=>{if(e.key==='avtovip-lang')sync()})})();

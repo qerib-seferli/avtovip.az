@@ -10,11 +10,12 @@
     tr:{flag:'🇹🇷',flagUrl:'assets/img/flags/tr.svg',code:'TR',favorites:'Favoriler',notifications:'Bildirimler',explore:'Keşfet',follow:'Takip et',following:'Takip ediliyor',followers:'Takipçiler',followingCount:'Takip edilenler',block:'Engelle',unblock:'Engeli kaldır',message:'Mesaj',call:'Ara',save:'Kaydet',share:'Paylaş',comments:'Yorumlar',comment:'Yorum yaz...',noComments:'Henüz yorum yok.',noNotifications:'Yeni bildirim yok.',noExplore:'Şu anda gösterilecek ilan yok.',ads:'ilan',model:'Model',city:'Şehir',example:'Örnek',generation:'Örn: G30 / XV70',trim:'Örn: XSE / AMG',origin:'ABD / Kore / Resmî bayi...',district:'İlçe, bölge...',saved:'Seçimler kaydedildi.',draft:'Form bilgileri bu cihazda otomatik kaydedilir.',like:'Beğen',profile:'Profil',user:'Kullanıcı',followNotif:'sizi takip etmeye başladı.',likeNotif:'ilanınızı beğendi.',commentNotif:'ilanınıza yorum yaptı.',markAll:'Tümünü okundu yap',blockedUsers:'Engellenenler',exploreSubtitle:'Sizin için seçilen ilanlar ve profiller.',explorePlaceholder:'Marka, model, kişi adı...',users:'Kullanıcılar',listings:'İlanlar',noSearch:'Sonuç bulunamadı.',favoriteEmpty:'Favori ilanınız yok.',clear:'Temizle',blockedCount:'Engellenenler',profileInfo:'Profil bilgileri',search:'Ara',messageBlocked:'Bu kullanıcıyla mesajlaşma kullanılamıyor.',notFound:'Kullanıcı bulunamadı.',close:'Kapat'},
     ka:{flag:'🇬🇪',flagUrl:'assets/img/flags/ka.svg',code:'KA',favorites:'რჩეულები',notifications:'შეტყობინებები',explore:'აღმოაჩინე',follow:'გამოწერა',following:'გამოწერილი',followers:'გამომწერები',followingCount:'გამოწერები',block:'დაბლოკვა',unblock:'განბლოკვა',message:'შეტყობინება',call:'დარეკვა',save:'შენახვა',share:'გაზიარება',comments:'კომენტარები',comment:'დაწერეთ კომენტარი...',noComments:'კომენტარები ჯერ არ არის.',noNotifications:'ახალი შეტყობინება არ არის.',noExplore:'ამჟამად საჩვენებელი განცხადება არ არის.',ads:'განცხ.',model:'მოდელი',city:'ქალაქი',example:'მაგალითად',generation:'მაგ: G30 / XV70',trim:'მაგ: XSE / AMG',origin:'აშშ / კორეა / ოფიციალური დილერი...',district:'რაიონი, ოლქი...',saved:'არჩევანი შენახულია.',draft:'ფორმის მონაცემები ავტომატურად ინახება ამ მოწყობილობაზე.',like:'მოწონება',profile:'პროფილი',user:'მომხმარებელი',followNotif:'გამოგიწერათ.',likeNotif:'მოიწონა თქვენი განცხადება.',commentNotif:'დააკომენტარა თქვენი განცხადება.',markAll:'ყველას წაკითხულად მონიშვნა',blockedUsers:'დაბლოკილები',exploreSubtitle:'თქვენთვის შერჩეული განცხადებები და პროფილები.',explorePlaceholder:'ბრენდი, მოდელი, მომხმარებლის სახელი...',users:'მომხმარებლები',listings:'განცხადებები',noSearch:'შედეგი ვერ მოიძებნა.',favoriteEmpty:'რჩეული განცხადებები არ გაქვთ.',clear:'გასუფთავება',blockedCount:'დაბლოკილები',profileInfo:'პროფილის ინფორმაცია',search:'ძებნა',messageBlocked:'ამ მომხმარებელთან მიმოწერა მიუწვდომელია.',notFound:'მომხმარებელი ვერ მოიძებნა.',close:'დახურვა'}
   };
-  const languageNames={az:'Azərbaycanca',en:'English',ru:'Русский',tr:'Türkçe',ka:'ქართული'};
+  const languageNames=Object.fromEntries(VG.codes.map(k=>[k,VG.languages[k][0]]));
+  for(const code of VG.codes)if(!LANGS[code])LANGS[code]=Object.fromEntries(Object.entries(LANGS.az).map(([k,v])=>[k,k==='code'?code.toUpperCase():k==='flagUrl'?'assets/img/flags/'+code+'.svg':k==='flag'&&code==='ar'?'🇸🇦':VG.t(v)]));
   const lang=()=>localStorage.getItem('avtovip-lang')||'az'; const L=()=>LANGS[lang()]||LANGS.en;
   const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-  const money=(n,c='AZN')=>{try{return new Intl.NumberFormat(lang()==='ka'?'ka-GE':lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-US':'az-AZ',{style:'currency',currency:c,maximumFractionDigits:0}).format(Number(n||0))}catch{return `${n} ${c}`}};
-  const fmtDate=v=>{try{const d=new Date(v);if(!Number.isFinite(d.getTime()))return'';return new Intl.DateTimeFormat(lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-GB':lang()==='ka'?'ka-GE':'az-AZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}catch{return''}};
+  const money=(n,c='AZN')=>{try{return new Intl.NumberFormat(lang()==='ka'?'ka-GE':lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-US':lang()==='ar'?'ar-SA':'az-AZ',{style:'currency',currency:c,maximumFractionDigits:0}).format(Number(n||0))}catch{return `${n} ${c}`}};
+  const fmtDate=v=>{try{const d=new Date(v);if(!Number.isFinite(d.getTime()))return'';return new Intl.DateTimeFormat(lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-GB':lang()==='ka'?'ka-GE':lang()==='ar'?'ar-SA':'az-AZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}catch{return''}};
   let me=null, profile=null;
   let exploreFollowing=new Set();
 
@@ -26,8 +27,8 @@
     const button=document.createElement('button');button.type='button';button.className='lang-picker-btn';button.setAttribute('aria-haspopup','listbox');
     const menu=document.createElement('div');menu.className='lang-picker-menu';menu.hidden=true;menu.setAttribute('role','listbox');
     const close=()=>{menu.hidden=true;document.documentElement.classList.remove('popover-open')};
-    const render=()=>{const l=LANGS[sel.value]||LANGS.en;button.innerHTML=`<img class="lang-flag-img" src="${l.flagUrl}" alt=""><i class="fa-solid fa-chevron-down"></i>`;button.setAttribute('aria-label',languageNames[sel.value]||l.code);menu.innerHTML=Object.entries(LANGS).map(([k,v])=>`<button type="button" class="lang-choice ${k===sel.value?'active':''}" data-lang="${k}" aria-label="${languageNames[k]}"><img class="lang-flag-img" src="${v.flagUrl}" alt=""><span>${languageNames[k]}</span></button>`).join('')};
-    const position=()=>{const r=button.getBoundingClientRect(),w=164;menu.style.position='fixed';menu.style.width=`${w}px`;menu.style.top=`${Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)}px`;menu.style.left=`${Math.max(8,Math.min(innerWidth-w-8,r.right-w))}px`;menu.style.right='auto'};
+    const render=()=>{const l=LANGS[sel.value]||LANGS.en;button.innerHTML=`<img class="lang-flag-img" src="${l.flagUrl}" alt=""><i class="fa-solid fa-chevron-down"></i>`;button.setAttribute('aria-label',languageNames[sel.value]||l.code);VG.choices(menu,sel)};
+    const position=()=>{const r=button.getBoundingClientRect(),w=Math.min(202,innerWidth-16);menu.style.position='fixed';menu.style.width=`${w}px`;menu.style.top=`${Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)}px`;menu.style.left=`${Math.max(8,Math.min(innerWidth-w-8,r.right-w))}px`;menu.style.right='auto'};
     render();host.append(button,menu);sel.addEventListener('change',()=>{render();close()});button.onclick=e=>{e.stopPropagation();const opening=menu.hidden;document.querySelectorAll('.lang-picker-menu').forEach(x=>x.hidden=true);if(opening){menu.hidden=false;document.documentElement.classList.add('popover-open');requestAnimationFrame(position)}else close()};
     menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;sel.value=b.dataset.lang;close();sel.dispatchEvent(new Event('change',{bubbles:true}))};
     addEventListener('resize',()=>{if(!menu.hidden)position()},{passive:true});document.addEventListener('click',e=>{if(!host.contains(e.target))close()});
@@ -119,8 +120,9 @@
   }
   function notificationText(n){
     const c=Number(n.group_count||1),type=n.type||'';
-    if(n.title==='Hekayə'){const sm={az:{listing_like:'hekayənizi bəyəndi.',listing_comment:'hekayənizə şərh yazdı.'},en:{listing_like:'liked your story.',listing_comment:'commented on your story.'},ru:{listing_like:'оценил(а) вашу историю.',listing_comment:'прокомментировал(а) вашу историю.'},tr:{listing_like:'hikayenizi beğendi.',listing_comment:'hikayenize yorum yaptı.'},ka:{listing_like:'მოიწონა თქვენი ისტორია.',listing_comment:'დააკომენტარა თქვენი ისტორია.'}}[lang()]||{};if(sm[type])return sm[type]}
+    if(n.title==='Hekayə'){const sm={ar:{listing_like:'أعجب بقصتك.',listing_comment:'علّق على قصتك.'},az:{listing_like:'hekayənizi bəyəndi.',listing_comment:'hekayənizə şərh yazdı.'},en:{listing_like:'liked your story.',listing_comment:'commented on your story.'},ru:{listing_like:'оценил(а) вашу историю.',listing_comment:'прокомментировал(а) вашу историю.'},tr:{listing_like:'hikayenizi beğendi.',listing_comment:'hikayenize yorum yaptı.'},ka:{listing_like:'მოიწონა თქვენი ისტორია.',listing_comment:'დააკომენტარა თქვენი ისტორია.'}}[lang()]||{};if(sm[type])return sm[type]}
     const map={
+      ar:{message:c>1?`أرسل إليك رسائل جديدة (${c}).`:'أرسل إليك رسالة جديدة.',follow:'بدأ بمتابعتك.',listing_like:'أعجب بإعلانك.',listing_comment:'علّق على إعلانك.'},
       az:{message:c>1?`${c} yeni mesaj göndərdi.`:'sizə yeni mesaj göndərdi.',follow:'sizi izləməyə başladı.',listing_like:'elanınızı bəyəndi.',listing_comment:'elanınıza şərh yazdı.'},
       en:{message:c>1?`sent you ${c} new messages.`:'sent you a new message.',follow:'started following you.',listing_like:'liked your listing.',listing_comment:'commented on your listing.'},
       ru:{message:c>1?`отправил(а) вам ${c} новых сообщения.`:'отправил(а) вам новое сообщение.',follow:'подписался(ась) на вас.',listing_like:'оценил(а) ваше объявление.',listing_comment:'прокомментировал(а) ваше объявление.'},
@@ -462,7 +464,7 @@
     const tier=u.membership_tier==='premium'?'<span class="member-badge premium">PREMIUM</span>':u.membership_tier==='vip'?'<span class="member-badge vip">VIP</span>':'';
     const score=Math.max(0,Math.min(100,Math.round(Number(u.trust_score??50)))),stars=Math.max(0,Math.min(5,Math.floor(score/20)));
     const trustTone=score>=80?'#37d38a':score>=60?'#e2b83c':score>=40?'#ff9f43':'#ef4d56';
-    const trust=`<div class="public-trust"><span class="public-trust-circle" style="--score:${score};--trust:${trustTone}"><b>${score}%</b></span><span class="public-trust-copy"><strong>Etibar göstəricisi</strong><span>${score}/100</span><span class="public-trust-stars">${Array.from({length:5},(_,i)=>`<i class="fa-solid fa-star ${i<stars?'earned':''}"></i>`).join('')}</span></span></div>`;
+    const trust=`<div class="public-trust"><span class="public-trust-circle" style="--score:${score};--trust:${trustTone}"><b>${score}%</b></span><span class="public-trust-copy"><strong>${VG.t('Etibar göstəricisi')}</strong><span>${score}/100</span><span class="public-trust-stars">${Array.from({length:5},(_,i)=>`<i class="fa-solid fa-star ${i<stars?'earned':''}"></i>`).join('')}</span></span></div>`;
     const phone=String(u.phone||''),wa=String(u.whatsapp_phone||'').replace(/\D/g,'');
     const identityHtml=`<button class="public-avatar-btn avatar-shell ${u.membership_tier||'free'}${u.is_verified?' is-verified':''}"><img src="${esc(u.avatar_url||'assets/img/brand/icon-192.png')}" alt=""></button>`;
     const bioText=String(u.bio||'').trim();
@@ -488,7 +490,7 @@
       ru:['Объявления','Лента','Объявлений пока нет.','Публикаций пока нет.','Роликов пока нет.','Безопасная покупка','Перед оплатой осмотрите транспорт или технику и проверьте документы на месте. В подозрительных случаях отправьте жалобу через платформу.'],
       tr:['İlanlar','Akış','Henüz ilan yok.','Henüz akış gönderisi yok.','Henüz Reels videosu yok.','Güvenli alışveriş','Ödeme yapmadan önce aracı veya ekipmanı ve belgelerini yerinde kontrol edin. Şüpheli durumlarda platformun şikâyet özelliğini kullanın.'],
       ka:['განცხადებები','ლენტი','განცხადებები ჯერ არ არის.','პოსტები ჯერ არ არის.','Reels ვიდეოები ჯერ არ არის.','უსაფრთხო შეძენა','გადახდამდე ადგილზე შეამოწმეთ სატრანსპორტო საშუალება ან ტექნიკა და მისი დოკუმენტები. საეჭვო შემთხვევაში გამოიყენეთ პლატფორმის საჩივრის ფუნქცია.']
-    })[LANGS[lang()]?lang():'en'];
+    })[lang()]||['الإعلانات','آخر الأخبار','لا توجد إعلانات.','لا توجد منشورات.','لا توجد مقاطع.','شراء آمن','تحقق من المركبة ووثائقها قبل الدفع.'];
     const content=restricted?'':`<section class="panel panel-pad public-content-panel"><div class="public-content-tabs"><button class="active" data-public-tab="ads">${publicCopy[0]}</button><button data-public-tab="feed">${publicCopy[1]}</button><button data-public-tab="reels">Reels</button></div><div id="publicListings" class="listing-grid" data-public-pane="ads"></div><div id="publicFeed" class="public-social-grid" data-public-pane="feed" hidden></div><div id="publicReels" class="public-social-grid" data-public-pane="reels" hidden></div></section><section class="panel panel-pad public-safe-buy"><div class="section-head"><h3>${publicCopy[5]}</h3></div><p class="muted small">${publicCopy[6]}</p></section>`;
     root.innerHTML=`<section class="public-profile-head panel ${u.membership_tier||'free'}"><div class="public-profile-map" aria-hidden="true"><div id="publicProfileMapCanvas"></div><span class="public-map-label">${esc([u.state_name,u.city].filter(Boolean).join(' · '))}</span></div><div class="public-profile-main">${identityHtml}${nameHtml}</div>${actions}</section>${content}`;
     const bioEl=root.querySelector('.public-bio'),bioMore=root.querySelector('.public-bio-more');
@@ -604,17 +606,23 @@
       const isCountry=()=>/country/i.test(sel.id||'')||/country/i.test(sel.name||'');
       const flagFor=v=>{v=String(v||'').trim().toUpperCase();if(!/^[A-Z]{2}$/.test(v))return '';try{return String.fromCodePoint(...[...v].map(c=>127397+c.charCodeAt(0)))}catch{return ''}};
       const optionText=o=>{const raw=o?.textContent?.trim()||'';if(!isCountry()||!o?.value)return raw;const f=flagFor(o.value);return f&& !raw.startsWith(f)?`${f} ${raw}`:raw};
-      const registration=sel.id==='regCountry';
+      const registration=sel.id==='regCountry',language=sel.id==='settingsLang';
       function countryLabel(target,o){
         target.textContent=optionText(o);
-        if(!registration||!o?.value)return;
+        if(language&&VG.codes.includes(o?.value)){
+          const img=new Image();img.alt='';img.className='vg-option-flag';img.src='assets/img/flags/'+o.value+'.svg';
+          target.dataset.noStaticI18n='';target.replaceChildren(img,document.createTextNode(o.textContent));return;
+        }
+        if(!isCountry()||!o?.value)return;
         if(!/^[A-Z]{2}$/.test(o.value))return;
         const ns='http://www.w3.org/2000/svg';
         const img=document.createElementNS(ns,'svg'),use=document.createElementNS(ns,'use');
         img.setAttribute('width','21');img.setAttribute('height','14');img.setAttribute('aria-hidden','true');img.style.flex='none';
         use.setAttribute('href','assets/img/flags/countries.svg#'+o.value);
         img.append(use);
-        target.replaceChildren(img,document.createTextNode(o.textContent));
+        img.classList.add('vg-country');
+        const name=window.AvtoVIPInternational.countryName(o.value,VG.code,o.textContent);
+        target.replaceChildren(img,document.createTextNode(name));
       }
       if(registration){
         sel.tabIndex=-1;btn.setAttribute('aria-haspopup','listbox');
@@ -623,7 +631,7 @@
       const sync=()=>{const o=sel.selectedOptions?.[0];countryLabel(btn.querySelector('span'),o);
         if(registration){btn.setAttribute('aria-label',sel.labels?.[0]?.textContent+' '+optionText(o));if(sel.value)btn.removeAttribute('aria-invalid')}btn.disabled=sel.disabled;};sync();
       const open=()=>{closeAll();if(btn.disabled)return;const r=btn.getBoundingClientRect(), menu=document.createElement('div');menu.className='av-select-menu';menu.setAttribute('role','listbox');const below=innerHeight-r.bottom-10,above=r.top-10,useAbove=below<190&&above>below;const h=Math.min(320,Math.max(140,useAbove?above:below));const top=useAbove?Math.max(8,r.top-h-5):Math.min(innerHeight-h-8,r.bottom+5);const width=Math.min(Math.max(r.width,180),innerWidth-16);menu.style.left=`${Math.max(8,Math.min(innerWidth-width-8,r.left))}px`;menu.style.top=`${top}px`;menu.style.width=`${width}px`;menu.style.maxHeight=`${h}px`;menu.innerHTML=[...sel.options].map((o,i)=>`<button type="button" class="av-select-option ${o.selected?'active':''}" data-i="${i}" ${o.disabled?'disabled':''}>${esc(optionText(o))}</button>`).join('');document.body.append(menu);
-      if(registration){
+      if(registration||language||isCountry()){
         menu.classList.add('registration-options');
         const buttons=[...menu.children];
         buttons.forEach((b,i)=>{countryLabel(b,sel.options[i]);b.setAttribute('role','option');b.setAttribute('aria-selected',String(sel.options[i].selected))});
@@ -636,7 +644,7 @@
         if(buttons[sel.selectedIndex])menu.scrollTop=Math.max(0,buttons[sel.selectedIndex].offsetTop-h/2);
       }
       menu.onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;sel.selectedIndex=Number(x.dataset.i);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();menu.remove();if(registration)btn.focus()};setTimeout(()=>document.addEventListener('pointerdown',function closer(e){if(!menu.isConnected){document.removeEventListener('pointerdown',closer,true);return}if(!menu.contains(e.target)&&e.target!==btn){menu.remove();document.removeEventListener('pointerdown',closer,true)}},true),0)};
-      btn.onclick=open;sel.addEventListener('change',sync);new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true});
+      btn.onclick=open;sel.addEventListener('avtovip:select-sync',sync);sel.addEventListener('change',sync);new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true,characterData:true});
     }
     document.querySelectorAll('select').forEach(enhance);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches?.('select'))enhance(n);n.querySelectorAll?.('select').forEach(enhance)}))).observe(document.body,{childList:true,subtree:true});
   }

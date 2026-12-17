@@ -1,0 +1,25 @@
+html body :is(.lang-picker-menu,.av-select-menu,.vg-language,#langMenu div){
+ overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bc2336 transparent;
+ max-height:min(340px,65dvh);touch-action:pan-y;
+}
+html body :is(.lang-picker-menu,.av-select-menu,.vg-language,#langMenu div)::-webkit-scrollbar{width:6px}
+html body :is(.lang-picker-menu,.av-select-menu,.vg-language,#langMenu div)::-webkit-scrollbar-thumb{background:#bc2336;border-radius:8px}
+.vg-language{width:min(300px,92vw);padding:8px;color:var(--text,#15171e);background:white;border:1px solid #8885;border-radius:16px}
+[data-theme=dark] .vg-language{background:#161920;color:white}
+.vg-language::backdrop{background:#08090d99}
+html body :is(.vg-language,.lang-picker-menu) button.lang-choice{display:flex!important;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border:none;background:transparent;color:inherit;text-align:start}
+html body :is(.vg-language,.lang-picker-menu) button.lang-choice:is(.active,:hover){background:#bd173722;border-radius:9px}
+html body :is(.vg-language,.lang-picker-menu) .lang-flag-img,.vg-option-flag{width:26px;height:18px;object-fit:cover;flex:none;border-radius:3px;margin:0!important}
+.vg-option-flag,.vg-country{margin-inline-end:7px!important;vertical-align:middle;flex:none}
+html body .av-select-option:has(:is(.vg-option-flag,.vg-country)),html body .av-select-btn span:has(:is(.vg-option-flag,.vg-country)){display:flex;align-items:center;text-align:start;min-width:0}
+[dir=rtl] :is(input[type=email],input[type=tel],input[type=url],input[type=number],input[name=vin],.vg-base,.vg-go){direction:ltr;unicode-bidi:isolate}
+[dir=rtl] :is(.fa-arrow-left,.fa-chevron-right,.fa-chevron-left){transform:scaleX(-1)}
+html[dir=rtl] body :is(.field label,.av-select-btn,.av-select-option,.auth-card form,.conversation-copy,.av-rail-action,.lang-choice){text-align:right!important}
+html[dir=rtl] #langMenu div{left:0;right:auto}
+html[dir=rtl] body :is(.leaflet-container,.maplibregl-map,.av-video-controls,video,.av-setting input[role=switch]){direction:ltr}
+html[dir=rtl] body :is(.bubble p,.av-feed-caption-text,.story-caption,.av-post-comment p){unicode-bidi:plaintext}
+@media(min-width:901px){
+ html[dir=rtl] body:not([data-page=auth],[data-page=reset]):has(.bottom-nav){padding-left:0!important;padding-right:var(--av-side,64px)!important}
+ html[dir=rtl] body .bottom-nav{right:0!important;left:auto!important;border-right:none!important;border-left:1px solid #8883}
+ html[dir=rtl] body:has(.bottom-nav) .site-header .container{padding-left:12px!important;padding-right:calc(var(--av-side,64px) + 12px)!important}
+}

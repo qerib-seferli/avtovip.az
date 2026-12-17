@@ -47,7 +47,7 @@
     try { const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4500);const r=await fetch(url,{cache:'force-cache',signal:ctl.signal});clearTimeout(tm); if(!r.ok)throw new Error(String(r.status)); const data=await r.text(); memory.set(key,data); if(persist)safeSet(key,data); return data; }
     catch(err){ console.warn('[AvtoVIP data]',key,err); if(saved){memory.set(key,saved);return saved} return null; }
   }
-  function locale(lang='en'){return ({az:'az-AZ',en:'en-US',ru:'ru-RU',tr:'tr-TR',ka:'ka-GE'})[lang]||'en-US'}
+  function locale(lang='en'){return ({az:'az-AZ',en:'en-US',ru:'ru-RU',tr:'tr-TR',ka:'ka-GE'})[lang]||(window.VG?.codes.includes(lang)?lang:'en-US')}
   function collator(lang='en'){return new Intl.Collator(locale(lang),{numeric:true,sensitivity:'base',usage:'sort'})}
   function sortByName(items,lang='en',getter=x=>x?.name||''){const c=collator(lang);return [...items].sort((a,b)=>c.compare(getter(a),getter(b)))}
   function countryName(iso2,lang='en',fallback=''){try{return new Intl.DisplayNames([locale(lang)],{type:'region'}).of(String(iso2||'').toUpperCase())||fallback}catch{return fallback}}
