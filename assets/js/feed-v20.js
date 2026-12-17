@@ -322,7 +322,13 @@ function setupGridPlayback(root,cards){
  function playNearest(){
    if(desktop.matches)return;
    const idle=document.hidden||$('#avReelViewer.open')||navigator.connection?.saveData;
-   const chosen=idle?[]:[...visible].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+   const groups=new Map();
+   if(!idle)for(const [v,ratio] of visible){
+     const top=Math.round(v.getBoundingClientRect().top);
+     if(!groups.has(top))groups.set(top,{top,ratio,list:[]});
+     groups.get(top).list.push(v)
+   }
+   const chosen=[...groups.values()].sort((a,b)=>b.ratio-a.ratio||a.top-b.top)[0]?.list.slice(0,3)||[];
    for(const v of visible.keys()){
     if(!chosen.includes(v))pause(v);
     else if(v.paused){v.muted=true;v.play().catch(()=>{})}
@@ -334,7 +340,7 @@ function setupGridPlayback(root,cards){
     else{visible.delete(e.target);pause(e.target)}
    }
    playNearest()
- },{threshold:[0,.35,.75,1]});
+ },{threshold:[0,.35,.5,.6,.7,.8,.9,1]});
  document.addEventListener('av-grid-resume',playNearest);
  document.addEventListener('visibilitychange',playNearest);
 

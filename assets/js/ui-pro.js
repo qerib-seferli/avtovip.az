@@ -114,8 +114,8 @@
       Lent does not duplicate itself on the Lent page; Reels stays only in bottom navigation. */
    if(page!=='feed'&&!$('#avSocialShortcut',a)){
      const lent=document.createElement('a');lent.id='avSocialShortcut';lent.className='icon-btn';lent.href='lent.html';
-     lent.setAttribute('aria-label','Avto Lent');lent.title='Avto Lent';lent.innerHTML='<i class="fa-solid fa-bolt"></i>';
-     a.prepend(lent);
+     lent.setAttribute('aria-label','Lent');lent.title='Lent';lent.innerHTML='<i class="fa-solid fa-bolt"></i>';
+     a.prepend(lent);vgLabel();
    }
 
    const lent=$('#avSocialShortcut'),fav=$('#headerFavorites'),notif=$('#notificationBtn'),account=$('#accountBtn');
@@ -131,10 +131,21 @@
    if(mobile){if(!profileLink.dataset.avOriginalHref){profileLink.dataset.avOriginalHref=profileLink.getAttribute('href')||'profile.html';profileLink.dataset.avOriginalHtml=profileLink.innerHTML}profileLink.href='reels.html';profileLink.dataset.nav='reels';profileLink.innerHTML='<i class="fa-solid fa-clapperboard"></i><span>Reels</span>';profileLink.classList.toggle('active',page==='reels')}
    else if(profileLink.dataset.avOriginalHref){profileLink.href=profileLink.dataset.avOriginalHref;profileLink.dataset.nav='profile';profileLink.innerHTML=profileLink.dataset.avOriginalHtml||'<i class="fa-regular fa-user"></i><span>Profil</span>';profileLink.classList.toggle('active',page==='profile')}
  }
- function desktopSocialRail(){if(!matchMedia('(min-width:901px)').matches)return;const nav=$('.bottom-nav');if(!nav||nav.querySelector('[data-av-social-rail]'))return;const ref=nav.querySelector('a[href="mesajlar.html"]');const box=document.createElement('div');box.dataset.avSocialRail='1';box.className='av-social-rail-links';box.innerHTML='<a href="lent.html" class="'+(page==='feed'?'active':'')+'" aria-label="Avto Lent"><i class="fa-solid fa-bolt"></i><span>Avto Lent</span></a><a href="reels.html" class="'+(page==='reels'?'active':'')+'" aria-label="Reels"><i class="fa-solid fa-clapperboard"></i><span>Reels</span></a>';if(ref)ref.before(box);else nav.append(box)}
- function boot(){mobileNavReels();desktopSocialRail();syncMobileHeaderActions();setTimeout(syncMobileHeaderActions,60);setTimeout(syncMobileHeaderActions,260);if(page==='explore')explore();if(page==='messages')messages();if(page==='profile')profile();if(page==='create-listing')createSteps();if(page==='auth')oauth();realtimeSounds()}
+ function vgLabel(){
+ const label=({az:'Lent',ru:'Лента',tr:'Akış',ka:'ლენტა',en:'Feed'})[document.documentElement.lang]||'Lent';
+ if(page==='feed'||page==='reels')document.title=(page==='feed'?label:'Reels')+' — VelozaGo';
+ document.querySelectorAll('a[href="lent.html"]').forEach(a=>{
+ a.title=label;a.setAttribute('aria-label',label);
+ const span=a.querySelector('span');if(span&&span.textContent!==label)span.textContent=label
+ });
+ const b=document.querySelector('b');if(page==='create-post'&&b?.textContent==='Lent')b.textContent=label
+ }
+ addEventListener('avtovip:language',()=>requestAnimationFrame(vgLabel));
+ function desktopSocialRail(){if(!matchMedia('(min-width:901px)').matches)return;const nav=$('.bottom-nav');if(!nav||nav.querySelector('[data-av-social-rail]'))return;const ref=nav.querySelector('a[href="mesajlar.html"]');const box=document.createElement('div');box.dataset.avSocialRail='1';box.className='av-social-rail-links';box.innerHTML='<a href="lent.html" class="'+(page==='feed'?'active':'')+'" aria-label="Lent"><i class="fa-solid fa-bolt"></i><span>Lent</span></a><a href="reels.html" class="'+(page==='reels'?'active':'')+'" aria-label="Reels"><i class="fa-solid fa-clapperboard"></i><span>Reels</span></a>';if(ref)ref.before(box);else nav.append(box)}
+ function boot(){mobileNavReels();desktopSocialRail();vgLabel();syncMobileHeaderActions();setTimeout(syncMobileHeaderActions,60);setTimeout(syncMobileHeaderActions,260);if(page==='explore')explore();if(page==='messages')messages();if(page==='profile')profile();if(page==='create-listing')createSteps();if(page==='auth')oauth();realtimeSounds()}
  addEventListener('avtovip:language',()=>{ /* app.js + social.js own the full dynamic translation cycle */ });
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();addEventListener('resize',()=>{clearTimeout(window.__avNavResize);window.__avNavResize=setTimeout(()=>{mobileNavReels();syncMobileHeaderActions()},120)},{passive:true});
+ addEventListener('load',vgLabel);
  /* Do not observe our own header rebuilds. On iOS WebKit the previous
     observer + remove/reinsert shortcut formed a continuous DOM mutation loop,
     starving taps while the page still scrolled smoothly. The header is already

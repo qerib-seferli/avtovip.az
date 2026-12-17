@@ -213,7 +213,7 @@
   function patchAll(){
     localizeKnownText();fixCountryFlags();fixVerified();fixIdentityTierMarks();decorateTierCards();fixMessagesUI();fixFinanceLanguage();syncCountrySelectFlags();
     const trust=$('.status-pill.approved');if(trust&&/Etibar|Trust|Доверие|Güven|ნდობა/.test(trust.textContent))trust.childNodes.forEach(n=>{if(n.nodeType===3&&n.nodeValue.trim())n.nodeValue=' '+tr('trust')+' '});
-    const chatSub=$('#chatPeerLink .muted.tiny');if(chatSub)chatSub.textContent=tr('chatService');
+    const chatSub=$('#chatPeerLink .muted.tiny');if(chatSub&&!chatSub.dataset.vg)chatSub.textContent=tr('chatService');
   }
   let moTimer=0;
   const mo=new MutationObserver(records=>{

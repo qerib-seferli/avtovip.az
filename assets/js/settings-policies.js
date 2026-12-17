@@ -7,7 +7,7 @@
  tr:['Gizlilik politikası','Kullanım koşulları','Profil gizliliği','Gizli hesap','Telefon numaramı göster','WhatsApp numaramı göster','Özel mesajlara izin ver','Konumumu göster','Biyografimi göster','Adresimi göster','Gizli profili yalnızca karşılıklı takipçiler görür. Ad, fotoğraf ve takip sayıları görünür kalır. Gizlenen numara WhatsApp’ta da gizlenir.','Ayarlar doğrulanamadı. Tekrar deneyin.'],
  ka:['კონფიდენციალურობის პოლიტიკა','გამოყენების პირობები','პროფილის კონფიდენციალურობა','დახურული ანგარიში','ტელეფონის ჩვენება','WhatsApp ნომრის ჩვენება','პირადი შეტყობინებების მიღება','მდებარეობის ჩვენება','ბიოგრაფიის ჩვენება','მისამართის ჩვენება','დახურულ პროფილს მხოლოდ ორმხრივი მიმდევრები ხედავენ. სახელი, ფოტო და რაოდენობები ჩანს. დამალული ნომერი WhatsApp-შიც იმალება.','პარამეტრები ვერ გადამოწმდა. სცადეთ ხელახლა.']
  };
- const fields=['locked','calls','wa','dm','geo','about','street','mentions','receipts'];
+ const fields=['locked','calls','wa','dm','geo','about','street','mentions','receipts','show_presence'];
  const box=document.createElement('section');box.className='panel panel-pad';root.before(box);
  const css=document.createElement('style');
  css.textContent=`
@@ -31,7 +31,7 @@
  document.querySelector('#avShareMe').textContent=avWord(2);
  root.removeAttribute('aria-labelledby');
  root.innerHTML=['privacy','terms'].map((k,i)=>'<a class="av-setting" href="'+k+'.html">'+w[i]+'<i class="fa-solid fa-angle-right"></i></a>').join('');
- box.innerHTML='<h3>'+w[2]+'</h3><p class="muted small">'+w[10]+'</p>'+(state?fields.map((k,i)=>'<label class="av-setting">'+(i<7?w[i+3]:avWord(i-7))+'<input role="switch" type="checkbox" name="'+k+'" '+(state[k]?'checked ':'')+(busy?'disabled':'')+'></label>').join(''):'')+'<div role="status">'+(failed?'<button class="btn btn-outline" type="button">'+w[11]+'</button>':!state?'…':'')+'</div>';
+ box.innerHTML='<h3>'+w[2]+'</h3><p class="muted small">'+w[10]+'</p>'+(state?fields.map((k,i)=>'<label class="av-setting">'+(i<7?w[i+3]:i===9?({az:'Onlayn statusumu və son görülmə vaxtımı göstər',en:'Show my online status and last seen',ru:'Показывать статус в сети и время последнего посещения',tr:'Çevrimiçi durumumu ve son görülmemi göster',ka:'ონლაინ სტატუსისა და ბოლო აქტივობის ჩვენება'}[document.documentElement.lang]||'Online'):avWord(i-7))+'<input role="switch" type="checkbox" name="'+k+'" '+(state[k]?'checked ':'')+(busy?'disabled':'')+'></label>').join(''):'')+'<div role="status">'+(failed?'<button class="btn btn-outline" type="button">'+w[11]+'</button>':!state?'…':'')+'</div>';
  box.querySelector('button')?.addEventListener('click',load);
  }
  const db=window.avtoDb.client;
@@ -40,7 +40,7 @@
  const u=await avtoDb.getUser();if(!u){box.hidden=true;return}uid=u.id;
  const r=await db.from('av_preferences').select('*').eq('user_id',uid).maybeSingle();
  if(r.error)throw r.error;
- state=r.data||{locked:false,calls:true,wa:true,dm:true,geo:true,about:true,street:false,mentions:true,receipts:true};failed=false;
+ state=r.data||{locked:false,calls:true,wa:true,dm:true,geo:true,about:true,street:false,mentions:true,receipts:true,show_presence:true};failed=false;
  }catch{failed=true;state=null} draw()
  }
  box.onchange=async e=>{
@@ -48,7 +48,7 @@
  box.querySelectorAll('input').forEach(x=>x.disabled=true);
  try{
  const r=await db.from('av_preferences').upsert({user_id:uid,[name]:checked},{onConflict:'user_id'}).select('*').single();
- if(r.error||!r.data)throw Error();state=r.data;failed=false
+ if(r.error||!r.data)throw Error();state=r.data;failed=false;if(name==='show_presence'&&checked)window.vgHeartbeat?.()
  }catch{failed=true;state=null}finally{busy=false;draw();box.querySelector('[name="'+name+'"]')?.focus({preventScroll:true})}
  };
  draw();load();window.addEventListener('avtovip:language',draw);
