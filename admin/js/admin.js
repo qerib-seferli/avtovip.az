@@ -34,8 +34,8 @@
     const keys={pending:'pending',approved:'active',active:'active',sold:'sold',rejected:'reject',resolved:'resolved',open:'open',suspended:'block'};
     return keys[value]?T(keys[value]):String(value||'—');
   };
-  const NAV=[['dashboard','fa-chart-pie','dashboard'],['listings','fa-car','listings'],['users','fa-users','users'],['stories','fa-circle-play','stories'],['places','fa-location-dot','places'],['posts','fa-images','posts'],['payments','fa-credit-card','payments'],['reports','fa-flag','reports']];
-  function renderNav(){const h=NAV.map(([id,ic,key])=>`<button type="button" data-admin-tab="${id}" aria-pressed="${id===currentTab}" class="${id===currentTab?'active':''}"><i class="fa-solid ${ic}" aria-hidden="true"></i><span>${T(key)}</span></button>`).join('');$('#adminNav').innerHTML=h;$('#adminMobileNav').innerHTML=h;$$('[data-admin-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.adminTab))}
+  const NAV=[['dashboard','fa-chart-pie','dashboard'],['listings','fa-car','listings'],['users','fa-users','users'],['stories','fa-circle-play','stories'],['places','fa-location-dot','places'],['posts','fa-images','posts'],['payments','fa-credit-card','payments'],['reports','fa-flag','reports'],['languages','fa-language','languages']];
+  function renderNav(){const h=NAV.map(([id,ic,key])=>`<button type="button" data-admin-tab="${id}" aria-pressed="${id===currentTab}" class="${id===currentTab?'active':''}"><i class="fa-solid ${ic}" aria-hidden="true"></i><span>${key==='languages'?'Dil idarəetməsi':T(key)}</span></button>`).join('');$('#adminNav').innerHTML=h;$('#adminMobileNav').innerHTML=h;$$('[data-admin-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.adminTab))}
   function showTab(id){currentTab=id;$$('.admin-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));renderNav();window.scrollTo(0,0);loadTab(id)}
   function translateStatic(){document.documentElement.lang=lang();
     const l=lang(),dict={
@@ -247,7 +247,7 @@
       }
     };
   }
-  async function loadTab(id){if(id==='dashboard')return loadDashboard();if(id==='listings')return loadListings();if(id==='users')return loadUsers();if(id==='stories')return loadStories();if(id==='places')return window.avAdminPlaces?.load?.();if(id==='posts')return loadPosts();if(id==='payments')return loadPayments();if(id==='reports')return loadReports()}
+  async function loadTab(id){if(id==='languages')return window.loadLanguages();if(id==='dashboard')return loadDashboard();if(id==='listings')return loadListings();if(id==='users')return loadUsers();if(id==='stories')return loadStories();if(id==='places')return window.avAdminPlaces?.load?.();if(id==='posts')return loadPosts();if(id==='payments')return loadPayments();if(id==='reports')return loadReports()}
   function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 
   let adminRealtime=null,adminRealtimeTimer=0,adminRealtimeRetry=0;

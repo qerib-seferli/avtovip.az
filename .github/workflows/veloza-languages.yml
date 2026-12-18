@@ -1,26 +1,44 @@
-name: VelozaGo JSON
+name: VelozaGo JSON yoxlaması
 on:
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency: vg-json
+  contents: read
 jobs:
-  translate:
+  audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece protobuf opencc-python-reimplemented
-      - run: python tools/vg_languages.py
-      - name: Hazır dilləri saxla
+      - name: Dil fayllarını yoxla
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/i18n/*.json
-          git diff --cached --quiet && exit 0
-          git commit -m "VelozaGo interfeys lüğətləri"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin HEAD:"$GITHUB_REF_NAME"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          folder = Path('assets/i18n')
+          def unique(items):
+              obj = dict(items)
+              if len(obj) != len(items):
+                  raise ValueError('Təkrar açar')
+              return obj
+          def read(code):
+              return json.loads((folder / (code+'.json')).read_text(), object_pairs_hook=unique)
+          az = read('az')
+          def tokens(s):
+              return sorted(re.findall(r'\{\w+\}', s))
+          errors = []
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              print('|Dil|Çatışmır|Dəyişən xətası|Artıq açar|\n|---|---:|---:|---:|', file=out)
+              for code in read('published'):
+                  try:
+                      d = read(code)
+                      missing = [k for k in az if not isinstance(d.get(k), str) or d[k].strip() in ('','undefined','null')]
+                      bad = [k for k in az if k not in missing and tokens(az[k]) != tokens(d[k])]
+                      print(f'|{code}|{len(missing)}|{len(bad)}|{len(d.keys()-az.keys())}|', file=out)
+                      if bad or (code=='az' and missing):
+                          errors.append(code)
+                  except Exception as error:
+                      print(code, error)
+                      errors.append(code)
+          if errors:
+              raise SystemExit('Yoxlayın — '+', '.join(errors))
+          PY

@@ -594,7 +594,7 @@
     let stack=$('#toastStack'); if(!stack){stack=document.createElement('div');stack.id='toastStack';stack.className='toast-stack';document.body.append(stack)}
     const titles={error:{az:'Xəta',en:'Error',ru:'Ошибка',tr:'Hata',ka:'შეცდომა'},success:{az:'Uğurlu',en:'Success',ru:'Готово',tr:'Başarılı',ka:'წარმატება'},info:{az:'Məlumat',en:'Info',ru:'Информация',tr:'Bilgi',ka:'ინფორმაცია'}};
     const el=document.createElement('div'); el.className=`toast ${type}`;
-    el.innerHTML=`<i class="fa-solid ${type==='success'?'fa-circle-check':type==='error'?'fa-circle-xmark':'fa-circle-info'}"></i><div><strong>${esc(title?runtimeText(title):(titles[type]?.[lang]||titles.info[lang]))}</strong><span>${esc(runtimeText(message))}</span></div>`;
+    el.innerHTML=`<i class="fa-solid ${type==='success'?'fa-circle-check':type==='error'?'fa-circle-xmark':'fa-circle-info'}"></i><div><strong>${esc(title?runtimeText(title):(VG.t(titles[type]?.az||titles.info.az)))}</strong><span>${esc(runtimeText(message))}</span></div>`;
     stack.append(el); setTimeout(()=>el.remove(),3600);
   }
   function setStatus(el,msg,type=''){ if(typeof el==='string') el=$(el); if(!el)return; el.textContent=runtimeText(msg||''); el.className=`form-status ${type}`; }
@@ -612,9 +612,9 @@
   function relative(v){
     if(!v)return '';
     const s=Math.floor((Date.now()-new Date(v))/1000);
-    const now={az:'indi',en:'just now',ru:'только что',tr:'az önce',ka:'ახლახან'}[lang]||VG.t('indi');
-    const min={az:'dəq',en:'min',ru:'мин',tr:'dk',ka:'წთ'}[lang]||VG.t('dəq');
-    const hour={az:'saat',en:'h',ru:'ч',tr:'sa',ka:'სთ'}[lang]||VG.t('saat');
+    const now=VG.t('indi');
+    const min=VG.t('dəq');
+    const hour=VG.t('saat');
     if(s<60)return now;
     if(s<3600)return `${Math.floor(s/60)} ${min}`;
     if(s<86400)return `${Math.floor(s/3600)} ${hour}`;
@@ -664,7 +664,7 @@
   }
   function pathFor(file){ return page==='admin' ? `../${file}` : file; }
   const staticText=VG.t;
-  function optionLabel(item){ return item?.[lang] || VG.t(item?.az) || item?.en || item?.value || ''; }
+  function optionLabel(item){ return VG.t(item?.az) || item?.[lang] || item?.en || item?.value || ''; }
   function colorLabel(item){ return optionLabel(item); }
   function byLocale(a,b){const c=intl?.collator?.(lang)||new Intl.Collator(locale(),{numeric:true,sensitivity:'base'});return c.compare(String(a||''),String(b||''))}
   function equipmentLabel(value){const item=EQUIPMENT_OPTIONS.find(x=>x.value===value);return item?optionLabel(item):intl?.featureLabel(value,lang)||staticText(value)}
@@ -1747,7 +1747,7 @@
       media:{az:'Şəkil/video seç',en:'Choose photo/video',ru:'Выбрать фото/видео',tr:'Fotoğraf/video seç',ka:'ფოტო/ვიდეოს არჩევა'}
     };
     const none={az:'Fayl seçilməyib',en:'No file selected',ru:'Файл не выбран',tr:'Dosya seçilmedi',ka:'ფაილი არ არის არჩეული'};
-    wrap.innerHTML=`<button type="button" class="btn btn-outline btn-sm friendly-file-btn"><i class="fa-solid fa-upload"></i>${labelMap[kind]?.[lang]||labelMap[kind]?.en}</button><span class="friendly-file-name">${none[lang]||VG.t(none.az)}</span>`;
+    wrap.innerHTML=`<button type="button" class="btn btn-outline btn-sm friendly-file-btn"><i class="fa-solid fa-upload"></i>${esc(VG.t(labelMap[kind]?.az))}</button><span class="friendly-file-name">${VG.t(none.az)}</span>`;
     input.insertAdjacentElement('afterend',wrap);wrap.querySelector('button').onclick=()=>input.click();
     if(status){
       const filename=wrap.querySelector('.friendly-file-name');
@@ -1755,7 +1755,7 @@
       filename.replaceWith(status);
       return;
     }
-    input.addEventListener('change',()=>{const n=input.files?.length||0;wrap.querySelector('.friendly-file-name').textContent=n?(n===1?input.files[0].name:`${n} ${lang==='ru'?'файлов':lang==='tr'?'dosya':lang==='ka'?'ფაილი':lang==='az'?'fayl':VG.t('fayl')}`):(none[lang]||VG.t(none.az))});
+    input.addEventListener('change',()=>{const n=input.files?.length||0;wrap.querySelector('.friendly-file-name').textContent=n?(n===1?input.files[0].name:`${n} ${lang==='ru'?'файлов':lang==='tr'?'dosya':lang==='ka'?'ფაილი':lang==='az'?'fayl':VG.t('fayl')}`):(VG.t(none.az))});
   }
 
   async function initCreateListing(){
@@ -3088,7 +3088,7 @@
   }
 
   async function boot(){
-    initThemeLang();VG.observe();initBottomNav();initPWA();
+    await VG.ready;initThemeLang();VG.observe();initBottomNav();initPWA();
     if(page==='create-story')setupFriendlyFileInput($('#storyMedia'),{kind:'media'});
     // Reveal after all synchronous DOMContentLoaded layout patches have run.
     requestAnimationFrame(() => document.documentElement.classList.remove('av-preboot'));
@@ -3106,4 +3106,4 @@
 })();
 
 /* Global Places shortcut: created synchronously from existing header structure and kept at one fixed position. */
-(()=>{const labels={ar:'الأماكن',az:'Məkanlar',en:'Places',ru:'Места',tr:'Mekanlar',ka:'ადგილები'};function sync(){const l=localStorage.getItem('avtovip-lang')||'az';document.querySelectorAll('[data-av-place-label]').forEach(x=>x.textContent=labels[l]||labels.az)}function boot(){const body=document.body;if(!body||['auth','reset','admin'].includes(body.dataset.page))return;const row=document.querySelector('.header-row'),brand=row?.querySelector('.brand');if(row&&brand&&!row.querySelector('.av-places-shortcut')){const a=document.createElement('a');a.className='av-places-shortcut';a.href='places.html';a.setAttribute('aria-label','Məkanlar');a.innerHTML='<i class="fa-solid fa-location-dot"></i><span data-av-place-label>Məkanlar</span>';brand.after(a)}sync()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();window.addEventListener('avtovip:language',sync);window.addEventListener('storage',e=>{if(e.key==='avtovip-lang')sync()})})();
+(()=>{const labels={ar:'الأماكن',az:'Məkanlar',en:'Places',ru:'Места',tr:'Mekanlar',ka:'ადგილები'};function sync(){const l=localStorage.getItem('avtovip-lang')||'az';document.querySelectorAll('[data-av-place-label]').forEach(x=>x.textContent=VG.t(labels.az))}function boot(){const body=document.body;if(!body||['auth','reset','admin'].includes(body.dataset.page))return;const row=document.querySelector('.header-row'),brand=row?.querySelector('.brand');if(row&&brand&&!row.querySelector('.av-places-shortcut')){const a=document.createElement('a');a.className='av-places-shortcut';a.href='places.html';a.setAttribute('aria-label','Məkanlar');a.innerHTML='<i class="fa-solid fa-location-dot"></i><span data-av-place-label>Məkanlar</span>';brand.after(a)}sync()}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();window.addEventListener('avtovip:language',sync);window.addEventListener('storage',e=>{if(e.key==='avtovip-lang')sync()})})();
