@@ -669,7 +669,7 @@
   function byLocale(a,b){const c=intl?.collator?.(lang)||new Intl.Collator(locale(),{numeric:true,sensitivity:'base'});return c.compare(String(a||''),String(b||''))}
   function equipmentLabel(value){const item=EQUIPMENT_OPTIONS.find(x=>x.value===value);return item?optionLabel(item):intl?.featureLabel(value,lang)||staticText(value)}
   function applyTranslations(){
-    for(const el of $$('[data-i18n]'))if(uiKeys[el.dataset.i18n])el.textContent=t(el.dataset.i18n);
+    for(const el of $$('[data-i18n]'))if(uiKeys[el.dataset.i18n]&&el.textContent!==t(el.dataset.i18n))el.textContent=t(el.dataset.i18n);
     for(const el of $$('[data-i18n-placeholder]'))if(uiKeys[el.dataset.i18nPlaceholder])el.placeholder=t(el.dataset.i18nPlaceholder);
     VG.apply();
     document.title=pageTitle.split(' — ').map(VG.t).join(' — ');
@@ -3088,7 +3088,7 @@
   }
 
   async function boot(){
-    initThemeLang();VG.observe();VG.ready.then(()=>{lang=VG.code;applyTranslations();for(const id of ['langSelect','settingsLang']){const el=document.getElementById(id);if(el)el.value=lang}});initBottomNav();initPWA();
+    initThemeLang();VG.observe();initBottomNav();initPWA();
     if(page==='create-story')setupFriendlyFileInput($('#storyMedia'),{kind:'media'});
     // Reveal after all synchronous DOMContentLoaded layout patches have run.
     requestAnimationFrame(() => document.documentElement.classList.remove('av-preboot'));

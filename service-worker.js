@@ -1,7 +1,7 @@
-const CACHE = 'avtovip-shell-vg21-9b37b4f4ec';
+const CACHE = 'avtovip-shell-vg22-static-1';
 const STATIC = [
-  "./assets/i18n/core.js?v=21",
-  "./assets/i18n/ui.css?v=21",
+  "./assets/i18n/core.js?v=22",
+  "./assets/i18n/ui.css?v=22",
   "./assets/img/flags/az.svg",
   "./assets/img/flags/en.svg",
   "./assets/img/flags/tr.svg",
@@ -34,7 +34,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=debcbe62110a",
+  "./assets/js/app.js?av=vg22",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=a6c6abbabc35",
   "./assets/js/international.js?av=068cacf01aa4",
@@ -45,7 +45,7 @@ const STATIC = [
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=8af001702c73",
   "./assets/js/settings-policies.js?av=addd64d45b64",
-  "./assets/js/social.js?av=663e249141d2",
+  "./assets/js/social.js?av=vg22",
   "./assets/js/supabase.js?av=66a1c065a1d1",
   "./assets/js/ui-pro.js?av=ebeed2e732cb",
   "./assets/js/vehicle-categories.js?av=869e8c4b5f6e",
@@ -110,7 +110,16 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('Authorization')) return;
   const url = new URL(request.url);
+  if (url.origin!==self.location.origin){
+    const fonts=url.origin==='https://cdnjs.cloudflare.com'&&url.pathname.startsWith('/ajax/libs/font-awesome/6.7.2/');
+    const sdk=url.href==='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    if((fonts||sdk)&&request.credentials!=='include')event.respondWith(asset(request,sdk));
+    return;
+  }
   if (!url.href.startsWith(scope)) return;
+  if(url.pathname.startsWith('/assets/img/flags/')){
+    event.respondWith(asset(request));return
+  }
 
   if (request.mode === 'navigate') {
     const shell = new URL(url.pathname,url.origin).href;
@@ -129,3 +138,14 @@ self.addEventListener('fetch', event => {
     event.respondWith(networkFirst(request,request));
   }
 });
+
+async function asset(request,refresh=false){
+ const cache=await caches.open(CACHE),hit=await cache.match(request);
+ if(hit&&(!refresh||Date.now()-Date.parse(hit.headers.get('date')||'')<3600000))return hit;
+ try{
+   const res=await fetch(request);
+   if(res.ok||res.type==='opaque')await cache.put(request,res.clone()).catch(()=>{});
+   else if(hit)return hit;
+   return res
+ }catch(e){if(hit)return hit;throw e}
+}
