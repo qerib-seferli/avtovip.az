@@ -421,7 +421,7 @@ window.VG = (() => {
   const packs=new Map();
   function local(l){
     if(packs.has(l))return packs.get(l);
-    let v=bundled[l]||get('vg22:'+l);
+    let v=bundled[l]||get('vg23:'+l)||get('vg22:'+l);
     if(!valid(v)){
       v=[];
       for(let i=0;i*32<keys.length;i++){
@@ -438,7 +438,7 @@ window.VG = (() => {
   const req=location.pathname.endsWith('/reset-password.html')&&new URLSearchParams(location.search).get('lang');
   const wanted=all.includes(req)?req:saved;
   let code=all.includes(wanted)&&local(wanted)?wanted:all.includes(saved)&&local(saved)?saved:'az';
-  const registry=get('vg22-list');
+  const registry=get('vg23-list');
   const codes=all.filter(l=>basic.includes(l)||l===code||registry?.list?.includes?.(l));
   const direction=l=>languages[l][2]||'ltr';
   function set(l){
@@ -464,9 +464,10 @@ window.VG = (() => {
     try{
       let next=local(l);
       if(!next){
-        const values=await request('/vg-i18n/pack?lang='+l);
+        const dict=await request('/assets/i18n/'+l+'.json?v=23');
+        const values=keys.map(k=>dict[k]);
         if(!valid(values))throw Error('dictionary');
-        put('vg22:'+l,values);
+        put('vg23:'+l,values);
         next=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));
         packs.set(l,next)
       }
@@ -487,10 +488,10 @@ window.VG = (() => {
     if(checked)return;
     checked=true;
     let list=registry?.list||[];
-    if(!(Date.now()-registry?.ts<300000)){
+    if(!(Date.now()-registry?.ts<60000)){
       try{
-        const a=await request('/vg-i18n/ready',{},4000);
-        if(Array.isArray(a)){list=a;put('vg22-list',{list,ts:Date.now()})}
+        const a=await request('/assets/i18n/published.json?v=23',{},4000);
+        if(Array.isArray(a)){list=a;put('vg23-list',{list,ts:Date.now()})}
       }catch{}
     }
     const next=all.filter(l=>basic.includes(l)||list.includes(l)||l===code||local(l));
@@ -631,7 +632,7 @@ window.VG = (() => {
     const button=document.createElement('button'),box=document.createElement('span');
     button.type='button';button.className='vg-tr';button.dataset.noStaticI18n='';
     box.className='vg-result';box.hidden=true;box.dir='auto';box.dataset.noStaticI18n='';box.setAttribute('aria-live','polite');
-    const reset=()=>{button.textContent='文⇄ '+t('Tərcümə et');box.hidden=true};
+    const reset=()=>{button.textContent='文\u2002⇄\u2002'+t('Tərcümə et');box.hidden=true};
     reset();seen.set(el,button);const anchor=el.closest('a,button')||el;
     anchor.after(button,box);
     const read=()=>el.textContent.trim();
@@ -647,17 +648,27 @@ window.VG = (() => {
         const uid=session.user.id;
         const token=uid+':'+key;
         const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
-        const sid='vg22t:'+Array.from(new Uint8Array(hash)).join('.');
+        const sid='vg23t:'+Array.from(new Uint8Array(hash)).join('.');
         let result=cache.get(token);
         try{result ||= sessionStorage.getItem(sid)}catch{}
         if(!result){
           let chunks=text.match(/[\s\S]{1,3900}/gu)||[];
           if(chunks.some(v=>v.length>4000))chunks=text.match(/[\s\S]{1,2000}/gu);
-          const values=await Promise.all(chunks.map(async part=>{
-            const data=await request('/vg-i18n/text?lang='+lang,{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({text:part})},15000);
-            if(typeof data.translation!=='string'||!data.translation.trim())throw Error();
-            return data.translation
-          }));
+          const values=[];
+          let auth=session,refreshed=false;
+          for(const part of chunks){
+            const send=()=>request('/vg-i18n/text?lang='+encodeURIComponent(lang),{method:'POST',headers:{Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json'},body:JSON.stringify({text:part})},22000);
+            let data;
+            try{data=await send()}catch(err){
+              if(err.message!=='401'||refreshed)throw err;
+              refreshed=true;
+              auth=(await window.avtoDb.client.auth.refreshSession()).data.session;
+              if(!auth||auth.user.id!==uid)throw err;
+              data=await send()
+            }
+            if(typeof data.translation!=='string'||!data.translation.trim())throw Error('response');
+            values.push(data.translation)
+          }
           result=values.join(' ');
           if(cache.size>=100)cache.delete(cache.keys().next().value);
           cache.set(token,result);
@@ -666,7 +677,12 @@ window.VG = (() => {
         if(code!==lang||text!==read()||!el.isConnected){reset();return}
         box.textContent=result;box.lang=lang;box.hidden=false;button.textContent=t('Orijinalı göstər');
         
-      }catch{button.textContent='↻ '+t('Yenidən cəhd et')}
+      }catch(err){
+        const status=err?.message;
+        const reason=status==='401'?'Giriş et':status==='429'?'Gözləyir':'Yenidən cəhd et';
+        button.textContent='↻ '+t(reason)+(/^\d{3}$/.test(status)?' ('+status+')':'');
+        console.warn('VG translation',/^\d{3}$/.test(status)?status:err?.name||'session')
+      }
       finally{button.disabled=false}
     };
   }
@@ -681,7 +697,7 @@ window.VG = (() => {
   });
   window.addEventListener('avtovip:language',()=>{
     document.querySelectorAll('.vg-result').forEach(b=>b.hidden=true);
-    document.querySelectorAll('.vg-tr').forEach(b=>b.textContent='文⇄ '+t('Tərcümə et'));
+    document.querySelectorAll('.vg-tr').forEach(b=>b.textContent='文\u2002⇄\u2002'+t('Tərcümə et'));
   });
   return {countryFlag,languages,all,codes,options,choices,t,change,ready,observe,apply,rail,get code(){return code}};
 })();

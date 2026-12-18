@@ -1,0 +1,26 @@
+name: VelozaGo JSON
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: vg-json
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install ctranslate2==4.6.0 transformers==4.55.4 sentencepiece protobuf opencc-python-reimplemented
+      - run: python tools/vg_languages.py
+      - name: Hazır dilləri saxla
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/i18n/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "VelozaGo interfeys lüğətləri"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin HEAD:"$GITHUB_REF_NAME"

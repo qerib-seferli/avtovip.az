@@ -1,7 +1,7 @@
-const CACHE = 'avtovip-shell-vg221-static-1';
+const CACHE = 'avtovip-shell-vg23-static-1';
 const STATIC = [
-  "./assets/i18n/core.js?v=22",
-  "./assets/i18n/ui.css?v=221",
+  "./assets/i18n/core.js?v=23",
+  "./assets/i18n/ui.css?v=23",
   "./assets/img/flags/az.svg",
   "./assets/img/flags/en.svg",
   "./assets/img/flags/tr.svg",
@@ -10,12 +10,12 @@ const STATIC = [
   "./assets/img/flags/countries.svg",
   "./assets/img/flags/ar.svg",
 
-  "./assets/i18n/az.json?v=21",
-  "./assets/i18n/en.json?v=21",
-  "./assets/i18n/ru.json?v=21",
-  "./assets/i18n/tr.json?v=21",
-  "./assets/i18n/ka.json?v=21",
-  "./assets/i18n/ar.json?v=21",
+  "./assets/i18n/az.json?v=23",
+  "./assets/i18n/en.json?v=23",
+  "./assets/i18n/ru.json?v=23",
+  "./assets/i18n/tr.json?v=23",
+  "./assets/i18n/ka.json?v=23",
+  "./assets/i18n/ar.json?v=23",
 
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
@@ -117,6 +117,9 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!url.href.startsWith(scope)) return;
+  if(/^\/assets\/i18n\/[a-zA-Z-]+\.json$/.test(url.pathname)){
+    event.respondWith(networkFirst(request,request));return
+  }
   if(url.pathname.startsWith('/assets/img/flags/')){
     event.respondWith(asset(request));return
   }
