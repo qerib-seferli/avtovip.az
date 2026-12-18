@@ -1,0 +1,58 @@
+.lg26{container-type:inline-size;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;--good:#067953;--warn:#954d00;--bar:#427bc8}
+html[data-theme=dark] .lg26{--good:#59ddae;--warn:#ffbf70;--bar:#83b7ff}
+.lg26 .ltop,.lg26 .ltools,.lg26 .lfiles,.lg26 .lname{display:flex;align-items:center;gap:10px}
+.lg26 .ltop{justify-content:space-between;margin-bottom:14px}
+.lg26 h2{font-size:clamp(18px,4cqw,24px);margin:0}
+.lg26 .lstats,.lg26 .lguide{display:grid;gap:12px;margin-bottom:14px}
+.lg26 .lstats{grid-template-columns:repeat(4,1fr)}
+.lg26 .lstats div,.lg26 .lguide,.lg26 .llist,.lg26 .lplan{border:1px solid var(--line);background:var(--surface);border-radius:15px;padding:16px}
+.lg26 .lstats div{color:var(--muted);font-size:13px;font-weight:600}
+.lg26 .lstats b{display:block;font-size:22px;color:var(--text);margin-top:4px}
+.lg26 .lstats div:nth-child(3) b{color:var(--good)}
+.lg26 .lstats div:last-child b,.lg26 .lwarn,.lg26 .lerror{color:var(--warn)}
+.lg26 .lguide{grid-template-columns:1fr auto;align-items:center}
+.lg26 p{margin:6px 0;color:var(--text);font-size:14px;line-height:1.6}
+.lg26 details{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.lg26 summary{font-weight:650;cursor:pointer}
+.lg26 .btn{font-size:13px;min-height:35px;padding:7px 12px;white-space:nowrap}
+.lg26 .lget .btn{background:#b51021;color:white;border:none;min-height:42px;padding:10px 18px;font-size:15px}
+.lg26 .ldiff:not(:empty){margin-top:10px}
+.lg26 .llist{padding:0;overflow:hidden}
+.lg26 .ltools{padding:14px}
+.lg26 .ltools :is(input,select){font-size:14px;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);padding:0 12px}
+.lg26 .ltools input{flex:1}
+.lg26 .ltools select{width:auto}
+.lg26 .ltools span{white-space:nowrap;font-weight:600}
+.lg26 .lrow{display:grid;grid-template-columns:1.35fr 1fr .7fr 1fr 1.55fr;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.lg26 .lrow[hidden]{display:none}
+.lg26 .lhead,.lg26 .lrow:hover{background:var(--surface-2)}
+.lg26 .lhead{font-size:13px;font-weight:700}
+.lg26 .lname img{width:26px;height:18px;object-fit:cover;border-radius:3px}
+.lg26 .lname strong{display:block;overflow-wrap:anywhere}
+.lg26 .lname strong:first-letter{text-transform:uppercase}
+.lg26 small{font-size:13px;color:var(--muted)}
+.lg26 progress{display:block;width:100%;height:6px;margin-top:5px;accent-color:var(--bar)}
+.lg26 .lcomplete progress{accent-color:var(--good)}
+.lg26 .lnum small{display:none}
+.lg26 .lnum,.lg26 .lhead span:is(:nth-child(3),:nth-child(4)){text-align:center}
+.lg26 .lfiles{flex-wrap:wrap;gap:6px}
+.lg26 .lfiles button{padding:6px 9px}
+.lg26 .lfiles button+button{color:var(--warn)}
+.lg26 .lplan{margin-top:12px}
+.lg26 .lerror{grid-column:2/-1}
+.lg26 .lempty:after{content:"Uyğun dil tapılmadı.";display:block;padding:24px;text-align:center}
+@container(max-width:770px){
+.lg26 .lstats{grid-template-columns:1fr 1fr;gap:8px}
+.lg26 .lstats div{padding:12px}
+.lg26 .lhead{display:none}
+.lg26 .lbody .lrow{grid-template-columns:1fr 1fr;gap:12px}
+.lg26 .lnum{display:flex;justify-content:space-between;gap:4px;align-items:center}
+.lg26 .lnum small{display:block}
+.lg26 .lfiles,.lg26 .lerror{grid-column:1/-1}
+.lg26 .lfiles button{flex:1}
+.lg26 .ltools{flex-wrap:wrap}
+.lg26 .ltools input{flex-basis:100%}
+.lg26 .ltools select{flex:1}
+.lg26 .lguide{grid-template-columns:1fr}
+.lg26 .lget button{width:100%}
+}

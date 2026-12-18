@@ -18,58 +18,97 @@
   }
   const tokens=s=>(s.match(/\{[\w]+\}/g)||[]).sort().join();
   let loading=false,done=false;
+  root.classList.add('lg26');
   window.loadLanguages=async()=>{
     if(loading||done)return;
-    loading=true;root.replaceChildren();
-    const status=add(root,'h2','Lüğətlər yoxlanılır…');
+    loading=true;
+    root.innerHTML=`
+    <div class="ltop"><h2>Dil idarəetməsi</h2><button class="btn btn-outline" disabled><i class="fa-solid fa-rotate"></i> Yenilə</button></div>
+    <div class="lstats" aria-live="polite"></div>
+    <div class="lguide">
+      <div><strong>Tərcümə üçün hansı faylları göndərim?</strong>
+      <p>Əvvəlcə az.json faylını, sonra aşağıdan istədiyiniz dilin tam faylını endirin. Hər ikisini birlikdə göndərin. Məsələn, Koreya dili üçün az.json və ko.json lazımdır.</p></div>
+      <div class="lget"></div>
+      <details><summary>Göstəricilər və fayllar nə üçündür?</summary>
+      <p><b>Mövcud</b> — Azərbaycan dili lüğətindəki mətnlərdən neçəsinin qarşılığı var. Faiz yalnız doluluğu göstərir. Tərcümənin mənasını ayrıca yoxlayın.</p>
+      <p><b>Çatışmır</b> — faylda olmayan və ya boş qalan mətnlər. <b>Dəyişən xətası</b> — məsələn, “Şəkil {0}” mətnindəki {0} tərcümədə itib və ya dəyişib.</p>
+      <p><b>Əskiklər</b> yalnız çatışmayan və dəyişən xətası olan mətnləri Azərbaycan dilində endirir. Bu faylla tam dil faylını əvəz etməyin.</p>
+      <p>Hazır tərcüməni GitHub-da assets/i18n/ qovluğunda uyğun faylla əvəz edin. Sayt yeniləndikdən sonra “Yenilə” düyməsini basın.</p></details>
+      <details><summary>Əvvəlki az.json ilə müqayisə et</summary>
+      <p>Yeni funksiyadan əvvəl saxladığınız az.json faylını seçin. Eyni faylı seçsəniz, fərq sıfır olacaq. Müqayisə brauzerdə aparılır və saytdakı faylları dəyişmir.</p>
+      <input type="file" accept=".json" hidden><button class="btn btn-outline">Əvvəlki faylı seç</button><div class="ldiff" role="status"></div></details>
+    </div>
+    <div class="llist">
+      <div class="ltools"><input type="search" placeholder="Dil adı və ya kodu ilə axtar" aria-label="Dil axtar"><select aria-label="Vəziyyət"><option>Hamısı</option><option>Çatışmayan mətnlər</option><option>Dəyişən xətaları</option><option>Tam dolu</option><option>Oxunmayan fayllar</option></select><span></span></div>
+      <div class="lrow lhead"><span>Dil</span><span>Mövcud</span><span>Çatışmır</span><span>Dəyişən xətası</span><span>Faylları endir</span></div>
+      <div class="lbody"></div>
+    </div><details class="lplan"><summary></summary><p></p></details>`;
+    const q=s=>root.querySelector(s),retry=q('.ltop button'),input=q('[type=file]'),changes=q('.ldiff');
+    retry.onclick=()=>{done=false;window.loadLanguages()};
+    q('details button').onclick=()=>{input.value='';input.click()};
     try{
       const [az,list]=await Promise.all([read('az'),read('published')]);
-      const keys=Object.keys(az);
-      const controls=add(root,'div','');
-      download(controls,'az.json',az);
-      add(root,'p','Saylar açarları və dəyişənləri yoxlayır. Tərcümənin keyfiyyətini ayrıca nəzərdən keçirin.');
-      const label=add(root,'label','Mətn dəyişikliklərini tapmaq üçün əvvəlki az.json faylını seçin ');
-      const input=add(label,'input','');input.type='file';input.accept='.json';
-      const changes=add(root,'div','');
-      const box=add(root,'div','');box.style.overflowX='auto';
-      const table=add(box,'table','');table.style.width='100%';
-      const header=table.insertRow();
-      for(const h of ['Dil','Açar var','Çatışmır','Dəyişən xətası','JSON'])add(header,'th',h);
+      const keys=Object.keys(az),N=keys.length,queue=list.slice(),rows=[];
+      download(q('.lget'),'az.json',az,'↓  az.json');
+      const search=q('[type=search]'),filter=q('select');
+      const names=new Intl.DisplayNames('az',{type:'language'});
+      const name=c=>({ko:'Koreya',zh:'Çin',prs:'Dəri',bal:'Bəluc', 'zh-Hans':'Çin (sadələşdirilmiş)','zh-Hant':'Çin (ənənəvi)'})[c]||names.of(c);
       const pending=['zh-Hans','zh-Hant','ja','hi','mr','te','pa','jv','bal','prs','yo','am','wo','mg'].filter(k=>!list.includes(k));
-      if(pending.length)add(root,'p','Hələ aktivləşdirilməyən dillər — '+pending.join(', '));
-      const queue=list.slice();
-      let count=0;
+      q('.lplan summary').textContent='Aktivləşdirilməyən dillər ('+pending.length+')';
+      q('.lplan p').textContent=pending.map(k=>name(k)+' ('+k+')').join(' · ');
+      const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i').replaceAll('ə','e');
+      function render(){
+        const only=filter.selectedIndex,term=normalize(search.value.trim());
+        let visible=0;
+        for(const r of rows){
+          r.el.hidden=!normalize(r.title).includes(term)||![true,r.m,r.b,r.ok,r.error][only];
+          if(!r.el.hidden)visible++;
+        }
+        q('.ltools span').textContent=visible+' dil';
+        q('.lbody').classList.toggle('lempty',!visible&&rows.length===list.length);
+        q('.lstats').innerHTML=[['Yoxlanılan dillər',rows.length+' / '+list.length],['Əsas mətnlər',N],['Tam dolu',rows.filter(r=>r.ok).length],['Yoxlama tələb edir',rows.filter(r=>!r.ok).length]].map(([a,b])=>'<div>'+a+'<b>'+b+'</b></div>').join('');
+      }
+      search.oninput=filter.onchange=render;render();
       async function check(){
         while(queue.length){
-          const code=queue.shift();if(!/^[a-zA-Z-]+$/.test(code))continue;
-          const tr=table.insertRow();
-          let name=code;try{name=new Intl.DisplayNames('az',{type:'language'}).of(code)}catch{}
-          add(tr,'td',name+' ('+code+')');
+          const code=queue.shift();
+          if(!/^[a-zA-Z-]+$/.test(code))continue;
+          const el=add(q('.lbody'),'div','');el.className='lrow';el.hidden=true;
+          const r={el,title:name(code)+' '+code};
+          const lang=add(el,'div','');lang.className='lname';
+          const flag=add(lang,'img','');flag.src='../assets/img/flags/'+code+'.svg';flag.alt='';
+          const txt=add(lang,'div','');add(txt,'strong',name(code));add(txt,'small',code);
           try{
             const data=code==='az'?az:await read(code);
             if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
-            const missing=keys.filter(k=>typeof data[k]!=='string'||!data[k].trim()||/^(undefined|null)$/.test(data[k]));
-            const bad=keys.filter(k=>!missing.includes(k)&&tokens(data[k])!==tokens(az[k]));
-            for(const n of [keys.length-missing.length,missing.length,bad.length])add(tr,'td',n);
-            const cell=add(tr,'td','');download(cell,code+'.json',data);
-            if(missing.length+bad.length)download(cell,code+'-missing.json',Object.fromEntries([...missing,...bad].map(k=>[k,az[k]])),'Əskik mətnlər');
-          }catch{add(tr,'td','Fayl oxunmadı').colSpan=4}
-          status.textContent='Dil idarəetməsi · '+(++count)+' / '+list.length+' dil · '+keys.length+' mətn';
+            const missing=new Set(keys.filter(k=>typeof data[k]!=='string'||!data[k].trim()||/^(undefined|null)$/.test(data[k].trim())));
+            const bad=keys.filter(k=>!missing.has(k)&&tokens(data[k])!==tokens(az[k]));
+            r.m=missing.size;r.b=bad.length;r.ok=!r.m&&!r.b;
+            const meter=add(el,'div','');meter.className='lmeter';
+            add(meter,'span',(N-r.m)+' · '+Math.floor(100*(N-r.m)/N)+'%');
+            const bar=add(meter,'progress','');bar.max=N;bar.value=N-r.m;bar.setAttribute('aria-label','Mövcud mətnlər');
+            if(r.ok)el.classList.add('lcomplete');
+            for(const [label,n] of [['Çatışmır',r.m],['Dəyişən xətası',r.b]]){
+              const cell=add(el,'div','');cell.className='lnum';add(cell,'small',label);add(cell,'b',n).className=n?'lwarn':'';
+            }
+            const cell=add(el,'div','');cell.className='lfiles';download(cell,code+'.json',data);
+            if(!r.ok)download(cell,code+'-missing.json',Object.fromEntries([...missing,...bad].map(k=>[k,az[k]])),'Əskiklər');
+          }catch{r.error=true;add(el,'div','Fayl oxunmadı. Yenidən yoxlayın.').className='lerror'}
+          rows.push(r);render();
         }
       }
       input.onchange=async()=>{
         changes.replaceChildren();if(!input.files.length)return;
         try{
           const old=JSON.parse(await input.files[0].text());
-          if(!old||typeof old!=='object'||Array.isArray(old))throw Error();
+          if(!old||typeof old!=='object'||Array.isArray(old)||!keys.some(k=>Object.hasOwn(old,k))||Object.values(old).some(v=>typeof v!=='string'))throw Error();
           const diff=keys.filter(k=>old[k]!==az[k]);
           add(changes,'span',diff.length+' yeni və ya dəyişmiş mətn · '+Object.keys(old).filter(k=>!(k in az)).length+' silinmiş açar ');
           if(diff.length)download(changes,'az-changes.json',Object.fromEntries(diff.map(k=>[k,az[k]])))
         }catch{changes.textContent='JSON faylını yoxlayın.'}
       };
       await Promise.all(Array.from({length:4},check));done=true;
-      const retry=add(controls,'button','Yenilə');retry.className='btn btn-outline';retry.onclick=()=>{done=false;window.loadLanguages()};
-    }catch{status.textContent='Lüğət siyahısı yüklənmədi. Bölməni yenidən açın.'}
-    finally{loading=false}
+    }catch{q('.lstats').textContent='Lüğətləri oxumaq mümkün olmadı. “Yenilə” düyməsini basın.'}
+    finally{loading=false;retry.disabled=false}
   }
 })();
