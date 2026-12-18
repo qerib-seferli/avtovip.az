@@ -127,9 +127,9 @@
  function socialShortcut(){syncMobileHeaderActions()}
  function mobileSocialCross(){syncMobileHeaderActions()}
  function mobileNavReels(){
-   const nav=$('.bottom-nav');if(!nav)return;const profileLink=nav.querySelector('a[data-nav="profile"],a[href="profile.html"]');if(!profileLink)return;
+   const nav=$('.bottom-nav');if(!nav)return;const profileLink=nav.querySelector('a[data-av-original-href],a[data-nav="profile"],a[href="profile.html"]');if(!profileLink)return;
    const mobile=matchMedia('(max-width:800px)').matches;
-   if(mobile){if(!profileLink.dataset.avOriginalHref){profileLink.dataset.avOriginalHref=profileLink.getAttribute('href')||'profile.html';profileLink.dataset.avOriginalHtml=profileLink.innerHTML}profileLink.href='reels.html';profileLink.dataset.nav='reels';profileLink.innerHTML='<i class="fa-solid fa-clapperboard"></i><span>Reels</span>';profileLink.classList.toggle('active',page==='reels')}
+   if(mobile){if(profileLink.dataset.nav==="reels")return;if(!profileLink.dataset.avOriginalHref){profileLink.dataset.avOriginalHref=profileLink.getAttribute('href')||'profile.html';profileLink.dataset.avOriginalHtml=profileLink.innerHTML}profileLink.href='reels.html';profileLink.dataset.nav='reels';profileLink.innerHTML='<i class="fa-solid fa-clapperboard"></i><span>Reels</span>';profileLink.classList.toggle('active',page==='reels')}
    else if(profileLink.dataset.avOriginalHref){profileLink.href=profileLink.dataset.avOriginalHref;profileLink.dataset.nav='profile';profileLink.innerHTML=profileLink.dataset.avOriginalHtml||'<i class="fa-regular fa-user"></i><span>Profil</span>';profileLink.classList.toggle('active',page==='profile')}
  }
  function vgLabel(){

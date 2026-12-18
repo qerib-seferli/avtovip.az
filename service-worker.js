@@ -1,7 +1,7 @@
-const CACHE = 'avtovip-shell-vg22-static-1';
+const CACHE = 'avtovip-shell-vg221-static-1';
 const STATIC = [
   "./assets/i18n/core.js?v=22",
-  "./assets/i18n/ui.css?v=22",
+  "./assets/i18n/ui.css?v=221",
   "./assets/img/flags/az.svg",
   "./assets/img/flags/en.svg",
   "./assets/img/flags/tr.svg",
@@ -34,7 +34,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg22",
+  "./assets/js/app.js?av=vg221",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=a6c6abbabc35",
   "./assets/js/international.js?av=068cacf01aa4",
@@ -45,9 +45,9 @@ const STATIC = [
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=8af001702c73",
   "./assets/js/settings-policies.js?av=addd64d45b64",
-  "./assets/js/social.js?av=vg22",
+  "./assets/js/social.js?av=vg221",
   "./assets/js/supabase.js?av=66a1c065a1d1",
-  "./assets/js/ui-pro.js?av=ebeed2e732cb",
+  "./assets/js/ui-pro.js?av=vg221",
   "./assets/js/vehicle-categories.js?av=869e8c4b5f6e",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./site.webmanifest"

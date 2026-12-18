@@ -34,7 +34,7 @@
     addEventListener('resize',()=>{if(!menu.hidden)position()},{passive:true});document.addEventListener('click',e=>{if(!host.contains(e.target))close()});
   }
   function injectHeaderActions(){
-    const actions=$('.header-actions');if(!actions||$('#headerFavorites'))return;
+    const actions=$('.header-actions');if(!actions)return;if($('#headerFavorites')&&$('#notificationBtn')){$('#notificationBtn').onclick=toggleNotifications;return;}
     const langHost=$('.header-control');
     const fav=document.createElement('a');fav.id='headerFavorites';fav.className='icon-btn header-mini-action';fav.href='sevimliler.html';fav.title=L().favorites;fav.innerHTML='<i class="fa-regular fa-heart"></i>';
     const notif=document.createElement('button');notif.type='button';notif.id='notificationBtn';notif.className='icon-btn header-mini-action';notif.title=L().notifications;notif.innerHTML='<i class="fa-regular fa-bell"></i><b id="notificationBadge" class="header-badge" hidden></b>';
@@ -658,5 +658,5 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBell()});
   }
   window.addEventListener('pagehide',event=>{if(!event.persisted)sb.removeChannel(notifChannel).catch(()=>{})})}}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,20));else setTimeout(boot,20);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

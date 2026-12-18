@@ -701,7 +701,7 @@
     applyTranslations();
   }
   function renderThemeIcon(){const b=$('#themeBtn');if(b)b.innerHTML=`<i class="fa-solid ${document.documentElement.dataset.theme==='dark'?'fa-sun':'fa-moon'}"></i>`}
-  function initBottomNav(){ const map={home:'home',explore:'explore',favorites:'explore',messages:'messages',profile:'profile','create-listing':'create','create-story':'create',detail:'home',compare:'explore'}; $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===map[page])); }
+  function initBottomNav(){ const map={reels:'reels',home:'home',explore:'explore',favorites:'explore',messages:'messages',profile:'profile','create-listing':'create','create-story':'create',detail:'home',compare:'explore'}; $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===map[page])); }
   let messageBadgeTask=null, messageBadgeDirty=false, messageBadgeOwner=null;
   const messageBadgeCache='avtovip-message-badge';
   const unreadMessageLabels={az:'Oxunmamış mesajlar',en:'Unread messages',ru:'Непрочитанные сообщения',tr:'Okunmamış mesajlar',ka:'წაუკითხავი შეტყობინებები'};

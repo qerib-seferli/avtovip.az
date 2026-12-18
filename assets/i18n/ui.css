@@ -88,3 +88,12 @@ html body .av-feed-caption-text:has(>.vg-tr)>span.vg-result[hidden]{display:none
  html body nav.bottom-nav a[data-nav]>span:not(.badge){font-size:10px!important;line-height:1.2!important}
 }
 html body .av-reel-overlay .av-reel-caption:has(>.vg-tr)>span.vg-result:not([hidden]){font:inherit!important}
+
+@media(min-width:901px){html body .header-actions #avSocialShortcut{display:none!important}}
+@media(max-width:900px){
+ html body .header-actions :is(#themeBtn,.header-control,.lang-picker-host){display:none!important}
+ html.av-preboot body :is(.site-header,.bottom-nav) *{transition:none!important;animation:none!important}
+}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:none;opacity:0}
+::view-transition-new(root){animation:none;mix-blend-mode:normal}
