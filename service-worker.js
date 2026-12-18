@@ -1,7 +1,7 @@
-const CACHE = 'avtovip-shell-vg20-9b37b4f4ec';
+const CACHE = 'avtovip-shell-vg21-9b37b4f4ec';
 const STATIC = [
-  "./assets/i18n/core.js?v=20",
-  "./assets/i18n/ui.css?v=20",
+  "./assets/i18n/core.js?v=21",
+  "./assets/i18n/ui.css?v=21",
   "./assets/img/flags/az.svg",
   "./assets/img/flags/en.svg",
   "./assets/img/flags/tr.svg",
@@ -10,12 +10,12 @@ const STATIC = [
   "./assets/img/flags/countries.svg",
   "./assets/img/flags/ar.svg",
 
-  "./assets/i18n/az.json?v=20",
-  "./assets/i18n/en.json?v=20",
-  "./assets/i18n/ru.json?v=20",
-  "./assets/i18n/tr.json?v=20",
-  "./assets/i18n/ka.json?v=20",
-  "./assets/i18n/ar.json?v=20",
+  "./assets/i18n/az.json?v=21",
+  "./assets/i18n/en.json?v=21",
+  "./assets/i18n/ru.json?v=21",
+  "./assets/i18n/tr.json?v=21",
+  "./assets/i18n/ka.json?v=21",
+  "./assets/i18n/ar.json?v=21",
 
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=855110e68fa3",
@@ -34,7 +34,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=b5574997d049",
+  "./assets/js/app.js?av=debcbe62110a",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=a6c6abbabc35",
   "./assets/js/international.js?av=068cacf01aa4",
@@ -45,7 +45,7 @@ const STATIC = [
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=8af001702c73",
   "./assets/js/settings-policies.js?av=addd64d45b64",
-  "./assets/js/social.js?av=ee3985eb424c",
+  "./assets/js/social.js?av=663e249141d2",
   "./assets/js/supabase.js?av=66a1c065a1d1",
   "./assets/js/ui-pro.js?av=ebeed2e732cb",
   "./assets/js/vehicle-categories.js?av=869e8c4b5f6e",

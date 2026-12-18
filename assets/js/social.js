@@ -14,8 +14,8 @@
   for(const code of VG.codes)if(!LANGS[code])LANGS[code]=Object.fromEntries(Object.entries(LANGS.az).map(([k,v])=>[k,k==='code'?code.toUpperCase():k==='flagUrl'?'assets/img/flags/'+code+'.svg':k==='flag'&&code==='ar'?'🇸🇦':VG.t(v)]));
   const lang=()=>localStorage.getItem('avtovip-lang')||'az'; const L=()=>LANGS[lang()]||LANGS.en;
   const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
-  const money=(n,c='AZN')=>{try{return new Intl.NumberFormat(lang()==='ka'?'ka-GE':lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-US':lang()==='ar'?'ar-SA':'az-AZ',{style:'currency',currency:c,maximumFractionDigits:0}).format(Number(n||0))}catch{return `${n} ${c}`}};
-  const fmtDate=v=>{try{const d=new Date(v);if(!Number.isFinite(d.getTime()))return'';return new Intl.DateTimeFormat(lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-GB':lang()==='ka'?'ka-GE':lang()==='ar'?'ar-SA':'az-AZ',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}catch{return''}};
+  const money=(n,c='AZN')=>{try{return new Intl.NumberFormat(lang()==='ka'?'ka-GE':lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-US':lang()==='ar'?'ar-SA':VG.code,{style:'currency',currency:c,maximumFractionDigits:0}).format(Number(n||0))}catch{return `${n} ${c}`}};
+  const fmtDate=v=>{try{const d=new Date(v);if(!Number.isFinite(d.getTime()))return'';return new Intl.DateTimeFormat(lang()==='ru'?'ru-RU':lang()==='tr'?'tr-TR':lang()==='en'?'en-GB':lang()==='ka'?'ka-GE':lang()==='ar'?'ar-SA':VG.code,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}catch{return''}};
   let me=null, profile=null;
   let exploreFollowing=new Set();
 
@@ -27,9 +27,9 @@
     const button=document.createElement('button');button.type='button';button.className='lang-picker-btn';button.setAttribute('aria-haspopup','listbox');
     const menu=document.createElement('div');menu.className='lang-picker-menu';menu.hidden=true;menu.setAttribute('role','listbox');
     const close=()=>{menu.hidden=true;document.documentElement.classList.remove('popover-open')};
-    const render=()=>{const l=LANGS[sel.value]||LANGS.en;button.innerHTML=`<img class="lang-flag-img" src="${l.flagUrl}" alt=""><i class="fa-solid fa-chevron-down"></i>`;button.setAttribute('aria-label',languageNames[sel.value]||l.code);VG.choices(menu,sel)};
+    const render=()=>{const l=LANGS[sel.value]||LANGS.en;button.innerHTML=`<img class="lang-flag-img" src="${l.flagUrl}" alt=""><i class="fa-solid fa-chevron-down"></i>`;button.setAttribute('aria-label',languageNames[sel.value]||l.code);};
     const position=()=>{const r=button.getBoundingClientRect(),w=Math.min(202,innerWidth-16);menu.style.position='fixed';menu.style.width=`${w}px`;menu.style.top=`${Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)}px`;menu.style.left=`${Math.max(8,Math.min(innerWidth-w-8,r.right-w))}px`;menu.style.right='auto'};
-    render();host.append(button,menu);sel.addEventListener('change',()=>{render();close()});button.onclick=e=>{e.stopPropagation();const opening=menu.hidden;document.querySelectorAll('.lang-picker-menu').forEach(x=>x.hidden=true);if(opening){menu.hidden=false;document.documentElement.classList.add('popover-open');requestAnimationFrame(position)}else close()};
+    sel.addEventListener('vg-refresh',render);render();host.append(button,menu);sel.addEventListener('change',()=>{render();close()});button.onclick=e=>{e.stopPropagation();const opening=menu.hidden;document.querySelectorAll('.lang-picker-menu').forEach(x=>x.hidden=true);if(opening){menu.hidden=false;document.documentElement.classList.add('popover-open');requestAnimationFrame(position)}else close()};
     menu.onclick=e=>{const b=e.target.closest('[data-lang]');if(!b)return;sel.value=b.dataset.lang;close();sel.dispatchEvent(new Event('change',{bubbles:true}))};
     addEventListener('resize',()=>{if(!menu.hidden)position()},{passive:true});document.addEventListener('click',e=>{if(!host.contains(e.target))close()});
   }
