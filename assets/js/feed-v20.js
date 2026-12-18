@@ -239,7 +239,7 @@ function feedMedia(p,first=false){
 }
 function captionLabel(open=false){
  const labels={az:['Davamını oxu','Gizlət'],en:['Read more','Show less'],ru:['Читать далее','Скрыть'],tr:['Devamını oku','Gizle'],ka:['სრულად ნახვა','დამალვა']};
- return (labels[document.documentElement.lang]||labels.az)[open?1:0];
+ return (labels[document.documentElement.lang]||labels.az.map(VG.t))[open?1:0];
 }
 window.addEventListener('avtovip:language',()=>$$('[data-caption-more],[data-feed-caption-more]').forEach(b=>b.textContent=captionLabel(b.getAttribute('aria-expanded')==='true')));
 function captionHtml(p,u){const parsed=postText(p),cap=parsed.text,long=cap.length>110,hasTags=parsed.tags.length>0,expandable=long||hasTags;if(!cap&&!hasTags)return'';return `<div class="av-feed-caption${expandable?' is-collapsible':''}">${cap?`<div class="av-feed-caption-text${long?' is-long':''}"><span>${avLinks(cap,p.av_refs)}</span>${expandable?'<button type="button" aria-expanded="false" data-feed-caption-more>'+captionLabel()+'</button>':''}</div>`:`<div class="av-feed-caption-text"><button type="button" aria-expanded="false" data-feed-caption-more>${captionLabel()}</button></div>`}${hashtagHtml(parsed.tags)}</div>`}

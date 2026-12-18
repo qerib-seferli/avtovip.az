@@ -124,3 +124,7 @@ html body[data-page] :is(.av-feed-caption-text,.av-reel-caption)>span.vg-result[
 html body[data-page] .av-reel-overlay .av-reel-caption.is-collapsible:has(>button.vg-tr):is(.expanded,:not(.expanded)){
  display:flex!important;column-gap:16px!important;flex-wrap:wrap!important
 }
+
+#avRouteAlternatives{flex-wrap:wrap}
+#avRouteAlternatives button{white-space:normal!important;overflow-wrap:anywhere;height:auto;min-height:40px;text-overflow:clip}
+#placeSearchInput::placeholder{color:currentColor;opacity:.85}

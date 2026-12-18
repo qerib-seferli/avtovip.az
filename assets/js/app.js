@@ -612,9 +612,9 @@
   function relative(v){
     if(!v)return '';
     const s=Math.floor((Date.now()-new Date(v))/1000);
-    const now={az:'indi',en:'just now',ru:'только что',tr:'az önce',ka:'ახლახან'}[lang]||'just now';
-    const min={az:'dəq',en:'min',ru:'мин',tr:'dk',ka:'წთ'}[lang]||'min';
-    const hour={az:'saat',en:'h',ru:'ч',tr:'sa',ka:'სთ'}[lang]||'h';
+    const now={az:'indi',en:'just now',ru:'только что',tr:'az önce',ka:'ახლახან'}[lang]||VG.t('indi');
+    const min={az:'dəq',en:'min',ru:'мин',tr:'dk',ka:'წთ'}[lang]||VG.t('dəq');
+    const hour={az:'saat',en:'h',ru:'ч',tr:'sa',ka:'სთ'}[lang]||VG.t('saat');
     if(s<60)return now;
     if(s<3600)return `${Math.floor(s/60)} ${min}`;
     if(s<86400)return `${Math.floor(s/3600)} ${hour}`;
@@ -664,7 +664,7 @@
   }
   function pathFor(file){ return page==='admin' ? `../${file}` : file; }
   const staticText=VG.t;
-  function optionLabel(item){ return item?.[lang] || item?.en || item?.value || ''; }
+  function optionLabel(item){ return item?.[lang] || VG.t(item?.az) || item?.en || item?.value || ''; }
   function colorLabel(item){ return optionLabel(item); }
   function byLocale(a,b){const c=intl?.collator?.(lang)||new Intl.Collator(locale(),{numeric:true,sensitivity:'base'});return c.compare(String(a||''),String(b||''))}
   function equipmentLabel(value){const item=EQUIPMENT_OPTIONS.find(x=>x.value===value);return item?optionLabel(item):intl?.featureLabel(value,lang)||staticText(value)}
@@ -928,7 +928,7 @@
     await ensureCatalogs(); const blocked=new Set(['AMD']); const codes=[...new Set(countryCatalog.map(c=>c.currency).filter(Boolean).concat(['AZN','USD','EUR','RUB','TRY','GEL','CNY','KRW','AED','GBP','CAD','JPY','CHF','SEK','NOK','PLN','KZT','UZS']))].filter(x=>!blocked.has(x)&&intl.listingCurrencies.has(x)).sort(byLocale); fillSelect(el,codes,'Hamısı'); if(preferred&&[...el.options].some(o=>o.value===preferred))el.value=preferred;
   }
   async function populateMakes(select){
-    await ensureCatalogs(); fillSelectPairs(select,vehicleMakes.map(m=>({value:m.name,label:m.name})),'Hamısı');
+    await ensureCatalogs(); fillSelectPairs(select,vehicleMakes.map(m=>({value:m.name,label:m.name})),select?.id==='brand'&&document.querySelector('#listingForm')?'Seçin':'Hamısı');
   }
   function makeIdByName(name){return vehicleMakes.find(m=>m.name===name)?.id||String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}
   async function bindModelAutocomplete(makeSelect,input,list){
@@ -1004,7 +1004,7 @@
       x.year||null,
       Number.isFinite(Number(x.mileage))?`${Number(x.mileage||0).toLocaleString(locale())} km`:null,
       x.engine_volume?`${x.engine_volume} L`:null,
-      x.engine_power?`${x.engine_power} a.g.`:null,
+      x.engine_power?`${x.engine_power} ${VG.t('a.g.')}`:null,
       x.fuel||null,
       x.transmission||null,
       x.drivetrain||null,
@@ -1603,7 +1603,7 @@
     const carDetailSpecs=[
       ['İl',x.year],['Vəziyyət',x.is_new?'Yeni':'Sürülmüş'],['Nəsil',x.generation||'-'],['Komplektasiya',x.trim||'-'],
       ['Ban',x.body_type||'-'],['Rəng',COLOR_OPTIONS.find(c=>c.value===x.color)?optionLabel(COLOR_OPTIONS.find(c=>c.value===x.color)):(x.color||'-')],
-      ['Mühərrik',x.engine_volume?`${x.engine_volume} L`:'-'],['Güc',x.engine_power?`${x.engine_power} a.g.`:'-'],['Yanacaq',x.fuel||'-'],
+      ['Mühərrik',x.engine_volume?`${x.engine_volume} L`:'-'],['Güc',x.engine_power?`${x.engine_power} ${VG.t('a.g.')}`:'-'],['Yanacaq',x.fuel||'-'],
       ['Sürətlər qutusu',x.transmission||'-'],['Ötürücü',x.drivetrain||'-'],['Yürüş',`${Number(x.mileage||0).toLocaleString(locale())} km`],
       ['Oturacaq sayı',x.seats??'-'],['Sahib sayı',x.owners_count??'-'],['Bazar mənşəyi',x.market_origin||'-'],
       ['Vuruğu var',x.has_accident?'Bəli':'Xeyr'],['Rənglənib',x.is_painted?'Bəli':'Xeyr']
@@ -1747,7 +1747,7 @@
       media:{az:'Şəkil/video seç',en:'Choose photo/video',ru:'Выбрать фото/видео',tr:'Fotoğraf/video seç',ka:'ფოტო/ვიდეოს არჩევა'}
     };
     const none={az:'Fayl seçilməyib',en:'No file selected',ru:'Файл не выбран',tr:'Dosya seçilmedi',ka:'ფაილი არ არის არჩეული'};
-    wrap.innerHTML=`<button type="button" class="btn btn-outline btn-sm friendly-file-btn"><i class="fa-solid fa-upload"></i>${labelMap[kind]?.[lang]||labelMap[kind]?.en}</button><span class="friendly-file-name">${none[lang]||none.en}</span>`;
+    wrap.innerHTML=`<button type="button" class="btn btn-outline btn-sm friendly-file-btn"><i class="fa-solid fa-upload"></i>${labelMap[kind]?.[lang]||labelMap[kind]?.en}</button><span class="friendly-file-name">${none[lang]||VG.t(none.az)}</span>`;
     input.insertAdjacentElement('afterend',wrap);wrap.querySelector('button').onclick=()=>input.click();
     if(status){
       const filename=wrap.querySelector('.friendly-file-name');
@@ -1755,7 +1755,7 @@
       filename.replaceWith(status);
       return;
     }
-    input.addEventListener('change',()=>{const n=input.files?.length||0;wrap.querySelector('.friendly-file-name').textContent=n?(n===1?input.files[0].name:`${n} ${lang==='ru'?'файлов':lang==='tr'?'dosya':lang==='ka'?'ფაილი':lang==='az'?'fayl':'files'}`):(none[lang]||none.en)});
+    input.addEventListener('change',()=>{const n=input.files?.length||0;wrap.querySelector('.friendly-file-name').textContent=n?(n===1?input.files[0].name:`${n} ${lang==='ru'?'файлов':lang==='tr'?'dosya':lang==='ka'?'ფაილი':lang==='az'?'fayl':VG.t('fayl')}`):(none[lang]||VG.t(none.az))});
   }
 
   async function initCreateListing(){
@@ -1868,7 +1868,7 @@
       (isCar ? identifierGrid : specWrap).append(identifierField);
       identifierField.classList.toggle('listing-specialist-identifier',!isCar);
       updateIdentifier();
-      if (title) title.textContent = isCar ? carTitle : (specialistTitle[lang] || specialistTitle.en);
+      if (title) title.textContent = isCar ? carTitle : (VG.t(specialistTitle.az));
       const features = (intl.CATEGORY_EXTRAS[category] || []).filter(value=>value!=='Kredit'&&value!=='Barter');
       const checked = new Set([...equipment.querySelectorAll(':checked'),...extraConditions.querySelectorAll(':checked')].map(input=>input.value));
       equipment.replaceChildren(...(isCar ? carEquipment : features.filter(value=>!financeOrDocuments.has(value)).map(checkbox)));
@@ -2164,7 +2164,7 @@
   }
 
   async function initCompare(){
-    const ids=compareIds();const root=$('#compareRoot');if(!ids.length){root.innerHTML='<div class="empty-state">Müqayisə üçün elan kartlarında “Müqayisə” düyməsinə toxunun.</div>';return}const {data,error}=await sb.from('av_listings').select('*').in('id',ids);if(error){root.innerHTML=esc(error.message);return}const arr=ids.map(id=>(data||[]).find(x=>x.id===id)).filter(Boolean);const carRows=[['Yürüş',x=>`${Number(x.mileage||0).toLocaleString(locale())} km`],['Mühərrik',x=>x.engine_volume?`${x.engine_volume} L`:'-'],['Güc',x=>x.engine_power?`${x.engine_power} a.g.`:'-'],['Yanacaq',x=>x.fuel],['Sürətlər qutusu',x=>x.transmission],['Ötürücü',x=>x.drivetrain],['Ban',x=>x.body_type],['Rəng',x=>x.color]];
+    const ids=compareIds();const root=$('#compareRoot');if(!ids.length){root.innerHTML='<div class="empty-state">Müqayisə üçün elan kartlarında “Müqayisə” düyməsinə toxunun.</div>';return}const {data,error}=await sb.from('av_listings').select('*').in('id',ids);if(error){root.innerHTML=esc(error.message);return}const arr=ids.map(id=>(data||[]).find(x=>x.id===id)).filter(Boolean);const carRows=[['Yürüş',x=>`${Number(x.mileage||0).toLocaleString(locale())} km`],['Mühərrik',x=>x.engine_volume?`${x.engine_volume} L`:'-'],['Güc',x=>x.engine_power?`${x.engine_power} ${VG.t('a.g.')}`:'-'],['Yanacaq',x=>x.fuel],['Sürətlər qutusu',x=>x.transmission],['Ötürücü',x=>x.drivetrain],['Ban',x=>x.body_type],['Rəng',x=>x.color]];
     const groups = new Map();
     for (const row of arr) {
       const category = row.vehicle_category || 'car';
@@ -2224,7 +2224,7 @@
     root.innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="payment-history-row"><div><strong>${esc(labels[x.target_type]?.[lang]||labels[x.target_type]?.en||x.target_type.replaceAll('_',' '))}</strong><div class="muted tiny">${dateText(x.created_at)}</div></div><div class="text-right"><strong>${money(x.amount,x.currency)}</strong><div><span class="status-pill ${x.status}">${esc(({pending:{az:'Gözləyir',en:'Pending',ru:'Ожидает',tr:'Bekliyor',ka:'მოლოდინში'},approved:{az:'Təsdiqlənib',en:'Approved',ru:'Подтверждено',tr:'Onaylandı',ka:'დადასტურებულია'},rejected:{az:'Rədd edilib',en:'Rejected',ru:'Отклонено',tr:'Reddedildi',ka:'უარყოფილია'}}[x.status]?.[lang]||x.status))}</span></div></div></div>`).join(''):`<div class="muted small">${esc(runtimeText('Ödəniş sorğusu yoxdur.'))}</div>`;
   }
   async function loadWalletTransactions(uid){
-    const root=$('#walletTransactions');if(!root)return;const {data,error}=await sb.from('wallet_transactions').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(30);if(error){root.innerHTML=`<div class="muted small">${esc(runtimeText('Balans əməliyyatı yoxdur.'))}</div>`;return}root.innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="payment-history-row"><div><strong>${esc(x.description||runtimeText('Balans əməliyyatı'))}</strong><div class="muted tiny">${dateText(x.created_at)}</div></div><strong class="wallet-amount ${x.kind}">${x.kind==='credit'?'+':'-'}${money(x.amount,x.currency||'AZN')}</strong></div>`).join(''):`<div class="muted small">${esc(runtimeText('Balans əməliyyatı yoxdur.'))}</div>`;
+    const root=$('#walletTransactions');if(!root)return;const {data,error}=await sb.from('wallet_transactions').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(30);if(error){root.innerHTML=`<div class="muted small">${esc(runtimeText('Balans əməliyyatı yoxdur.'))}</div>`;return}root.innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="payment-history-row"><div><strong>${esc((x.description||runtimeText('Balans əməliyyatı')).replace(/^Məkan aylıq aktivləşdirmə:/,()=>VG.t('Məkan aylıq aktivləşdirmə')+':'))}</strong><div class="muted tiny">${dateText(x.created_at)}</div></div><strong class="wallet-amount ${x.kind}">${x.kind==='credit'?'+':'-'}${money(x.amount,x.currency||'AZN')}</strong></div>`).join(''):`<div class="muted small">${esc(runtimeText('Balans əməliyyatı yoxdur.'))}</div>`;
   }
 
   async function loadNotifications(uid){const root=$('#notifications');if(!root)return;const {data}=await sb.from('notifications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(20);root.innerHTML=(data||[]).length?(data||[]).map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>${esc(x.title)}</strong><div class="muted small">${esc(x.body)}</div><div class="tiny muted">${relative(x.created_at)}</div></div>`).join(''):'<div class="muted small">Yeni bildiriş yoxdur.</div>'}
@@ -2969,7 +2969,7 @@
     const words={az:['Onlayn','Oflayn','Son görülmə'],en:['Online','Offline','Last seen'],ru:['В сети','Не в сети','Был(а) в сети'],tr:['Çevrimiçi','Çevrimdışı','Son görülme'],ka:['ონლაინ','ოფლაინ','ბოლო აქტივობა']};
     let rows=new Map(),timer,revision=0;
     function paint(){
-      const l=document.documentElement.lang,w=words[l]||words.az;
+      const l=document.documentElement.lang,w=words[l]||words.az.map(VG.t);
       for(const el of document.querySelectorAll('#conversationList [data-peer]')){
         const dot=el.querySelector('.presence-dot'),r=rows.get(el.dataset.peer);
         if(!dot)continue;

@@ -2,7 +2,7 @@ import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.11.2/dist/maplibre-
 const db=window.avtoDb,sb=db?.client,I=window.AvtoVIPInternational,$=s=>document.querySelector(s);let me,profile,map,center={lng:47.7,lat:40.4},price={amount:1,currency:'USD'},editId=new URLSearchParams(location.search).get('edit'),editRow=null,countryRows=[];
 const lang=()=>localStorage.getItem('avtovip-lang')||'az';
 function toast(m,t='info'){const s=$('#toastStack'),n=document.createElement('div');n.className=`toast ${t}`;n.textContent=m;s.append(n);setTimeout(()=>n.remove(),3500)}
-function fillCategories(){const c=$('#placeCategory');c.innerHTML='<option value="">Seçin</option>'+(window.AV_PLACE_CATEGORIES||[]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');c.onchange=()=>{const x=(window.AV_PLACE_CATEGORIES||[]).find(y=>y[0]===c.value);$('#placeSubcategory').innerHTML='<option value="">Seçin</option>'+(x?.[3]||[]).map(v=>`<option>${v}</option>`).join('')}}
+function fillCategories(){const c=$('#placeCategory');c.innerHTML='<option value="">Seçin</option>'+(window.AV_PLACE_CATEGORIES||[]).map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');c.onchange=()=>{const x=(window.AV_PLACE_CATEGORIES||[]).find(y=>y[0]===c.value);$('#placeSubcategory').innerHTML='<option value="">Seçin</option>'+(x?.[3]||[]).map(v=>`<option value="${v}">${VG.t("place."+v)}</option>`).join('')}}
 async function fillCountries(){countryRows=await I.countries(lang());const c=$('#placeCountry');c.innerHTML=countryRows.map(x=>`<option value="${x.iso2}">${x.emoji||''} ${x.displayName}</option>`).join('');c.value=profile?.country_code||'AZ';c.onchange=async()=>{await fillRegions();await loadPrice()};await fillRegions()}
 let locationRequest=0;
 function selectSavedOption(select,value){
@@ -15,7 +15,8 @@ async function fillRegions(savedRegion='',savedCity=''){
   const country=$('#placeCountry').value, region=$('#placeRegion'), city=$('#placeCity');
   region.onchange=null;
   region.replaceChildren(new Option('Region / ştat seçin',''));
-  city.replaceChildren(new Option('Şəhər / rayon seçin',''));
+  city.disabled=true;
+    city.replaceChildren(new Option(VG.t(city.disabled?'Əvvəl region seçin':'Şəhər / rayon seçin'),''));
   let states=[], countryCities=[];
   try {
     states=(await I.countryHierarchy(country,lang()))?.states||[];
@@ -26,7 +27,8 @@ async function fillRegions(savedRegion='',savedCity=''){
   const fillCities=selected=>{
     const state=states.find(row=>row.name===region.value);
     const rows=state?.cities||countryCities;
-    city.replaceChildren(new Option('Şəhər / rayon seçin',''));
+    city.disabled=!!states.length&&!region.value&&!selected;
+    city.replaceChildren(new Option(VG.t(city.disabled?'Əvvəl region seçin':'Şəhər / rayon seçin'),''));
     for(const row of rows){
       const name=typeof row==='string'?row:row?.name;
       if(name)city.add(new Option(name,name));
@@ -43,8 +45,8 @@ async function fillRegions(savedRegion='',savedCity=''){
   fillCities(savedCity);
   region.onchange=()=>fillCities('');
 }
-async function loadPrice(){const cc=$('#placeCountry').value;const local=countryRows.find(x=>x.iso2===cc);price={amount:1,currency:local?.currency||'USD'};if(sb){const {data}=await sb.from('place_country_prices').select('monthly_price,currency').eq('country_code',cc).eq('active',true).maybeSingle();if(data)price={amount:+data.monthly_price,currency:data.currency}}$('#placePrice').textContent=`Aylıq: ${new Intl.NumberFormat(I?.locale?.(lang())||undefined,{style:'currency',currency:price.currency}).format(price.amount)} / məkan`}
-function initMap(){map=new maplibregl.Map({container:'placeAddMap',style:'https://tiles.openfreemap.org/styles/liberty',center:[center.lng,center.lat],zoom:6,pitch:0,attributionControl:false});map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');map.on('moveend',()=>{const c=map.getCenter();center={lng:c.lng,lat:c.lat};$('#placeCoordinates').textContent=`${center.lat.toFixed(6)}, ${center.lng.toFixed(6)} — pini obyektin giriş nöqtəsinə gətirin.`})}
+async function loadPrice(){const cc=$('#placeCountry').value;const local=countryRows.find(x=>x.iso2===cc);price={amount:1,currency:local?.currency||'USD'};if(sb){const {data}=await sb.from('place_country_prices').select('monthly_price,currency').eq('country_code',cc).eq('active',true).maybeSingle();if(data)price={amount:+data.monthly_price,currency:data.currency}}$('#placePrice').textContent=`${VG.t('Aylıq')}: ${new Intl.NumberFormat(I?.locale?.(lang())||undefined,{style:'currency',currency:price.currency}).format(price.amount)} / ${VG.t('məkan')}`}
+function initMap(){map=new maplibregl.Map({container:'placeAddMap',style:'https://tiles.openfreemap.org/styles/liberty',center:[center.lng,center.lat],zoom:6,pitch:0,attributionControl:false});map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');map.on('moveend',()=>{const c=map.getCenter();center={lng:c.lng,lat:c.lat};$('#placeCoordinates').textContent=`${center.lat.toFixed(6)}, ${center.lng.toFixed(6)} — ${VG.t('pini obyektin giriş nöqtəsinə gətirin.')}`})}
 function useLocation(){navigator.geolocation?.getCurrentPosition(p=>{center={lng:p.coords.longitude,lat:p.coords.latitude};map.flyTo({center:[center.lng,center.lat],zoom:17,pitch:0})},()=>toast('Konum icazəsi alınmadı.','error'),{enableHighAccuracy:true,timeout:10000})}
 async function findAddress(){const fd=new FormData($('#placeForm')),q=[fd.get('address'),fd.get('city'),fd.get('region'),$('#placeCountry').selectedOptions[0]?.text].filter(Boolean).join(', ');if(!q)return;try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`),j=await r.json();if(!j.length)return toast('Ünvan tapılmadı.','error');center={lng:+j[0].lon,lat:+j[0].lat};map.flyTo({center:[center.lng,center.lat],zoom:17,pitch:0})}catch{toast('Ünvan axtarışı alınmadı.','error')}}
 const placePreviewUrls = new Set();
@@ -58,7 +60,7 @@ async function previews() {
   clearPlacePreviewUrls();
   const generation = previewGeneration;
   const files = [...$('#placePhotos').files].slice(0, 8);
-  $('#placePhotosName').textContent = files.length ? `${files.length} şəkil seçildi` : 'Şəkil seçilməyib';
+  $('#placePhotosName').textContent = files.length ? `${files.length} ${VG.t('şəkil seçildi')}` : 'Şəkil seçilməyib';
   const target = $('#placeMediaPreview');
   target.replaceChildren();
   for (const file of files) {

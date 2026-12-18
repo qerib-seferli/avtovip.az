@@ -124,7 +124,7 @@ const otherModelValue='__avtovip_other_model__';
 const updateModels=()=>{const brand=make.querySelector('select').value;const models=MODEL_CATALOG[selected]?.[brand]||[];modelSelect.replaceChildren(new Option(L.select,''));for(const name of models)modelSelect.add(new Option(name,name));modelSelect.add(new Option(L.other||'Digər',otherModelValue));modelSelect.value='';manualModel.value='';manualModel.hidden=true;modelSelect.name='model';manualModel.removeAttribute('name');};
 modelSelect.addEventListener('change',()=>{const isOther=modelSelect.value===otherModelValue;manualModel.hidden=!isOther;if(isOther){modelSelect.removeAttribute('name');manualModel.name='model';manualModel.focus();}else{manualModel.removeAttribute('name');modelSelect.name='model';manualModel.value='';}});
 make.querySelector('select').addEventListener('change',()=>{updateModels();custom.querySelectorAll('[data-brand]').forEach(x=>x.classList.toggle('active',x.dataset.brand===make.querySelector('select').value))});
-const labels = geoLabels[document.documentElement.lang] || geoLabels.en;
+const labels = geoLabels[document.documentElement.lang] || geoLabels.az.map(VG.t);
 const countryField = makeField('country',L.country,'text',[['',L.all]]);
 const cityField = makeField('city',L.city,'text',[['',L.all]]);
 const regionField = makeField('region',labels[1],'text',[['',L.all]]);
@@ -178,7 +178,7 @@ const headings = {
   tr:['Fiyat ve yıl','Teknik özellikler','Ek koşullar','Donanım'],
   ka:['ფასი და წელი','ტექნიკური მახასიათებლები','დამატებითი პირობები','აღჭურვილობა']
 };
-const [priceTitle,technicalTitle,conditionsTitle,equipmentTitle] = headings[document.documentElement.lang] || headings.en;
+const [priceTitle,technicalTitle,conditionsTitle,equipmentTitle] = headings[document.documentElement.lang] || headings.az.map(VG.t);
 const priceGrid=document.createElement('div');
 priceGrid.className='vehicle-extra-grid';
 [['priceMin',L.priceMin],['priceMax',L.priceMax],['yearMin',L.yearMin],['yearMax',L.yearMax]]
@@ -188,7 +188,7 @@ addGroup(priceTitle,'fa-coins',priceGrid);
 const fieldsGrid=document.createElement('div');fieldsGrid.className='vehicle-extra-grid';
 const typeField = makeField('vehicle_type', fields[0] || L.type, 'text', [['',L.all],...(intl.CATEGORY_TYPES[selected]||[]).map(x=>[x,localCategoryType(x)])]);
 fieldsGrid.append(typeField);
-const bounds = {az:['min','max'],en:['min','max'],ru:['от','до'],tr:['min','maks'],ka:['მინ.','მაქს.']}[document.documentElement.lang] || ['min','max'];
+const bounds = {az:['min','max'],en:['min','max'],ru:['от','до'],tr:['min','maks'],ka:['მინ.','მაქს.']}[document.documentElement.lang] || [VG.t('minimum'),VG.t('maksimum')];
 const rangeFields = [];
 for (const key of intl.SPEC_FIELDS[selected] || []) {
   const label = intl.specLabel(key, selected, document.documentElement.lang);

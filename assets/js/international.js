@@ -460,8 +460,9 @@ const SPEC_LABELS = {"engine_cc": ["Mühərrik həcmi (sm³)", "Engine displacem
 
 const vehicleLanguageIndex = lang => Math.max(0, ['az', 'en', 'ru', 'tr', 'ka'].indexOf(lang));
 const engineHours = ['Mühərrik saatı', 'Engine hours', 'Часы двигателя', 'Motor saati', 'ძრავის საათები'];
-const specLabel = (key, category, lang) => (key === 'operating_hours' && ['watercraft', 'aircraft'].includes(category)
-  ? engineHours : SPEC_LABELS[key])[vehicleLanguageIndex(lang)];
+const localLabel=(value,lang)=>lang===window.VG?.code?VG.t(value):value;
+const specLabel = (key, category, lang) => localLabel((key === 'operating_hours' && ['watercraft', 'aircraft'].includes(category)
+  ? engineHours : SPEC_LABELS[key])[vehicleLanguageIndex(lang)],lang);
 const specApplicable = (category, type, key) => {
   if (!type) return true;
   if (key === 'mileage_km' && category === 'caravan') return type !== 'Karavan';
@@ -498,7 +499,7 @@ function loadBrandLogos() {
       ['car','motorcycle','commercial','caravan'].includes(category||'car')?'vin':'serial';
   }
   function identifierLabel(category,type,lang) {
-    return identifierNames[identifierKind(category,type)][vehicleLanguageIndex(lang)];
+    return localLabel(identifierNames[identifierKind(category,type)][vehicleLanguageIndex(lang)],lang);
   }
   function identifierLookupUrl(listing, identifier) {
     const code = String(identifier||'').trim();
@@ -541,9 +542,9 @@ function loadBrandLogos() {
     const rows = listingSpecs(listing,lang);
     const priority = cardPriority[listing.vehicle_category] || [];
     const ordered = [...priority.flatMap(key=>rows.filter(row=>row[0]===key)), ...rows.filter(row=>!priority.includes(row[0]))];
-    return [listing.year,type&&((CATEGORY_TYPE_LABELS[lang]?.[type])||extraTypeLabels[type]?.[lang]||type),
+    return [listing.year,type&&((CATEGORY_TYPE_LABELS[lang]?.[type])||extraTypeLabels[type]?.[lang]||localLabel(type,lang)),
       ...ordered.slice(0,3).map(([,label,value])=>label+' '+value)].filter(Boolean);
   }
   const CATEGORY_CONDITIONS = new Set(['Lizinq','Sənədləri qaydasında','Qeydiyyat sənədi','Uçuşa yararlılıq sertifikatı','Texniki baxış','Servis tarixçəsi','Zəmanət','Gömrük sənədi']);
-  window.AvtoVIPInternational={CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,canonicalBrand,equivalentBrands,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||value,typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||value,GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
+  window.AvtoVIPInternational={CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,canonicalBrand,equivalentBrands,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||localLabel(value,lang),typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||localLabel(value,lang),GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
 })();
