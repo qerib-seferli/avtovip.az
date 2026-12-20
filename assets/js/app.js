@@ -1766,16 +1766,30 @@
   async function initCreateListing(){
     const user=await db.requireAuth();if(!user)return;
     const form=$('#listingForm'),files=$('#listingImages'),preview=$('#imagePreview'),editId=qsParam('edit');
-    const studioMode=qsParam('studio')==='1'&&!editId;
+    const studioMode=qsParam('studio')==='1';
+    let studioEdit=null;
     if(studioMode){
       const role=await sb.rpc('is_admin');
       if(role.error||role.data!==true){form.hidden=true;toast('Bu forma yalnız aktiv admin üçündür.','error');return}
       document.body.classList.add('vg-studio-listing-form');
+      if(editId){
+        const result=await sb.rpc('vg_studio_listing_get',{p_id:editId});
+        if(result.error||!result.data?.listing){form.hidden=true;toast(result.error?.message||'Razılıqlı elan tapılmadı.','error');return}
+        studioEdit=result.data;
+      }
       // Eyni səkkiz kateqoriya və mövcud media axını saxlanılır.
       const consentSection=document.createElement('section');
       consentSection.className='panel panel-pad';
       consentSection.innerHTML='<h2>Sahibinin razılığı ilə elan</h2><p class="form-note">Şəxsin adı elanda, razılıq sübutu yalnız admin paneldə görünəcək. Elan VelozaGo tərəfindən yerləşdirilir.</p><div class="field"><label>Elan sahibinin adı və soyadı *</label><input name="vg_seller" required minlength="2" maxlength="120" autocomplete="off"></div><div class="field"><label>İlkin mənbə linki</label><input name="vg_source" type="url" maxlength="2000" placeholder="https://..."></div><div class="field"><label>Razılıq tarixi və saatı (Bakı vaxtı) *</label><input name="vg_consent_at" type="datetime-local" required></div><div class="field"><label>Razılıq sübutu / qeydi (yalnız admin) *</label><textarea name="vg_evidence" rows="3" required minlength="5" maxlength="4000" placeholder="Razılıq mesajının mətni və ya özünüzdə saxlanılan sübutun istinadı"></textarea></div><label class="check-chip"><input type="checkbox" name="vg_consent" required> Sahibinin elan və əlaqə məlumatlarının dərcinə razılığı var.</label>';
       form.prepend(consentSection);
+      if(studioEdit){
+        const c=studioEdit.consent;
+        form.elements.vg_seller.value=c.seller_name||'';
+        form.elements.vg_source.value=c.source_url||'';
+        form.elements.vg_evidence.value=c.evidence||'';
+        form.elements.vg_consent_at.value=new Date(Date.parse(c.consent_at)+4*3600000).toISOString().slice(0,16);
+        form.elements.vg_consent.checked=true;
+      }
       const style=document.createElement('style');style.textContent='.vg-studio-listing-form .bottom-nav,.vg-studio-listing-form .site-header{display:none!important}.vg-studio-listing-form main{padding-top:12px!important}';document.head.append(style);
     }
     const profile = editId ? null : currentProfile || await db.getProfile(user.id).catch(() => null);
@@ -1939,7 +1953,8 @@
     files?.addEventListener('change',async()=>{const incoming=[...files.files];if(!incoming.length)return;try{for(const original of incoming){if(selectedListingFiles.length>=Math.max(0,15-existingUrls.length))break;const key=original.name+'|'+original.size+'|'+original.lastModified;if(selectedListingFiles.some(x=>(x.__avOriginalKey||`${x.name}|${x.size}|${x.lastModified}`)===key))continue;const f=await db.prepareImage(original,{maxWidth:1800,maxHeight:1800,quality:.90,maxBytes:4_000_000,progressTitle:'Şəkil hazırlanır...'});Object.defineProperty(f,'__avOriginalKey',{value:key,enumerable:false});selectedListingFiles.push(f)}syncListingFiles();db.mediaProgressHide()}catch(err){db.mediaProgressHide();toast(err.message,'error')}});
     if(editId){
       document.body.classList.add('av-edit-listing');if(files)files.required=false;
-      const {data,error}=await sb.from('av_listings').select('*').eq('id',editId).eq('user_id',user.id).maybeSingle();
+      const {data,error}=studioEdit?{data:{...studioEdit.listing},error:null}:await sb.from('av_listings').select('*').eq('id',editId).eq('user_id',user.id).maybeSingle();
+      if(studioEdit&&data){const prefix='Sahibinin razılığı ilə VelozaGo tərəfindən yerləşdirilib. Elan sahibi: '+studioEdit.consent.seller_name+'\n\n';if(data.description?.startsWith(prefix))data.description=data.description.slice(prefix.length)}
       if(error||!data){toast(error?.message||'Elan tapılmadı və ya bu elanı redaktə etmək icazəniz yoxdur.','error');setTimeout(()=>location.href='profile.html',900);return}
       editRow=data;existingUrls=[...(data.image_urls||[])];if(videoRemoveLabel)videoRemoveLabel.hidden=!data.video_url;updateVideoStatus();form.dataset.avHydrating='1';
       const title=document.querySelector('.form-shell h1');if(title){title.textContent='Elanı redaktə et';title.insertAdjacentHTML('beforeend','<span class="av-edit-title-note"><i class="fa-solid fa-pen"></i> Mövcud elan</span>')}
@@ -1996,7 +2011,7 @@
         if(studioMode){
           const seller=String(fd.get('vg_seller')||'').trim(),evidence=String(fd.get('vg_evidence')||'').trim(),source=String(fd.get('vg_source')||'').trim(),at=new Date(String(fd.get('vg_consent_at')||'')+'+04:00');
           if(!fd.has('vg_consent')||seller.length<2||evidence.length<5||!Number.isFinite(+at)||+at>Date.now())throw new Error('Sahibin razılıq məlumatlarını və tarixini düzgün daxil edin.');
-          vgConsent={p_seller:seller,p_source:source,p_evidence:evidence,p_consent_at:at.toISOString(),p_id:crypto.randomUUID()};
+          vgConsent={p_seller:seller,p_source:source,p_evidence:evidence,p_consent_at:at.toISOString(),p_id:editId||crypto.randomUUID()};
         }
         const currency=String(fd.get('currency')||'').trim().toUpperCase();
         if(!intl.listingCurrencies.has(currency) && currency!==editRow?.currency)throw new Error(staticText('Elan üçün valyuta seçin.'));
@@ -2058,7 +2073,16 @@
         }
         if(category!=='car' && payload.vehicle_specs.mileage_km != null)payload.mileage=payload.vehicle_specs.mileage_km;
         if(!payload.brand||!payload.model||!payload.year||!payload.price||!payload.phone)throw new Error('Vacib sahələri doldurun.');
-        if(editId){
+        if(editId&&studioMode){
+          const r=await sb.rpc('vg_studio_listing_edit',{p_payload:payload,...vgConsent});
+          if(r.error){
+            // Şəbəkə kəsilibsə serverdə yazılma ehtimalına görə media silinmir.
+            if(!r.error.code||r.error.code==='PGRST000'||r.error.code==='PGRST001'||r.error.code==='PGRST002'||r.error.code==='PGRST003')savedToDb=true;
+            throw r.error;
+          }
+          savedToDb=true;db.mediaProgressHide();setStatus('#listingStatus','Elan yeniləndi.','success');
+          if(window.parent!==window)window.parent.postMessage({type:'vg-studio-listing-updated',id:editId},location.origin);else setTimeout(()=>location.href='admin/index.html',700);
+        }else if(editId){
           const {error}=await sb.from('elanlar').update(payload).eq('id',editId).eq('user_id',user.id);if(error)throw error;savedToDb=true;
           for(const mediaUrl of [...newUrls,...(newVideoUrl?[newVideoUrl]:[])]){try{await db.linkR2Media(mediaUrl,'listing',editId)}catch(linkError){console.warn('[AvtoVIP listing link] reconciliation needed',linkError)}}
           const staleMedia=[...removedExisting];

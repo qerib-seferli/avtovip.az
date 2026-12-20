@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#151820">
+<title>VelozaGo — Yayım icazəsi</title><link rel="icon" href="assets/img/brand/icon-192.png">
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif;background:#0e1116;color:#e9edf4;font-size:15px}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(100%,510px);background:#151820;border:1px solid #303744;border-radius:18px;padding:26px;display:grid;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:650}.brand img{width:30px;height:30px;object-fit:contain}.brand span{color:#ee4656}
+h1,p{margin:0}h1{font-size:23px;font-weight:650}p{line-height:1.6;color:#b5bfce}
+.person{display:flex;align-items:center;gap:12px;padding:14px;background:#1b202a;border:1px solid #343d4a;border-radius:12px}.person img{width:52px;height:52px;border-radius:50%;object-fit:cover}.person div{overflow-wrap:anywhere;min-width:0}
+button,a.action{font:inherit;font-weight:550;text-decoration:none;display:block;text-align:center;padding:12px 16px;border-radius:9px;border:1px solid #39414f;color:#eef2f7;background:#1c222d;cursor:pointer}button.primary{background:#b91e31;border-color:#b91e31;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}button.revoke{color:#ff929a;border-color:#974650}#result{color:#83d9ae;overflow-wrap:anywhere}#result.error{color:#ff929a}[hidden]{display:none!important}
+</style></head><body>
+<main><div class="brand"><img src="assets/img/brand/icon-192.png" alt="">Veloza<span>Go</span></div>
+<h1>Yayım icazəsi</h1>
+<p>Bu icazə VelozaGo Studio-ya hesabınızın adından açıq şəkildə platforma tərəfindən idarə olunan lent, Reels və hekayə kontenti yayımlamağa imkan verir. Hesabınızın rolu, şifrəsi və şəxsi mesajları dəyişmir. İstənilən vaxt icazəni geri götürə bilərsiniz.</p>
+<div id="profile" class="person" hidden><img id="avatar" src="assets/img/brand/icon-192.png" alt=""><div><strong id="name"></strong><p id="info"></p></div></div>
+<p id="state" role="status">Hesab yoxlanılır...</p>
+<button id="approve" class="primary" hidden>Yayım icazəsini təsdiqlə</button>
+<button id="revoke" class="revoke" hidden>Yayım icazəsini geri götür</button>
+<p id="result" role="status"></p><a class="action" href="profile.html">Profilə qayıt</a></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/supabase.js?av=66a1c065a1d1"></script>
+<script src="assets/js/yayim-icaze.js?v=1"></script>
+</body></html>

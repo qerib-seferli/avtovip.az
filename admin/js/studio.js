@@ -8,10 +8,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const check=r=>{if(r.error)throw new Error(r.error.message);return r.data};
 const date=v=>v?new Date(v).toLocaleString('az-AZ',{timeZone:'Asia/Baku'}):'—';
 const kinds={feed:'Lent',reel:'Reels',story:'Hekayə',listing:'Elan'};
-const metric={views:'Baxış',likes:'Bəyənmə',saves:'Yadda saxlama',shares:'Paylaşma'};
-const tabs=[['compose','Paylaşım'],['jobs','Yayım planları'],['channels','Rəsmi kanallar'],['accounts','Test hesabları'],['tests','Test aktivliyi'],['listings','Razılıqlı elanlar']];
+const tabs=[['compose','Paylaşım'],['jobs','Yayım planları'],['publishers','Yayım hesabları'],['listings','Razılıqlı elanlar']];
 let initialized=false,busy=false,tab='compose',me=null,version=0,page=0,search='',accountPage=0;
-const tabState=new Map(),rendered=new Set(),resultCache=new Map();let composeChannels=[],channelsDirty=false;
+const tabState=new Map(),rendered=new Set(),resultCache=new Map();let composePublishers=[],publishersDirty=false;
 const take=rows=>Object.assign((rows||[]).slice(0,50),{hasNext:(rows||[]).length>50});
 const safeTerm=v=>String(v||'').replace(/[%_,()"'\\]/g,' ').trim();
 const confirmAction=(message,danger=false)=>window.avAdminDialog({title:'VelozaGo Studio',message,danger});
@@ -21,7 +20,7 @@ function showPanel(){root().querySelectorAll('.vg-tab-pane').forEach(el=>el.hidd
 
 const inputClass='vg-field';
 const button=(t,attr='')=>{
- const danger=/data-account-remove|data-cancel=|vgDiscard/.test(attr),negative=/data-next="false"|data-next='false'/.test(attr),positive=/data-next="true"|data-add=|vgNewListing/.test(attr),blue=/data-reschedule|vgTestNow|vgRetry/.test(attr);
+ const danger=/data-delete=|data-listing-delete=|vgDiscard/.test(attr),negative=/data-next="false"|data-next='false'/.test(attr),positive=/data-next="true"|data-add=|vgNewListing/.test(attr),blue=/data-edit=|data-listing-edit=|vgRetry/.test(attr);
  const color=danger?'vg-danger':negative?'vg-warning':positive?'vg-success':blue?'vg-info':'';
  const icon=danger?'fa-xmark':negative?'fa-pause':positive?'fa-plus':blue?'fa-rotate':/vgRefresh/.test(attr)?'fa-rotate':'';
  return '<button type="button" class="btn btn-outline btn-sm '+color+'" '+attr+'>'+(icon?'<i class="fa-solid '+icon+'" aria-hidden="true"></i> ':'')+esc(t)+'</button>';
@@ -47,7 +46,7 @@ async function render({reuse=false,force=false,filterOnly=false}={}){
  root().querySelectorAll('[data-vg-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vgTab===tab)));
  showPanel(); const p=pane();status('');
  if(reuse&&rendered.has(tab)&&!p.hasAttribute('aria-busy')){
-  if(tab==='compose'&&channelsDirty){try{const latest=check(await sb.from('vg_studio_channels').select('*').eq('enabled',true).order('name'));if(token!==version)return;composeChannels.splice(0,composeChannels.length,...latest);const form=$('#vgCompose'),selected=form.elements.channel.value;form.elements.channel.innerHTML='<option value="random">Avtomatik seç (növbəli)</option>'+latest.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');if(latest.some(c=>c.id===selected))form.elements.channel.value=selected;form.querySelector('button:not([type=button])').disabled=!latest.length||!!pending();channelsDirty=false}catch(e){status(e.message,true)}}
+  if(tab==='compose'&&publishersDirty){try{const latest=await activePublishers();if(token!==version)return;if(!composePublishers.length&&latest.length){composeUI(latest);return}composePublishers.splice(0,composePublishers.length,...latest);const form=$('#vgCompose'),selected=form.elements.publisher.value;form.elements.publisher.innerHTML=publisherOptions(latest,selected);$('.vg-h .vg-chip',form.parentElement).textContent=latest.length+' yayım hesabı';form.elements.publisher.onchange();form.querySelector('button[type=submit]').disabled=!latest.length||!!pending();publishersDirty=false}catch(e){status(e.message,true)}}
   return
  }
  if(!rendered.has(tab))p.innerHTML='<div class="panel vg-panel vg-loading"><i class="fa-solid fa-spinner fa-spin"></i> Yüklənir...</div>';
@@ -55,56 +54,78 @@ async function render({reuse=false,force=false,filterOnly=false}={}){
  const cacheKey=JSON.stringify([tab,page,accountPage,search]);
  try{
  let data=(!force&&resultCache.get(cacheKey));if(!data)data=await ({
- compose:()=>sb.from('vg_studio_channels').select('*').eq('enabled',true).order('name').then(check),
- jobs:()=>Promise.all([sb.from('vg_studio_jobs').select('id,kind,channel_name,caption,publish_at,published_at,state,error,entity_id,audience').order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+50).then(check),sb.from('vg_studio_settings').select('publishing_enabled').eq('id',1).single().then(check)]),
- channels:()=>sb.from('vg_studio_channels').select('*').order('name').order('id').range(page*50,page*50+50).then(check),
- accounts:async()=>{
-  let q=sb.from('users').select('id,name,surname,email,city,country_code,status,role').neq('role','admin').order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+50);
-  const term=safeTerm(search);if(term)q=q.or('name.ilike.%'+term+'%,surname.ilike.%'+term+'%,email.ilike.%'+term+'%');
-  const users=take(check(await q)), ids=users.map(u=>u.id);
-  const [marks,synthetics,count]=await Promise.all([ids.length?sb.from('vg_studio_accounts').select('*').in('user_id',ids).then(check):[],sb.from('vg_studio_accounts').select('*').is('user_id',null).order('created_at',{ascending:false}).order('id',{ascending:false}).range(accountPage*50,accountPage*50+50).then(check),sb.from('vg_studio_accounts').select('id',{count:'exact',head:true}).eq('enabled',true)]);
-  if(count.error)throw Error(count.error.message);return {users,marks,synthetics:take(synthetics),count:count.count};
+ compose:activePublishers,
+ jobs:async()=>{
+  const [jobs,settings]=await Promise.all([sb.from('vg_studio_jobs').select('id,kind,publisher_id,owner_id,managed,legacy_label,caption,publish_at,published_at,state,error,entity_id,audience').order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+50).then(check),sb.from('vg_studio_settings').select('publishing_enabled').eq('id',1).single().then(check)]);
+  const people=await peopleById(jobs.map(j=>j.publisher_id));
+  return [jobs.map(j=>({...j,person:people.get(j.publisher_id)})),settings];
  },
- tests:()=>Promise.all([sb.from('vg_studio_settings').select('*').eq('id',1).single().then(check),sb.from('vg_studio_totals').select('*').then(check),sb.from('vg_studio_logs').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+50).then(check)]),
- listings:()=>sb.from('vg_studio_consent').select('listing_id,seller_name,consent_at,source_url,evidence,created_at').order('created_at',{ascending:false}).order('listing_id',{ascending:false}).range(page*50,page*50+50).then(check)
+ publishers:async()=>{
+  let q=sb.from('users').select(userFields).neq('role','admin').order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*50,page*50+50);
+  const term=safeTerm(search);if(term)q=q.or('name.ilike.%'+term+'%,surname.ilike.%'+term+'%,email.ilike.%'+term+'%');
+  const users=take(check(await q)),ids=users.map(u=>u.id);
+  const [marks,count]=await Promise.all([ids.length?sb.from('vg_studio_publishers').select('*').in('user_id',ids).then(check):[],sb.from('vg_studio_publishers').select('user_id',{count:'exact',head:true}).eq('enabled',true)]);
+  if(count.error)throw Error(count.error.message);return {users,marks,count:count.count};
+ },
+ listings:async()=>{const rows=check(await sb.from('vg_studio_consent').select('listing_id,seller_name,consent_at,source_url,evidence,created_at').order('created_at',{ascending:false}).order('listing_id',{ascending:false}).range(page*50,page*50+50));const titles=rows.length?check(await sb.rpc('vg_admin_listing_titles',{p_ids:rows.map(r=>r.listing_id)})):[];const map=new Map((titles||[]).map(t=>[t.id,[t.brand,t.model].filter(Boolean).join(' ')]));return rows.map(r=>({...r,title:map.get(r.listing_id)}))}
  }[tab])();
  if(token!==version){if(p!==pane())p.removeAttribute('aria-busy');return}
  resultCache.set(cacheKey,data);if(resultCache.size>18)resultCache.delete(resultCache.keys().next().value);
- if(tab==='jobs')data=[take(data[0]),data[1]];if(tab==='tests')data=[data[0],data[1],take(data[2])];if(tab==='listings'||tab==='channels')data=take(data);
- if(tab==='accounts'&&filterOnly&&p.querySelector('#vgAccountResults')){accountResults(data);p.removeAttribute('aria-busy');return}
- ({compose:composeUI,jobs:jobsUI,channels:channelsUI,accounts:accountsUI,tests:testsUI,listings:listingsUI}[tab])(data);rendered.add(tab);p.removeAttribute('aria-busy');
+ if(tab==='jobs')data=[take(data[0]),data[1]];if(tab==='listings')data=take(data);
+ if(tab==='publishers'&&filterOnly&&p.querySelector('#vgAccountResults')){accountResults(data);p.removeAttribute('aria-busy');return}
+ ({compose:composeUI,jobs:jobsUI,publishers:publishersUI,listings:listingsUI}[tab])(data);rendered.add(tab);p.removeAttribute('aria-busy');
  }catch(e){p.removeAttribute('aria-busy');if(token!==version)return;rendered.delete(tab);p.innerHTML='<div class="panel vg-panel">Studio SQL quraşdırmasını və admin icazəsini yoxlayın.</div>';status(e.message,true)}
 }
 async function run(fn,{refresh=true}={}){
  if(busy)return;busy=true;root().querySelectorAll('button,input,select,textarea').forEach(e=>{if(!e.disabled){e.dataset.vgDisabled='1';e.disabled=true}});
- try{await fn();if(tab==='channels')channelsDirty=true;resultCache.clear();for(const k of ['jobs','channels','accounts','tests','listings'])if(k!==tab&&!(k==='listings'&&$('#vgListingFrame iframe')))rendered.delete(k);if(refresh)await render({force:true});if($('.vg-status').dataset.error!=='true')status('Əməliyyat tamamlandı.');}
+ try{await fn();if(tab==='publishers')publishersDirty=true;resultCache.clear();for(const k of ['jobs','publishers','listings'])if(k!==tab&&!(k==='listings'&&$('#vgListingFrame iframe')))rendered.delete(k);if(refresh)await render({force:true});if($('.vg-status').dataset.error!=='true')status('Əməliyyat tamamlandı.');}
  catch(e){status(e.message,true)}
  finally{busy=false;root().querySelectorAll('[data-vg-disabled]').forEach(e=>{delete e.dataset.vgDisabled;e.disabled=false})}
 }
 function field(label,html){return '<label class="'+inputClass+'">'+esc(label)+html+'</label>'}
 function paging(rows,secondary=false){return '<div class="vg-pagination"><span>Səhifə '+((secondary?accountPage:page)+1)+' · '+rows.length+' qeyd</span><div>'+button('Əvvəlki','data-page="'+(secondary?'a-':'-')+'" '+((secondary?accountPage:page)===0?'disabled':''))+button('Növbəti','data-page="'+(secondary?'a+':'+')+'" '+(!rows.hasNext?'disabled':''))+'</div></div>'}
-function wirePages(){pane().querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(busy)return;let k=b.dataset.page;if(k[0]==='a')accountPage=Math.max(0,accountPage+(k==='a+'?1:-1));else page=Math.max(0,page+(k==='+'?1:-1));render({filterOnly:tab==='accounts'})})}
-function composeUI(channels){
- const pendingRequest=pending();releasePreviews();composeChannels=channels;channelsDirty=false;
- pane().innerHTML='<section class="panel vg-panel"><h3>Rəsmi kontent paylaşımı</h3><p class="vg-note">Rəsmi kanal adı açıqlamada görünür. Lent və Reels bütün dünyada yayımlanır; Hekayə üçün ərazini seçin. Media admin hesabında qalır.</p>'+
+function wirePages(){pane().querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(busy)return;let k=b.dataset.page;if(k[0]==='a')accountPage=Math.max(0,accountPage+(k==='a+'?1:-1));else page=Math.max(0,page+(k==='+'?1:-1));render({filterOnly:tab==='publishers'})})}
+const userFields='id,name,surname,email,city,country_code,status,role,avatar_url,is_verified';
+const fullName=u=>[u?.name,u?.surname].filter(Boolean).join(' ')||u?.email||'Hesab';
+const avatarUrl=u=>{try{const v=new URL(u?.avatar_url||'../assets/img/brand/icon-192.png',location.href);return ['https:','http:'].includes(v.protocol)?v.href:'../assets/img/brand/icon-192.png'}catch{return '../assets/img/brand/icon-192.png'}};
+function personCard(u,extra=''){return '<div class="vg-person"><img loading="lazy" src="'+esc(avatarUrl(u))+'" alt=""><div><strong>'+esc(fullName(u))+(u?.is_verified?' <i class="fa-solid fa-circle-check vg-verified" title="Təsdiqlənmiş hesab"></i>':'')+'</strong><p class="muted">'+esc([u?.email,u?.country_code,u?.city].filter(Boolean).join(' · '))+'</p>'+extra+'</div></div>'}
+async function peopleById(ids){
+ const map=new Map(),unique=[...new Set(ids.filter(Boolean))];
+ for(let i=0;i<unique.length;i+=50)for(const u of check(await sb.from('users').select(userFields).in('id',unique.slice(i,i+50))))map.set(u.id,u);
+ return map;
+}
+async function activePublishers(){
+ const marks=[];for(let offset=0;;offset+=100){const batch=check(await sb.from('vg_studio_publishers').select('user_id,last_used_at').eq('enabled',true).not('approved_at','is',null).order('user_id').range(offset,offset+99));marks.push(...batch);if(batch.length<100)break;}
+ const people=await peopleById(marks.map(m=>m.user_id));
+ return marks.map(m=>people.get(m.user_id)).filter(u=>u?.status==='active'&&u.role!=='admin').sort((a,b)=>fullName(a).localeCompare(fullName(b),'az'));
+}
+const publisherOptions=(users,selected='auto')=>'<option value="auto" '+(selected==='auto'?'selected':'')+'>Avtomatik seç (növbəli)</option>'+users.map(u=>'<option value="'+esc(u.id)+'" '+(selected===u.id?'selected':'')+'>'+esc(fullName(u)+' · '+(u.country_code||'—')+' · '+(u.email||''))+'</option>').join('');
+const attribution='VelozaGo tərəfindən idarə olunur';
+const rawCaption=j=>j.managed?(j.caption===attribution?'':j.caption.startsWith(attribution+' · ')?j.caption.slice(attribution.length+3):j.caption):j.caption;
+const captionLimit=kind=>(kind==='story'?50:6000)-attribution.length-3;
+function composeUI(publishers){
+ const pendingRequest=pending();releasePreviews();composePublishers=publishers;publishersDirty=false;
+ pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Paylaşım yarat</h3><span class="vg-chip on">'+publishers.length+' yayım hesabı</span></div><p class="vg-note">Seçilən icazəli hesabın adı və avatarı müəllif kimi görünəcək. Kontentdə VelozaGo tərəfindən idarə olunduğu qeyd edilir. Lent və Reels bütün dünyada, hekayə seçilən ərazidə yayımlanır.</p>'+
+ (!publishers.length?'<p class="vg-note">Əvvəlcə Yayım hesabları bölməsində icazəli hesabı aktiv edin.</p>':'')+
  (pendingRequest?'<p class="vg-note">Təsdiqi gözləyən yükləmə: '+esc(pendingRequest.p_id)+'</p>'+button('Sorğunu yenidən təsdiqlə','id="vgRetry"')+button('Yükləməni ləğv et','id="vgDiscard"'):'')+
  '<form id="vgCompose" class="vg-panel">'+
  '<div class="vg-grid">'+field('Növ','<select name="kind"><option value="feed">Lent</option><option value="reel">Reels</option><option value="story">Hekayə</option></select>')+
- field('Rəsmi kanal','<select name="channel"><option value="random">Avtomatik seç (növbəli)</option>'+channels.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select>')+'</div>'+
+ field('Yayım hesabı','<select name="publisher">'+publisherOptions(publishers)+'</select>')+'</div><div id="vgPublisherPreview" class="vg-publisher-preview"></div>'+
  '<div class="vg-field"><label for="vgMedia">Media (Lent 1–5, Reels 1 video, Hekayə 1 media)</label><div class="vg-upload"><input id="vgMedia" name="media" type="file" accept="image/*,video/*" multiple required aria-label="Media seç"><span class="vg-upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span><span><strong>Media seçin</strong><small>Şəkil və ya video · maksimum 50 MB / fayl</small></span></div><div id="vgPreviews" class="vg-previews" aria-live="polite"></div></div>'+
- field('Açıqlama / hashtag','<textarea name="caption" maxlength="5900" required></textarea>')+
+ field('Açıqlama / hashtag','<textarea name="caption" maxlength="'+captionLimit('feed')+'"></textarea>')+
  '<div class="vg-grid">'+field('Yayım ərazisi','<select name="audience" disabled><option value="global" selected>Bütün dünya</option><option value="country">Ölkədaxili</option></select>')+
  field('Yayım vaxtı','<select name="timing"><option value="now">İndi</option><option value="scheduled">Planlaşdır (Bakı vaxtı)</option></select>')+
  '<label class="vg-field" id="vgTime" hidden>Tarix və saat (UTC+4)<input name="time" type="datetime-local"></label></div>'+
- '<label class="vg-row"><input type="checkbox" name="rights" required> Kontentin yayımlanması üçün hüququm və ya razılığım var.</label><button class="btn" '+(!channels.length||pendingRequest?'disabled':'')+'>Yüklə və paylaş / planlaşdır</button></form></section>';
+ '<label class="vg-row"><input type="checkbox" name="rights" required> Kontentin yayımlanması üçün hüququm və ya razılığım var.</label><button type="submit" class="btn" '+(!publishers.length||pendingRequest?'disabled':'')+'>Yüklə və paylaş / planlaşdır</button></form></section>';
  const form=$('#vgCompose');
- form.elements.kind.onchange=()=>{const story=form.elements.kind.value==='story';form.elements.audience.disabled=!story;if(!story)form.elements.audience.value='global';else form.elements.audience.value='country';form.elements.media.multiple=form.elements.kind.value==='feed';form.elements.caption.maxLength=story?48:5900;form.elements.caption.required=!story;form.elements.media.accept=form.elements.kind.value==='reel'?'video/*':'image/*,video/*';if(form.elements.media.files.length){form.elements.media.value='';drawPreviews(form.elements.media)}};
+ form.elements.publisher.onchange=()=>{const u=publishers.find(v=>v.id===form.elements.publisher.value);$('#vgPublisherPreview').innerHTML=u?personCard(u):'<span class="muted"><i class="fa-solid fa-shuffle"></i> Sistem aktiv yayım hesablarını növbəli seçəcək.</span>'};form.elements.publisher.onchange();
+ form.elements.kind.onchange=()=>{const story=form.elements.kind.value==='story';form.elements.audience.disabled=!story;if(!story)form.elements.audience.value='global';else form.elements.audience.value='global';form.elements.media.multiple=form.elements.kind.value==='feed';form.elements.caption.maxLength=captionLimit(form.elements.kind.value);form.elements.media.accept=form.elements.kind.value==='reel'?'video/*':'image/*,video/*';if(form.elements.media.files.length){form.elements.media.value='';drawPreviews(form.elements.media)}};
  form.elements.media.addEventListener('change',()=>drawPreviews(form.elements.media));
  form.elements.timing.onchange=()=>{$('#vgTime').hidden=form.elements.timing.value==='now';form.elements.time.required=!$('#vgTime').hidden};
- if(pendingRequest){$('#vgRetry').onclick=()=>run(async()=>{check(await sb.rpc('vg_studio_enqueue',pendingRequest));setPending(null);rendered.delete('compose');moveTab('jobs')});$('#vgDiscard').onclick=async()=>{if(await confirmAction('Yalnız təsdiqlənməmiş yükləmə ləğv edilsin?',true))run(async()=>{check(await sb.rpc('vg_studio_discard',{p_id:pendingRequest.p_id,p_kind:pendingRequest.p_kind,p_media:pendingRequest.p_media}));setPending(null)})}}
+ if(pendingRequest){$('#vgRetry').onclick=async()=>{const req={...pendingRequest};if('p_channel' in req){if(!await confirmAction('Əvvəlki yükləmə seçilən yayım hesabı ilə təsdiqlənsin?'))return;delete req.p_channel;req.p_publisher=form.elements.publisher.value;setPending(req)}run(async()=>{check(await sb.rpc('vg_studio_enqueue',req));setPending(null);rendered.delete('compose');moveTab('jobs')})};$('#vgDiscard').onclick=async()=>{if(await confirmAction('Yalnız təsdiqlənməmiş yükləmə ləğv edilsin?',true))run(async()=>{check(await sb.rpc('vg_studio_discard',{p_id:pendingRequest.p_id,p_kind:pendingRequest.p_kind,p_media:pendingRequest.p_media}));setPending(null)})}}
  form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form);const files=[...form.elements.media.files];const kind=fd.get('kind');const when=fd.get('timing')==='now'?new Date():new Date(fd.get('time')+'+04:00');if(!Number.isFinite(+when)||+when>Date.now()+30*86400000||fd.get('timing')==='scheduled'&&+when<=Date.now()){status('Gələcək tarix seçin (maksimum 30 gün).',true);return}
  if(!files.length||files.length>(kind==='feed'?5:1)||kind==='reel'&&(!db.isVideoFile(files[0]))){status('Media sayı və formatı yanlışdır.',true);return}
- const chosen=channels.find(c=>c.id===fd.get('channel'));const caption=String(fd.get('caption')||'').trim();const maxChannel=chosen?chosen.name.length:Math.max(...channels.map(c=>c.name.length));if(kind==='story'&&maxChannel+3+caption.length>50){status('Hekayədə kanal adı ilə birlikdə maksimum 50 simvol. Mətni qısaldın.',true);return}
+ const caption=String(fd.get('caption')||'').trim();if(caption.length>captionLimit(kind)){status('Açıqlama çox uzundur (maksimum '+captionLimit(kind)+' simvol).',true);return}
  run(async()=>{
   const bucket=kind==='story'?'story-media':'social-media',prefix=kind==='story'?'stories':kind==='reel'?'reels':'posts';
   const paths=[],ids=[];let preview=null,submitted=false;
@@ -121,7 +142,7 @@ function composeUI(channels){
     const id=String(up.url).match(/^https:\/\/avtovip-media-api\.seferovqerib09\.workers\.dev\/v1\/media\/([0-9a-f-]{36})$/i)?.[1];
     if(!id)throw Error('R2 media ID təsdiqlənmədi.');ids.push(id);
    }
-   const req={p_id:crypto.randomUUID(),p_kind:kind,p_caption:caption,p_channel:fd.get('channel'),p_audience:kind==='story'?fd.get('audience'):'country',p_publish_at:when.toISOString(),p_media:ids,p_preview:preview};
+   const req={p_id:crypto.randomUUID(),p_kind:kind,p_caption:caption,p_publisher:fd.get('publisher'),p_audience:kind==='story'?fd.get('audience'):'country',p_publish_at:when.toISOString(),p_media:ids,p_preview:preview};
    setPending(req);submitted=true;
    check(await sb.rpc('vg_studio_enqueue',req));setPending(null);releasePreviews();rendered.delete('compose');moveTab('jobs');
   }catch(e){if(!submitted&&paths.length)await db.removePaths(bucket,paths).catch(()=>{});if(submitted){setTimeout(()=>{if(!busy&&tab==='compose')render({force:true})},0);throw Error('Yayım təsdiqi alınmadı. Eyni sorğunu yenidən təsdiqləyin. '+e.message)}throw e}
@@ -156,47 +177,53 @@ async function tinyPreview(file){
  }finally{if(node?.tagName==='VIDEO'){node.removeAttribute('src');node.load()}URL.revokeObjectURL(url)}
 }
 function jobsUI([rows,config]){
- pane().innerHTML='<section class="panel vg-panel"><h3>Planlaşdırılmış və yayımlanmış kontentlər</h3><p class="vg-note">Planlaşdırılmış yayımlar '+(config.publishing_enabled?'aktivdir.':'passivdir. Aktivləşdirilənədək növbədə gözləyəcək.')+'</p>'+button(config.publishing_enabled?'Planlayıcını dayandır':'Planlayıcını aktiv et','id="vgPublishToggle" data-next="'+!config.publishing_enabled+'"')+'<div class="vg-list">'+(rows.map(j=>'<article class="vg-record"><div><strong>'+esc(kinds[j.kind])+' · '+esc(j.channel_name)+'</strong><p>'+esc(j.caption)+'</p><small>'+esc(date(j.publish_at))+' · '+esc(({pending:'Planlaşdırılıb',published:'Yayımlanıb',failed:'Xəta',cancelled:'Ləğv edilib'})[j.state])+' · '+(j.kind!=='story'||j.audience==='global'?'Bütün dünya':'Ölkədaxili')+'</small>'+(j.error?'<p class="vg-note">'+esc(j.error)+'</p>':'')+'</div>'+(['pending','failed'].includes(j.state)?button('Ləğv et','data-cancel="'+esc(j.id)+'"')+button('Tarixi dəyiş / təkrar et','data-reschedule="'+esc(j.id)+'"'):'')+(j.state==='published'?'<a class="btn btn-outline btn-sm" href="'+(j.kind==='story'?'../index.html':j.kind==='reel'?'../reels.html':'../lent.html')+'">Sayta bax</a>':'')+'</article>').join('')||'<p>Plan yoxdur.</p>')+'</div>'+paging(rows)+'</section>';
+ const stateText={pending:'Planlaşdırılıb',published:'Yayımlanıb',failed:'Xəta',cancelled:'Ləğv edilib'};
+ pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Planlaşdırılmış və yayımlanmış kontentlər</h3>'+button(config.publishing_enabled?'Planlayıcını dayandır':'Planlayıcını aktiv et','id="vgPublishToggle" data-next="'+!config.publishing_enabled+'"')+'</div><p class="vg-note">Planlaşdırıcı '+(config.publishing_enabled?'aktivdir.':'passivdir. Aktivləşdirilənədək planlar növbədə gözləyəcək.')+'</p><div id="vgJobEditor" hidden></div><div class="vg-list">'+(rows.map(j=>'<article class="vg-record"><div><div class="vg-h"><strong>'+esc(kinds[j.kind])+'</strong><span class="vg-chip '+(j.state==='published'?'on':'off')+'">'+esc(stateText[j.state]||j.state)+'</span></div>'+(j.person?personCard(j.person):'<p class="muted">Yayım hesabı seçilməyib</p>')+'<p class="vg-caption">'+esc(j.caption)+'</p><small>'+esc(date(j.publish_at))+' · '+(j.kind!=='story'||j.audience==='global'?'Bütün dünya':'Ölkədaxili')+'</small>'+(j.error?'<p class="vg-note">'+esc(j.error)+'</p>':'')+'</div><div class="vg-record-actions">'+(j.state==='published'?'<a class="btn btn-outline btn-sm" href="'+(j.kind==='story'?'../index.html':'../'+(j.kind==='reel'?'reels':'lent')+'.html#post='+encodeURIComponent(j.entity_id))+'" target="_blank" rel="noopener">Sayta bax</a>':'')+(['pending','failed','published'].includes(j.state)?button('Redaktə et','data-edit="'+esc(j.id)+'"'):'')+button('Sil','data-delete="'+esc(j.id)+'"')+'</div></article>').join('')||'<p>Plan yoxdur.</p>')+'</div>'+paging(rows)+'</section>';
  $('#vgPublishToggle').onclick=()=>run(async()=>check(await sb.from('vg_studio_settings').update({publishing_enabled:!config.publishing_enabled}).eq('id',1)));
- pane().querySelectorAll('[data-reschedule]').forEach(b=>b.onclick=async()=>{const t=await window.avAdminDialog({title:'Yayım vaxtını dəyiş',message:'Yeni tarix və saat (Bakı vaxtı, UTC+4)',input:'datetime-local'});if(!t)return;const d=new Date(t.trim().replace(' ','T')+'+04:00');if(!Number.isFinite(+d)||+d<=Date.now()){status('Gələcək tarix daxil edin.',true);return}run(async()=>check(await sb.rpc('vg_studio_reschedule',{p_id:b.dataset.reschedule,p_publish_at:d.toISOString()})))});
- pane().querySelectorAll('[data-cancel]').forEach(b=>b.onclick=async()=>{if(await confirmAction('Bu plan ləğv ediləcək və yalnız onun media faylları təmizləmə növbəsinə veriləcək.',true))run(async()=>check(await sb.rpc('vg_studio_cancel',{p_id:b.dataset.cancel})))});
+ pane().querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editJob(rows.find(j=>j.id===b.dataset.edit)));
+ pane().querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const j=rows.find(x=>x.id===b.dataset.delete);if(await confirmAction(j.state==='published'?'Bu Studio paylaşımı həmişəlik silinsin? Media mövcud R2 təmizləmə qaydası ilə işlənəcək.':'Bu yayım planı və onun rezerv mediası silinsin?',true))run(async()=>check(await sb.rpc('vg_studio_job_delete',{p_id:j.id})))});
  wirePages();
 }
-function channelsUI(rows){
- pane().innerHTML='<section class="panel vg-panel"><h3>Rəsmi tematik kanallar</h3><p class="muted">Ayrıca istifadəçi hesabı deyil. Kanalın adı kontentdə açıq göstərilir.</p><form id="vgChannel" class="vg-row"><input name="name" placeholder="VelozaGo kanal adı" required minlength="3" maxlength="35"><button class="btn">Əlavə et</button></form><div class="vg-list">'+rows.map(c=>'<div class="vg-record"><div><strong>'+esc(c.name)+'</strong><p class="muted"><span class="vg-chip '+(c.enabled?'on':'off')+'">'+(c.enabled?'Aktiv':'Passiv')+'</span> Son yayım: '+esc(date(c.last_used_at))+'</p></div>'+button(c.enabled?'Passiv et':'Aktiv et','data-toggle-channel="'+esc(c.id)+'" data-next="'+!c.enabled+'"')+'</div>') .join('')+'</div>'+paging(rows)+'</section>';wirePages();
- $('#vgChannel').onsubmit=e=>{e.preventDefault();const name=e.target.elements.name.value.trim();run(async()=>check(await sb.from('vg_studio_channels').insert({name})))};
- pane().querySelectorAll('[data-toggle-channel]').forEach(b=>b.onclick=()=>run(async()=>check(await sb.from('vg_studio_channels').update({enabled:b.dataset.next==='true'}).eq('id',b.dataset.toggleChannel))));
+async function editJob(j){
+ const host=$('#vgJobEditor');if(!host||busy)return;
+ const published=j.state==='published';
+ let publishers=[];try{if(!published)publishers=await activePublishers()}catch(e){status(e.message,true);return}
+ if(tab!=='jobs'||!host.isConnected)return;
+ const dt=new Date(Math.max(Date.parse(j.publish_at)||0,Date.now()+5*60000)+4*3600000).toISOString().slice(0,16);
+ const max=published&&!j.managed?(j.kind==='story'?50:6000):captionLimit(j.kind);
+ host.hidden=false;host.innerHTML='<form class="vg-panel vg-editor"><div class="vg-h"><h3>'+esc(kinds[j.kind])+' redaktəsi</h3>'+button('Bağla','id="vgCloseEditor"')+'</div>'+
+ (!published?field('Yayım hesabı','<select name="publisher">'+publisherOptions(publishers,j.publisher_id||'auto')+'</select>')+field('Yeni yayım vaxtı (Bakı)','<input name="time" type="datetime-local" required value="'+dt+'">'):personCard(j.person))+
+ field('Açıqlama','<textarea name="caption" maxlength="'+max+'">'+esc(rawCaption(j))+'</textarea>')+
+ (j.kind==='story'?field('Yayım ərazisi','<select name="audience"><option value="country" '+(j.audience==='country'?'selected':'')+'>Ölkədaxili</option><option value="global" '+(j.audience==='global'?'selected':'')+'>Bütün dünya</option></select>'):'')+
+ '<button class="btn" '+(!published&&!publishers.length?'disabled':'')+'>Yadda saxla</button></form>';
+ $('#vgCloseEditor').onclick=()=>{host.hidden=true;host.replaceChildren()};host.scrollIntoView({block:'nearest'});
+ host.querySelector('form').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);const time=published?null:new Date(fd.get('time')+'+04:00');if(time&&(!Number.isFinite(+time)||+time<=Date.now())){status('Gələcək tarix seçin.',true);return}run(async()=>check(await sb.rpc('vg_studio_job_edit',{p_id:j.id,p_caption:fd.get('caption'),p_publisher:published?null:fd.get('publisher'),p_audience:j.kind==='story'?fd.get('audience'):'country',p_publish_at:time?time.toISOString():null})))};
 }
-function accountsUI(data){
- pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Test hesabları</h3><strong class="vg-chip on" id="vgActiveCount"></strong></div><p class="vg-note">Yalnız öz nəzarətinizdə olan hesabları qeyd edin. Sintetik QA profilləri ictimai axtarışda və real statistikada görünmür.</p><form id="vgBulk" class="vg-row"><label class="vg-field">Profil sayı<input name="count" type="number" min="1" max="500" value="10" required></label><button class="btn"><i class="fa-solid fa-user-plus"></i> Toplu QA profili yarat</button></form><h3>Mövcud hesabları işarələ</h3><form id="vgSearch" class="vg-row"><input name="q" type="search" placeholder="Ad, soyad, email" value="'+esc(search)+'"><button class="btn btn-outline"><i class="fa-solid fa-magnifying-glass"></i> Axtar</button></form><div id="vgAccountResults"></div></section>';
+function publishersUI(data){
+ pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Yayım hesabları</h3><strong class="vg-chip on" id="vgActiveCount"></strong></div><p class="vg-note">Yalnız idarə etməyə icazəniz olan hesabları seçin. Hesab sahibi bir dəfə yayım icazəsini təsdiqlədikdən sonra onu burada aktiv edə bilərsiniz. Admin rolu verilmir.</p><form id="vgSearch" class="vg-row"><input name="q" type="search" placeholder="Ad, soyad, email" value="'+esc(search)+'"><button class="btn btn-outline"><i class="fa-solid fa-magnifying-glass"></i> Axtar</button></form><div id="vgAccountResults"></div></section>';
  let timer;const form=$('#vgSearch'),input=form.elements.q;
- function query(){if(busy||tab!=='accounts')return;search=input.value;page=0;render({filterOnly:true})}
- form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);query()};
- input.oninput=()=>{clearTimeout(timer);version++;timer=setTimeout(query,320)};
- $('#vgBulk').onsubmit=e=>{e.preventDefault();const n=Number(e.target.elements.count.value);run(async()=>check(await sb.rpc('vg_studio_add_synthetic',{p_count:n})))};
+ function query(){if(busy||tab!=='publishers')return;search=input.value;page=0;render({filterOnly:true})}
+ form.onsubmit=e=>{e.preventDefault();clearTimeout(timer);query()};input.oninput=()=>{clearTimeout(timer);timer=setTimeout(query,320)};
  accountResults(data);
 }
-function accountResults({users,marks,synthetics,count}){
+function accountResults({users,marks,count}){
  const mark=new Map(marks.map(a=>[a.user_id,a]));
- const chip=a=>'<span class="vg-chip '+(a.enabled?'on':'off')+'">'+(a.enabled?'QA aktiv':'QA passiv')+'</span>';
- const actions=a=>'<div class="vg-record-actions">'+button(a.enabled?'Passiv et':'Aktiv et','data-account-toggle="'+esc(a.id)+'" data-next="'+!a.enabled+'"')+button('Siyahıdan çıxar','data-account-remove="'+esc(a.id)+'"')+'</div>';
- $('#vgActiveCount').textContent=count+' aktiv';
- $('#vgAccountResults').innerHTML='<div class="vg-list">'+(users.map(u=>{const a=mark.get(u.id);return '<div class="vg-record"><div><strong>'+esc([u.name,u.surname].filter(Boolean).join(' ')||u.email)+'</strong> '+(a?chip(a):'')+'<p class="muted">'+esc(u.email)+' · '+esc(u.country_code||'—')+' · <span class="vg-chip '+(u.status==='active'?'on':'off')+'">'+(u.status==='active'?'Aktiv':esc(u.status))+'</span></p></div>'+(a?actions(a):button('Test kimi qeyd et','data-add="'+esc(u.id)+'"'))+'</div>'}).join('')||'<p class="vg-empty">Nəticə yoxdur.</p>')+'</div>'+paging(users)+'<h3>Sintetik QA profilləri</h3><div class="vg-list">'+(synthetics.map(a=>'<div class="vg-record"><div><strong>'+esc(a.label)+'</strong> '+chip(a)+'<p class="muted">Son sınaq: '+esc(date(a.last_used_at))+'</p></div>'+actions(a)+'</div>').join('')||'<p class="vg-empty">Hesab yoxdur.</p>')+'</div>'+paging(synthetics,true);
- pane().querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{const u=users.find(x=>x.id===b.dataset.add);if(await confirmAction('Bu hesabın sizə məxsus olduğunu təsdiqləyin.'))run(async()=>check(await sb.from('vg_studio_accounts').insert({user_id:u.id,label:([u.name,u.surname].filter(Boolean).join(' ')||u.email||'QA').slice(0,120)})))});
- pane().querySelectorAll('[data-account-toggle]').forEach(b=>b.onclick=()=>run(async()=>check(await sb.from('vg_studio_accounts').update({enabled:b.dataset.next==='true'}).eq('id',b.dataset.accountToggle))));
- pane().querySelectorAll('[data-account-remove]').forEach(b=>b.onclick=async()=>{if(await confirmAction('Yalnız Studio siyahısından çıxarılsın? Hesab və kontent silinmir.',true))run(async()=>check(await sb.from('vg_studio_accounts').delete().eq('id',b.dataset.accountRemove)))});
+ $('#vgActiveCount').textContent=count+' yayım üçün seçilib';
+ $('#vgAccountResults').innerHTML='<div class="vg-list">'+(users.map(u=>{const a=mark.get(u.id);const approved=!!a?.approved_at;const enabled=!!a?.enabled;return '<div class="vg-record"><div>'+personCard(u,'<span class="vg-chip '+(u.status==='active'?'on':'off')+'">'+(u.status==='active'?'Aktiv hesab':'Bloklanıb')+'</span> <span class="vg-chip '+(enabled?'on':'off')+'">'+(enabled?'Yayım aktiv':approved?'Yayım icazəli':'İcazə gözlənilir')+'</span>'+(a?.last_used_at?'<p class="muted">Son seçim: '+esc(date(a.last_used_at))+'</p>':''))+'</div><div class="vg-record-actions">'+(approved?(enabled||u.status==='active'?button(enabled?'Passiv et':'Yayım üçün aktiv et','data-publisher="'+esc(u.id)+'" data-next="'+!enabled+'"'):''):button('İcazə linkini kopyala','data-consent="'+esc(u.id)+'"'))+'</div></div>'}).join('')||'<p class="vg-empty">Nəticə yoxdur.</p>')+'</div>'+paging(users);
+ pane().querySelectorAll('[data-consent]').forEach(b=>b.onclick=async()=>{const url=new URL('../yayim-icaze.html',location.href);url.searchParams.set('id',b.dataset.consent);try{await navigator.clipboard.writeText(url.href);status('İcazə linki kopyalandı. Həmin hesabla daxil olub linki açın və təsdiqləyin.')}catch{await window.avAdminDialog({title:'Yayım icazəsi',message:'Həmin hesabla açılacaq link:',input:true,value:url.href})}});
+ pane().querySelectorAll('[data-publisher]').forEach(b=>b.onclick=async()=>{const enabled=b.dataset.next==='true';if(!await confirmAction(enabled?'Bu icazəli hesab Studio-dan paylaşım üçün aktiv edilsin?':'Bu hesab növbəli yayımdan çıxarılsın? Mövcud kontent saxlanılır.'))return;run(async()=>check(await sb.rpc('vg_studio_publisher_set',{p_user_id:b.dataset.publisher,p_enabled:enabled})))});
  wirePages();
 }
-function testsUI([s,totals,logs]){
- pane().innerHTML='<section class="panel vg-panel"><h3>Test aktivliyi mühərriki</h3><p class="vg-note">Simulyasiya yalnız Studio statistikasıdır. Real baxış, bəyənmə, yaddaş, paylaşım, mesaj və bildirişlərə təsir etmir.</p><form id="vgSettings" class="vg-panel"><label class="vg-row"><input type="checkbox" name="enabled" '+(s.enabled?'checked':'')+'> Avtomatik testləri aktivləşdir</label><div class="vg-grid">'+field('Interval (dəqiqə)','<input name="interval_minutes" type="number" min="30" max="1440" value="'+s.interval_minutes+'" required>')+field('Tarixçə (gün)','<input name="retention_days" type="number" min="3" max="90" value="'+s.retention_days+'" required>')+'</div>'+
- Object.entries(metric).map(([k,label])=>'<div class="vg-grid">'+field(label+' — minimum','<input type="number" name="'+k+'_min" min="0" max="100" required value="'+s[k+'_min']+'">')+field(label+' — maksimum','<input type="number" name="'+k+'_max" min="0" max="100" required value="'+s[k+'_max']+'">')+'</div>').join('')+
- '<div class="vg-grid">'+Object.entries(kinds).map(([k,v])=>'<label class="vg-row"><input type="checkbox" name="modules" value="'+k+'" '+(s.modules.includes(k)?'checked':'')+'> '+v+'</label>').join('')+'</div><button class="btn">Parametrləri saxla</button></form>'+button('Bir dəfə sınaq işə sal','id="vgTestNow"')+'<p>Son icra: '+esc(date(s.last_run_at))+'</p></section><section class="panel vg-panel"><h3>Toplam test göstəriciləri</h3><div class="vg-grid">'+Object.keys(metric).map(k=>'<div class="vg-kpi"><span>'+metric[k]+'</span><strong>'+totals.reduce((n,t)=>n+Number(t[k]||0),0).toLocaleString('az-AZ')+'</strong></div>').join('')+'</div><div class="vg-list">'+logs.map(l=>'<div class="vg-record"><div><strong>'+esc(kinds[l.module])+' · '+esc(date(l.created_at))+'</strong><p>'+Object.keys(metric).map(k=>metric[k]+': '+esc(l.totals[k])).join(' · ')+'</p></div><small>'+l.actor_count+' QA profili</small></div>').join('')+'</div>'+paging(logs)+'</section>';wirePages();
- $('#vgSettings').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),p={enabled:fd.has('enabled'),interval_minutes:Number(fd.get('interval_minutes')),retention_days:Number(fd.get('retention_days')),modules:fd.getAll('modules')};for(const k of Object.keys(metric)){p[k+'_min']=Number(fd.get(k+'_min'));p[k+'_max']=Number(fd.get(k+'_max'));if(p[k+'_min']>p[k+'_max']){status('Minimum maksimumdan böyük ola bilməz.',true);return}}run(async()=>check(await sb.from('vg_studio_settings').update(p).eq('id',1)))};
- $('#vgTestNow').onclick=()=>run(async()=>{const r=check(await sb.rpc('vg_studio_test_run'));if(!r.ran)throw Error('Aktiv test profili və modul seçin.')});
-}
 function listingsUI(rows){
- pane().innerHTML='<section class="panel vg-panel"><h3>Sahibinin razılığı ilə yerləşdirilən elanlar</h3><p class="vg-note">Mövcud 8 kateqoriya və bütün texniki sahələrdən istifadə edilir. Razılıq qeydi yalnız adminə görünür.</p>'+button('Yeni razılıqlı elan','id="vgNewListing"')+'<div id="vgListingFrame" hidden></div><div class="vg-list">'+(rows.map(l=>'<div class="vg-record"><div><strong>'+esc(l.seller_name)+'</strong><p>Razılıq: '+esc(date(l.consent_at))+'</p><details><summary>Razılıq qeydi</summary><p>'+esc(l.evidence)+'</p><p>'+esc(l.source_url)+'</p></details></div><a class="btn btn-outline btn-sm" href="../elan.html?id='+encodeURIComponent(l.listing_id)+'" target="_blank" rel="noopener">Elana bax</a></div>').join('')||'Elan yoxdur.')+'</div>'+paging(rows)+'</section>';
- $('#vgNewListing').onclick=async()=>{const target=$('#vgListingFrame');if(target.hidden){target.hidden=false;target.innerHTML='<iframe title="Razılıqlı elan forması" src="../elan-ver.html?studio=1"></iframe>';target.querySelector('iframe').addEventListener('load',e=>styleListingFrame(e.target));$('#vgNewListing').textContent='Formanı bağla'}else{if(!await confirmAction('Formadakı saxlanmamış məlumatları bağlayaq?',true))return;target.hidden=true;target.innerHTML='';$('#vgNewListing').textContent='Yeni razılıqlı elan'}};
+ pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Sahibinin razılığı ilə yerləşdirilən elanlar</h3>'+button('Yeni razılıqlı elan','id="vgNewListing"')+'</div><p class="vg-note">Mövcud 8 kateqoriya və bütün texniki sahələrdən istifadə edilir. Razılıq qeydi yalnız adminə görünür.</p><div id="vgListingFrame" hidden></div><div class="vg-list">'+(rows.map(l=>'<div class="vg-record"><div><strong>'+esc(l.title||'Elan')+'</strong><p>'+esc(l.seller_name)+'</p><p>Razılıq: '+esc(date(l.consent_at))+'</p><details><summary>Razılıq qeydi</summary><p>'+esc(l.evidence)+'</p><p>'+esc(l.source_url)+'</p></details></div><div class="vg-record-actions"><a class="btn btn-outline btn-sm" href="../elan.html?id='+encodeURIComponent(l.listing_id)+'" target="_blank" rel="noopener">Elana bax</a>'+button('Redaktə et','data-listing-edit="'+esc(l.listing_id)+'"')+button('Sil','data-listing-delete="'+esc(l.listing_id)+'"')+'</div></div>').join('')||'Elan yoxdur.')+'</div>'+paging(rows)+'</section>';
+ async function open(id){
+  const target=$('#vgListingFrame');if(!target.hidden&&!await confirmAction('Formadakı saxlanmamış məlumatları bağlayaq?',true))return;
+  if(!target.hidden&&!id&&target.dataset.edit===''){target.hidden=true;target.replaceChildren();$('#vgNewListing').textContent='Yeni razılıqlı elan';return}
+  target.hidden=false;target.dataset.edit=id||'';target.innerHTML='<div class="vg-h"><strong>'+ (id?'Razılıqlı elanı redaktə et':'Yeni razılıqlı elan')+'</strong>'+button('Formanı bağla','id="vgCloseListing"')+'</div><iframe title="Razılıqlı elan forması" src="../elan-ver.html?studio=1'+(id?'&edit='+encodeURIComponent(id):'')+'"></iframe>';target.querySelector('iframe').addEventListener('load',e=>styleListingFrame(e.target));$('#vgCloseListing').onclick=async()=>{if(await confirmAction('Formadakı saxlanmamış məlumatları bağlayaq?',true)){target.hidden=true;target.replaceChildren()}};target.scrollIntoView({block:'nearest'});
+ }
+ $('#vgNewListing').onclick=()=>open(null);
+ pane().querySelectorAll('[data-listing-edit]').forEach(b=>b.onclick=()=>open(b.dataset.listingEdit));
+ pane().querySelectorAll('[data-listing-delete]').forEach(b=>b.onclick=async()=>{if(await confirmAction('Bu razılıqlı elan həmişəlik silinsin? Digər elanlara toxunulmayacaq.',true))run(async()=>check(await sb.rpc('vg_studio_listing_delete',{p_id:b.dataset.listingDelete})))});
  wirePages();
 }
 function styleListingFrame(frame){
@@ -222,6 +249,6 @@ function styleListingFrame(frame){
  }
  }catch{}
 }
-window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('#vgListingFrame iframe')?.contentWindow&&e.data?.type==='vg-studio-listing-created' ){rendered.delete('listings');resultCache.clear();if(tab==='listings')render({force:true})}});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===$('#vgListingFrame iframe')?.contentWindow&&['vg-studio-listing-created','vg-studio-listing-updated'].includes(e.data?.type) ){rendered.delete('listings');resultCache.clear();if(tab==='listings')render({force:true})}});
 window.avStudio={load};
 })();
