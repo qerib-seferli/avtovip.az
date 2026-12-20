@@ -137,7 +137,7 @@
 
   function decorateTierCards(){
     const own=$('.profile-head');
-    if(own){own.classList.remove('tier-vip','tier-premium');const avatar=$('#profileAvatar');if(avatar?.classList.contains('premium-avatar'))own.classList.add('tier-premium');else if(avatar?.classList.contains('vip-avatar'))own.classList.add('tier-vip');}
+    if(own&&!document.body.dataset.vgTier){own.classList.remove('tier-vip','tier-premium');const avatar=$('#profileAvatar');if(avatar?.classList.contains('premium-avatar'))own.classList.add('tier-premium');else if(avatar?.classList.contains('vip-avatar'))own.classList.add('tier-vip');}
     $$('.public-profile-head').forEach(card=>{card.classList.toggle('tier-vip',card.classList.contains('vip'));card.classList.toggle('tier-premium',card.classList.contains('premium'))});
   }
 
@@ -207,7 +207,7 @@
   function fixFinanceLanguage(){
     const panel=$('.account-finance-panel');if(!panel)return;
     const h=panel.querySelector('.finance-head h3');if(h)h.textContent=tr('balancePayments');const sub=panel.querySelector('.finance-head p');if(sub)sub.textContent=tr('financeSub');
-    const wlabel=panel.querySelector('.wallet-box>span');if(wlabel)wlabel.textContent=tr('balance');const top=$('#walletTopupBtn');if(top)top.innerHTML=`<i class="fa-solid fa-plus"></i> ${tr('topup')}`;
+    const wlabel=$('.wallet-box>span');if(wlabel)wlabel.textContent=tr('balance');const top=$('#walletTopupBtn');if(top)top.innerHTML=`<i class="fa-solid fa-plus"></i> ${tr('topup')}`;
     const hs=panel.querySelectorAll('.finance-grid h4');if(hs[0])hs[0].textContent=tr('payments');if(hs[1])hs[1].textContent=tr('walletTx');
   }
 

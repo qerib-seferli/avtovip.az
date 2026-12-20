@@ -64,11 +64,11 @@
   // Əsas icazə serverdəki VG27 SQL triggerlərindədir.
   let observedUser=null, blocked=false, accountChannel=null, statusFlight=null, statusAt=0, blockDialog=null;
   const blockWords={
-    az:['Hesabınız bloklanıb','Hesabınızın fəaliyyəti administrator tərəfindən məhdudlaşdırılıb. Hesabı açmaq üçün dəstəyə müraciət edin.','Yenidən yoxla','Hesabdan çıx'],
-    en:['Your account is blocked','An administrator has restricted your account. Contact support to restore access.','Check again','Sign out'],
-    ru:['Ваш аккаунт заблокирован','Администратор ограничил доступ. Обратитесь в поддержку для восстановления доступа.','Проверить снова','Выйти'],
-    tr:['Hesabınız engellendi','Hesabınız yönetici tarafından kısıtlandı. Erişimi geri almak için destekle iletişime geçin.','Tekrar kontrol et','Çıkış yap'],
-    ka:['თქვენი ანგარიში დაბლოკილია','ადმინისტრატორმა შეზღუდა თქვენი ანგარიში. წვდომის აღსადგენად დაუკავშირდით მხარდაჭერას.','ხელახლა შემოწმება','გასვლა']
+    az:['Hesabınız bloklanıb','Hesabınızın fəaliyyəti VelozaGo tərəfindən məhdudlaşdırılıb. Hesabın açılması üçün müraciət göndərə bilərsiniz.','Yenidən yoxla','Hesabdan çıx'],
+    en:['Your account is blocked','VelozaGo has restricted your account. You may submit an appeal.','Check again','Sign out'],
+    ru:['Ваш аккаунт заблокирован','VelozaGo ограничил доступ. Вы можете подать обращение.','Проверить снова','Выйти'],
+    tr:['Hesabınız engellendi','Hesabınız VelozaGo tarafından kısıtlandı. Başvuru gönderebilirsiniz.','Tekrar kontrol et','Çıkış yap'],
+    ka:['თქვენი ანგარიში დაბლოკილია','VelozaGo-მ შეზღუდა თქვენი ანგარიში. შეგიძლიათ გაგზავნოთ მიმართვა.','ხელახლა შემოწმება','გასვლა']
   };
   const blockText=()=>blockWords[document.documentElement.lang]||blockWords.en;
   function renderBlock(){
@@ -77,7 +77,9 @@
     const d=document.createElement('dialog');d.className='vg-account-blocked';d.setAttribute('aria-labelledby','vgBlockTitle');
     d.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,440px);max-width:440px;max-height:90vh;overflow:auto;padding:28px;border:1px solid #ef5161;border-radius:18px;background:#171c25;color:#f5f5f5;text-align:center;box-shadow:0 16px 80px #000b;z-index:2147483647';
     d.innerHTML='<div aria-hidden="true" style="font-size:38px;color:#ef5161">⊘</div><h2 id="vgBlockTitle"></h2><p></p><div style="display:grid;gap:10px;margin-top:20px"><button type="button" class="btn" data-block-check></button><button type="button" class="btn btn-outline" data-block-exit></button></div>';
-    const words=blockText();d.querySelector('h2').textContent=words[0];d.querySelector('p').textContent=words[1];
+    const words=blockText();d.querySelector('h2').textContent=words[0];d.querySelector('p').innerHTML=words[1].replace('VelozaGo','<strong style="color:#f5f5f5">Veloza<span style="color:#e8354d">Go</span></strong>');
+    const appeal=document.createElement('form');appeal.style.cssText='display:grid;gap:8px;text-align:start;margin-top:12px';const az=document.documentElement.lang==='az';appeal.innerHTML='<label for="vgAppealBody">'+(az?'Müraciətiniz':'Your appeal')+'</label><textarea id="vgAppealBody" required minlength="10" maxlength="2000" rows="4" style="width:100%;resize:vertical;border:1px solid #778395;border-radius:8px;padding:8px;background:#10151d;color:#fff"></textarea><button type="submit" class="btn">'+(az?'Müraciət göndər':'Submit appeal')+'</button><span role="status" style="overflow-wrap:anywhere"></span>';d.querySelector('p').after(appeal);
+    appeal.onsubmit=async e=>{e.preventDefault();const button=appeal.querySelector('button'),msg=appeal.querySelector('[role=status]');button.disabled=true;try{const r=await client.rpc('vg_submit_block_appeal',{p_body:appeal.querySelector('textarea').value.trim()});if(r.error)throw r.error;msg.textContent=az?'Müraciət göndərildi.':'Appeal submitted.';appeal.querySelector('textarea').value='';}catch(e){msg.textContent=e.message;button.disabled=false}};
     const check=d.querySelector('[data-block-check]'),out=d.querySelector('[data-block-exit]');check.textContent=words[2];out.textContent=words[3];
     d.addEventListener('cancel',e=>e.preventDefault());
     check.onclick=async()=>{check.disabled=true;try{await checkAccount(observedUser,true)}finally{check.disabled=false}};

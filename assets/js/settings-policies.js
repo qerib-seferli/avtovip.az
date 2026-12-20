@@ -9,7 +9,7 @@
  ka:['კონფიდენციალურობის პოლიტიკა','გამოყენების პირობები','პროფილის კონფიდენციალურობა','დახურული ანგარიში','ტელეფონის ჩვენება','WhatsApp ნომრის ჩვენება','პირადი შეტყობინებების მიღება','მდებარეობის ჩვენება','ბიოგრაფიის ჩვენება','მისამართის ჩვენება','დახურულ პროფილს მხოლოდ ორმხრივი მიმდევრები ხედავენ. სახელი, ფოტო და რაოდენობები ჩანს. დამალული ნომერი WhatsApp-შიც იმალება.','პარამეტრები ვერ გადამოწმდა. სცადეთ ხელახლა.']
  };
  const fields=['locked','calls','wa','dm','geo','about','street','mentions','receipts','show_presence'];
- const box=document.createElement('details');box.className='panel panel-pad vg-setting-collapse';box.open=true;root.before(box);
+ const box=document.createElement('details');box.className='panel panel-pad vg-setting-collapse';box.open=false;root.before(box);
  const css=document.createElement('style');
  css.textContent=`
  .panel:has(>#settingsLang),.panel:has(#settingsLang){display:grid!important;grid-template-columns:1fr 1fr .88fr!important;gap:6px;align-items:end}
