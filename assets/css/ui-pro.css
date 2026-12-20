@@ -2728,19 +2728,11 @@ body[data-page="detail"] .seller-card .grow>.muted.small{
 :is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell)>img{
   position:relative!important;z-index:1!important;display:block!important;width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important;border:0!important;box-shadow:0 0 0 1.5px var(--av-avatar-line)!important;
 }
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).vip>img,
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).premium>img{
-  position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;
-  width:72%!important;height:72%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
-  border-radius:50%!important;object-fit:cover!important;object-position:center!important;box-shadow:none!important;z-index:2!important;
-}
 
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).vip::before,
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).premium::before{
-  content:""!important;position:absolute!important;inset:0!important;z-index:4!important;display:block!important;background-position:center!important;background-repeat:no-repeat!important;background-size:100% 100%!important;pointer-events:none!important;transform:none!important;
-}
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).vip::before{background-image:url('../img/identity/vip-frame.webp')!important;filter:drop-shadow(0 0 3px rgba(255,190,36,.34))}
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).premium::before{background-image:url('../img/identity/premium-frame.webp')!important;filter:drop-shadow(0 0 3px rgba(74,143,255,.36))}
+
+
+
+
 
 /* The frame SVG already carries its own crown/gem ornaments: old Font Awesome tier ornaments must not duplicate it. */
 :is(.avatar-crown,.avatar-gem,.comment-avatar-crown,.comment-avatar-gem,.story-avatar-tier,.explore-tier-mark.vip,.explore-tier-mark.premium){display:none!important}
@@ -2884,10 +2876,7 @@ body[data-page="explore"] .explore-avatar-shell>img{
   width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;
   aspect-ratio:1/1!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important;
 }
-body[data-page="explore"] .explore-avatar-shell.vip>img,
-body[data-page="explore"] .explore-avatar-shell.premium>img{
-  width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;max-width:25px!important;max-height:25px!important;
-}
+
 body[data-page="public-user"] #publicProfileMapCanvas{opacity:.94!important;background:#151d25!important}
 body[data-page="public-user"] #publicProfileMapCanvas .leaflet-tile-pane{filter:grayscale(.48) brightness(.8) contrast(1.04)!important;opacity:.96!important}
 body[data-page="public-user"] .public-profile-map::after{
@@ -3762,10 +3751,10 @@ body[data-page="auth"] .lang-picker-menu .lang-choice span{line-height:1.2!impor
 
 /* VelozaGo identity: supplied WEBP ornaments, visible avatar and independent blue tick. */
 :is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell):is(.vip,.premium,.dealer) {border-radius:50%!important;overflow:visible!important}
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell):is(.vip,.premium)>img {width:88%!important;height:88%!important;inset:6%!important;transform:none!important}
+
 :is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).vip{border:1.5px solid #d9a12c!important;box-shadow:0 0 8px #d9a12c33!important}
 :is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell).premium{border:1.5px solid #e1ce9c!important;box-shadow:0 0 8px #e1ce9c33!important}
-:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell):is(.vip,.premium)::before{inset:auto!important;top:-15%!important;right:-10%!important;width:48%!important;height:43%!important;background-size:contain!important;background-position:center!important}
+
 .avatar-shell.dealer{border:2px solid #36b4df!important}
 .member-badge.premium,.pf-tier-premium{color:#f5e3b0!important;border-color:#d4bd87!important;background:#30291b!important;box-shadow:none!important}
 .member-badge.dealer,.pf-tier-dealer{color:#72d6ff!important;border:1px solid #2aa9d8!important;background:#102b3d!important}
@@ -3794,3 +3783,49 @@ body[data-page="auth"] .lang-picker-menu .lang-choice span{line-height:1.2!impor
 .vg-sound-settings{--sound-accent:#e83851}.vg-sound-vip{--sound-accent:#d6a52d}.vg-sound-premium{--sound-accent:#d9c397}.vg-sound-dealer{--sound-accent:#26a6d6}.vg-sound-modes{display:flex;justify-content:flex-end;gap:7px;margin-bottom:10px}.vg-sound-modes button.active{border-color:var(--sound-accent);color:var(--sound-accent);background:color-mix(in srgb,var(--sound-accent) 14%,transparent)}.vg-sound-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,145px) 40px;gap:8px;align-items:center;border-top:1px solid #85858533;padding:12px 0}.vg-sound-row>span{display:flex;gap:8px;align-items:center;font-size:13px;min-width:0}.vg-sound-row select{min-width:0;width:100%;font-size:12px}.vg-sound-row button{color:var(--sound-accent);padding:8px}.vg-sound-settings>p{margin-top:10px}
 
 .mini-listing-media,.pf-thumb{position:relative}.vg-showroom-head strong{overflow-wrap:anywhere}.public-profile-head.premium,body[data-page="profile"] .profile-head.tier-premium{background:linear-gradient(145deg,#2b2925,#14151a)!important;color:#f0e6d2}.public-profile-head.premium .public-profile-copy,.public-profile-head.premium .public-profile-copy .muted,body[data-page="profile"] .profile-head.tier-premium .profile-name{color:#f0e6d2!important}.public-profile-head.premium .member-badge.premium,.pf-tier-premium{color:#ead6a5!important;border-color:#d6c49b!important;background:#312c24!important}
+
+/* Paket vizual identifikasiyası: avatar ölçüsü paketdən asılı deyil. */
+:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell):is(.vip,.premium)::before{content:none!important;display:none!important}
+:is(.avatar-shell,.seller-avatar-shell,.explore-avatar-shell,.comment-avatar-shell,.chat-peer-avatar-shell,.story-comment-avatar,.story-owner-avatar,.public-avatar-btn,.profile-avatar-shell,.notification-avatar-shell,.feed-avatar-shell):is(.vip,.premium){border:0!important;box-shadow:none!important}
+[data-vg-tier="vip"]{--vg-tier-color:#e3b740;--vg-tier-glow:#e8ac303d}
+[data-vg-tier="premium"]{--vg-tier-color:#e9d6a1;--vg-tier-glow:#f0dfb647}
+[data-vg-tier="dealer"]{--vg-tier-color:#3ebeea;--vg-tier-glow:#25bcf03d}
+body:is([data-page="profile"],[data-page="settings"])[data-vg-tier]:not([data-vg-tier="free"]) :is(.profile-final-shell,.page .container,main.container) :is(.panel,.pf-item,.pf-stat,.pf-stats>*,.pf-tabs>button,.pf-tabs>a,.pf-panel button:not(.btn-danger,.vg-plan-card,.vg-boost-button),.pf-panel input,.pf-panel select,.pf-section,.pf-nav>button,.pf-nav>a,.pf-library-tabs>button,.pf-finance-grid>*,.wallet-box,.vg-setting-collapse,.vg-sound-row select,.vg-sound-row button,.av-setting),
+#publicProfile[data-vg-tier]:not([data-vg-tier="free"]) :is(.panel,.mini-listing,.public-social-card,.public-content-tabs>button,.vg-category-filters>button,.public-profile-actions>.btn,.public-profile-actions .btn,.public-contact-actions>.btn,.vg-dealer-metrics>div,.empty-state){border-color:color-mix(in srgb,var(--vg-tier-color) 75%,transparent)!important;box-shadow:0 0 9px var(--vg-tier-glow),inset 0 0 7px var(--vg-tier-glow)!important}
+body[data-vg-tier]:not([data-vg-tier="free"]) .profile-final-shell :is(.pf-tab,.pf-stat-card,.pf-stat-btn,.pf-tabs button,.pf-segment button,.pf-library-btn){border-color:var(--vg-tier-color)!important;box-shadow:0 0 8px var(--vg-tier-glow)!important}
+#publicProfile[data-vg-tier]:not([data-vg-tier="free"]) .public-content-tabs>button.active,
+body[data-vg-tier]:not([data-vg-tier="free"]) .profile-final-shell [data-pf-tab].active,
+[data-vg-tier]:not([data-vg-tier="free"]) .vg-category-filters button.active{color:var(--vg-tier-color)!important;background:color-mix(in srgb,var(--vg-tier-color) 15%,var(--surface))!important;border-color:var(--vg-tier-color)!important}
+.public-profile-head:is(.vip,.premium,.dealer){position:relative!important;padding-top:49px!important}
+.public-profile-head>.member-badge,.pf-head-tier{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;z-index:5;font-size:13px!important;min-height:28px!important;padding:5px 12px!important;letter-spacing:.06em!important}
+.vg-head-icon{position:absolute!important;top:4px;left:12px;width:45px;height:36px;object-fit:contain;z-index:5;pointer-events:none;filter:drop-shadow(0 0 5px var(--vg-tier-color,#e3b740))}
+.vg-showroom-head strong{color:var(--vg-tier-color,#3ebeea)!important;font-size:clamp(18px,4vw,25px)!important;letter-spacing:.04em;font-weight:900!important;text-shadow:0 0 8px var(--vg-tier-glow,#3ebeea55),0 0 15px var(--vg-tier-glow,#3ebeea55)}
+.vg-category-filters{display:flex;gap:6px;width:100%;max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:thin;padding:7px 2px}
+.vg-category-filters button{flex:0 0 auto;white-space:nowrap}
+.vg-plan-icon{width:42px;height:42px;object-fit:contain;margin:0 auto;display:block;filter:drop-shadow(0 0 5px currentColor)}
+.vg-plan-card{padding:13px 8px!important;border-width:1.5px!important;box-shadow:0 0 8px color-mix(in srgb,currentColor 23%,transparent);grid-template-rows:auto auto auto auto;align-items:center}
+.vg-plan-card:disabled{opacity:.65}
+.vg-plan-card b{font-size:15px}
+.vg-plan-dialog .vg-plan-grid{gap:10px}
+.vg-purchase-confirm{text-align:center}
+.vg-purchase-confirm .vg-plan-icon{width:64px;height:64px}
+.vg-purchase-amount{font-size:23px;font-weight:800}
+.vg-purchase-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.vg-setting-collapse>summary{font-size:18px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.vg-setting-collapse>summary::after{content:'⌄';font-size:22px;color:var(--vg-tier-color,var(--muted))}
+.vg-setting-collapse[open]>summary::after{transform:rotate(180deg)}
+.vg-setting-collapse[open]>summary{margin-bottom:12px}
+.vg-sound-modes button[aria-pressed=true]{border-color:var(--sound-accent)!important;color:var(--sound-accent)!important;background:color-mix(in srgb,var(--sound-accent) 25%,var(--surface))!important;box-shadow:0 0 9px color-mix(in srgb,var(--sound-accent) 55%,transparent)!important}
+body[data-page="settings"][data-vg-tier]:not([data-vg-tier="free"]) .av-setting input:checked{background:var(--vg-tier-color)!important}
+body[data-page="public-user"] .public-bio-wrap{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:start!important;gap:4px 8px!important}
+body[data-page="public-user"] .public-bio-wrap>.public-bio,body[data-page="public-user"] .public-bio-wrap>.vg-result{grid-column:1/-1;max-width:100%;overflow-wrap:anywhere}
+body[data-page="public-user"] .public-bio-wrap>.vg-tr{grid-column:1;justify-self:start;margin:0!important;white-space:nowrap!important}
+body[data-page="public-user"] .public-bio-wrap>.public-bio-more{grid-column:2;justify-self:end;margin:0!important}
+body[data-page="public-user"] .public-bio-wrap:has(>.vg-result:not([hidden]))>.public-bio,
+body[data-page="public-user"] .public-bio-wrap:has(>.vg-result:not([hidden]))>.public-bio-more{display:none!important}
+body[data-page="public-user"] .public-bio-wrap>.vg-result:not([hidden]){grid-row:1;font:inherit;padding:0}
+@media(max-width:380px){.public-profile-head>.member-badge,.pf-head-tier{font-size:11px!important}.vg-head-icon{width:38px;height:31px}}
+
+body[data-page="settings"][data-vg-tier]:not([data-vg-tier="free"]) main :is(.panel,.vg-setting-collapse,.vg-sound-row select,.vg-sound-row button,.av-setting){border-color:color-mix(in srgb,var(--vg-tier-color) 70%,transparent)!important;box-shadow:0 0 8px var(--vg-tier-glow)}
+
+body[data-page="profile"][data-vg-tier]:not([data-vg-tier="free"]) .profile-final-shell .pf-nav [data-pf-tab].active{background:color-mix(in srgb,var(--vg-tier-color) 15%,var(--surface))!important;color:var(--vg-tier-color)!important;box-shadow:0 0 9px var(--vg-tier-glow)!important}

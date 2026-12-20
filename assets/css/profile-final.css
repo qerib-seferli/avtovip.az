@@ -3042,7 +3042,7 @@ body[data-page="profile"] .pf-detail-person > .pf-detail-avatar:not(.vip,.premiu
   width:40px!important;height:40px!important
 }
 body[data-page="profile"] .pf-detail-person > .pf-detail-avatar:is(.vip,.premium) > img{
-  width:72%!important;height:72%!important
+  width:40px!important;height:40px!important
 }
 
 
@@ -3056,3 +3056,18 @@ body[data-page="profile"] .pf-own-listing-card .vg-listing-tag.pin{top:auto;bott
 
 
 .pf-actions [data-vg-pin][aria-pressed=true]{background:#d7ab38;color:#17120a;border-color:#d7ab38}
+
+/* VIP/Premium: tac və kristal profil kartında ayrıca, avatar eyni ölçüdə. */
+body[data-page="profile"] #pfProfileAvatarShell:is(.vip,.premium)::before{content:none!important;display:none!important}
+body[data-page="profile"] #pfProfileAvatarShell:is(.vip,.premium)>.profile-avatar{width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:100%!important;max-height:100%!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+body[data-page="profile"] .profile-head:is(.tier-vip,.tier-premium,.tier-dealer){position:relative!important;padding-top:49px!important;overflow:hidden!important}
+body[data-page="profile"] .pf-detail-avatar:is(.vip,.premium)::before{content:none!important;display:none!important}
+body[data-page="profile"] .pf-own-listing-card .pf-actions{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;gap:4px!important}
+body[data-page="profile"] #pfOwnListings .pf-own-listing-card .pf-actions>*{flex:1 1 0!important;min-width:0!important;max-width:none!important;padding:4px!important}
+body[data-page="profile"] #pfOwnListings .pf-own-listing-card .vg-boost-button{order:5;width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;margin-top:5px;padding:5px 2px;border-radius:8px;border:1px solid #efc856!important;background:linear-gradient(110deg,#b7811b33,#ebdac92a)!important;color:#efc856!important;box-shadow:0 0 9px #e7ac4f55!important;font-weight:850;font-size:clamp(9px,2.5vw,13px);line-height:1.1;overflow-wrap:anywhere}
+body[data-page="profile"] .vg-boost-button .vg-plan-icon{width:19px;height:19px;margin:0;flex:0 0 19px}
+
+body[data-page="profile"] .pf-own-listing-card{position:relative}
+body[data-page="profile"] .pf-own-listing-card .vg-pin-overlay{position:absolute;top:6px;right:6px;z-index:3;width:27px;height:27px;padding:0;border-radius:7px;background:#171c24e6!important;color:#f4c658!important}
+body[data-page="profile"] .pf-own-listing-card .vg-pin-overlay[aria-pressed=true]{background:#f0c24d!important;color:#19130a!important}
+body[data-page="profile"] .pf-own-listing-card:has(.vg-pin-overlay) .vg-listing-tags{right:37px}

@@ -993,7 +993,7 @@
   }
   function countryFlag(code){
     const iso=String(code||'').trim().toUpperCase();
-    if(!/^[A-Z]{2}$/.test(iso))return '';
+    if(iso==='AM'||!/^[A-Z]{2}$/.test(iso))return '';
     return String.fromCodePoint(...[...iso].map(ch=>127397+ch.charCodeAt(0)));
   }
   function listingCard(x,favoriteSet=new Set()){

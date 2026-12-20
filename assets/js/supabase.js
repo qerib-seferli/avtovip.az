@@ -60,6 +60,67 @@
     return pendingProfiles.get(id);
   }
 
+  // Admin bloklaması: realtime + görünən səhifədə ehtiyat status yoxlaması.
+  // Əsas icazə serverdəki VG27 SQL triggerlərindədir.
+  let observedUser=null, blocked=false, accountChannel=null, statusFlight=null, statusAt=0, blockDialog=null;
+  const blockWords={
+    az:['Hesabınız bloklanıb','Hesabınızın fəaliyyəti administrator tərəfindən məhdudlaşdırılıb. Hesabı açmaq üçün dəstəyə müraciət edin.','Yenidən yoxla','Hesabdan çıx'],
+    en:['Your account is blocked','An administrator has restricted your account. Contact support to restore access.','Check again','Sign out'],
+    ru:['Ваш аккаунт заблокирован','Администратор ограничил доступ. Обратитесь в поддержку для восстановления доступа.','Проверить снова','Выйти'],
+    tr:['Hesabınız engellendi','Hesabınız yönetici tarafından kısıtlandı. Erişimi geri almak için destekle iletişime geçin.','Tekrar kontrol et','Çıkış yap'],
+    ka:['თქვენი ანგარიში დაბლოკილია','ადმინისტრატორმა შეზღუდა თქვენი ანგარიში. წვდომის აღსადგენად დაუკავშირდით მხარდაჭერას.','ხელახლა შემოწმება','გასვლა']
+  };
+  const blockText=()=>blockWords[document.documentElement.lang]||blockWords.en;
+  function renderBlock(){
+    if(!document.body){document.addEventListener('DOMContentLoaded',renderBlock,{once:true});return}
+    if(!blocked||blockDialog?.isConnected)return;
+    const d=document.createElement('dialog');d.className='vg-account-blocked';d.setAttribute('aria-labelledby','vgBlockTitle');
+    d.style.cssText='position:fixed;inset:0;margin:auto;width:min(92vw,440px);max-width:440px;max-height:90vh;overflow:auto;padding:28px;border:1px solid #ef5161;border-radius:18px;background:#171c25;color:#f5f5f5;text-align:center;box-shadow:0 16px 80px #000b;z-index:2147483647';
+    d.innerHTML='<div aria-hidden="true" style="font-size:38px;color:#ef5161">⊘</div><h2 id="vgBlockTitle"></h2><p></p><div style="display:grid;gap:10px;margin-top:20px"><button type="button" class="btn" data-block-check></button><button type="button" class="btn btn-outline" data-block-exit></button></div>';
+    const words=blockText();d.querySelector('h2').textContent=words[0];d.querySelector('p').textContent=words[1];
+    const check=d.querySelector('[data-block-check]'),out=d.querySelector('[data-block-exit]');check.textContent=words[2];out.textContent=words[3];
+    d.addEventListener('cancel',e=>e.preventDefault());
+    check.onclick=async()=>{check.disabled=true;try{await checkAccount(observedUser,true)}finally{check.disabled=false}};
+    out.onclick=async()=>{out.disabled=true;try{await client.auth.signOut({scope:'local'});localStorage.removeItem('avtovip-account-cache');location.replace(location.pathname.includes('/admin/')?'../login.html':'login.html')}catch{out.disabled=false}};
+    const style=document.createElement('style');style.textContent='.vg-account-blocked::backdrop{background:#030508ed!important}.vg-account-blocked button{min-height:44px;border-radius:9px}';d.append(style);
+    document.body.append(d);blockDialog=d;d.showModal();
+  }
+  function applyAccountStatus(status,id){
+    if(id!==observedUser)return;
+    if(status==='blocked'){blocked=true;renderBlock()}
+    else if(status==='active'&&blocked){blocked=false;blockDialog?.close();blockDialog?.remove();blockDialog=null;location.reload()}
+  }
+  async function checkAccount(id,force=false){
+    if(!id)return false;
+    if(id!==observedUser)watchAccount(id);
+    if(statusFlight)return statusFlight;
+    if(!force&&Date.now()-statusAt<5000)return blocked;
+    const checkedId=id;
+    const task=(async()=>{
+      try{let r=await client.rpc('vg_account_status');
+        if(r.error?.code==='PGRST202'){const u=await getProfile(checkedId);if(u)r={data:u.status,error:null}}
+        if(!r.error&&checkedId===observedUser){statusAt=Date.now();applyAccountStatus(r.data,checkedId)}
+      }catch(e){console.warn('[VelozaGo account status]',e)}
+      return checkedId===observedUser&&blocked;
+    })();
+    statusFlight=task;
+    try{return await task}finally{if(statusFlight===task)statusFlight=null}
+  }
+  function watchAccount(id){
+    if(observedUser===id)return;
+    if(accountChannel){client.removeChannel(accountChannel).catch(()=>{});accountChannel=null}
+    observedUser=id||null;blocked=false;statusAt=0;statusFlight=null;
+    if(blockDialog){blockDialog.close();blockDialog.remove();blockDialog=null}
+    if(!id)return;
+    accountChannel=client.channel('vg-account-status-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'users',filter:'id=eq.'+id},event=>{if(event.new?.status)applyAccountStatus(event.new.status,id);else checkAccount(id,true)}).subscribe();
+  }
+  function refreshAccount(){if(observedUser&&document.visibilityState!=='hidden')checkAccount(observedUser,true)}
+  client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>{watchAccount(session?.user?.id||null);if(session?.user?.id)checkAccount(session.user.id)},0)});
+  addEventListener('focus',refreshAccount);addEventListener('online',refreshAccount);
+  document.addEventListener('visibilitychange',refreshAccount);
+  setInterval(refreshAccount,20000);
+  document.addEventListener('click',e=>{if(blocked&&!e.target.closest('.vg-account-blocked')){e.preventDefault();e.stopImmediatePropagation()}},true);
+
   client.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') pendingProfiles.clear();
   });
@@ -91,6 +152,7 @@
       const next = encodeURIComponent(location.pathname.split('/').pop() + location.search);
       location.href = `login.html?next=${next}`;
     }
+    if(user&&await checkAccount(user.id))return null;
     return user;
   }
 
@@ -101,6 +163,7 @@
       return null;
     }
     const profile = await getProfile(user.id);
+    if(await checkAccount(user.id))return null;
     if (profile?.role !== 'admin') {
       location.href = '../index.html';
       return null;
@@ -125,6 +188,7 @@
   async function r2Token(){
     const {data,error}=await client.auth.getSession();
     if(error||!data?.session?.access_token)throw new Error('R2 üçün aktiv giriş tələb olunur');
+    if(await checkAccount(data.session.user.id))throw new Error('ACCOUNT_BLOCKED: Hesabınız bloklanıb.');
     return data.session.access_token;
   }
   const invalidMessageSessionCodes = new Set([

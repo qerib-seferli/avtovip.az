@@ -9,7 +9,7 @@
  ka:['კონფიდენციალურობის პოლიტიკა','გამოყენების პირობები','პროფილის კონფიდენციალურობა','დახურული ანგარიში','ტელეფონის ჩვენება','WhatsApp ნომრის ჩვენება','პირადი შეტყობინებების მიღება','მდებარეობის ჩვენება','ბიოგრაფიის ჩვენება','მისამართის ჩვენება','დახურულ პროფილს მხოლოდ ორმხრივი მიმდევრები ხედავენ. სახელი, ფოტო და რაოდენობები ჩანს. დამალული ნომერი WhatsApp-შიც იმალება.','პარამეტრები ვერ გადამოწმდა. სცადეთ ხელახლა.']
  };
  const fields=['locked','calls','wa','dm','geo','about','street','mentions','receipts','show_presence'];
- const box=document.createElement('section');box.className='panel panel-pad';root.before(box);
+ const box=document.createElement('details');box.className='panel panel-pad vg-setting-collapse';box.open=true;root.before(box);
  const css=document.createElement('style');
  css.textContent=`
  .panel:has(>#settingsLang),.panel:has(#settingsLang){display:grid!important;grid-template-columns:1fr 1fr .88fr!important;gap:6px;align-items:end}
@@ -32,7 +32,7 @@
  document.querySelector('#avShareMe').textContent=avWord(2);
  root.removeAttribute('aria-labelledby');
  root.innerHTML=['privacy','terms'].map((k,i)=>'<a class="av-setting" href="'+k+'.html">'+w[i]+'<i class="fa-solid fa-angle-right"></i></a>').join('');
- box.innerHTML='<h3>'+w[2]+'</h3><p class="muted small">'+w[10]+'</p>'+(state?fields.map((k,i)=>'<label class="av-setting">'+(i<7?w[i+3]:i===9?({ar:'إظهار حالة الاتصال وآخر ظهور',az:'Onlayn statusumu və son görülmə vaxtımı göstər',en:'Show my online status and last seen',ru:'Показывать статус в сети и время последнего посещения',tr:'Çevrimiçi durumumu ve son görülmemi göster',ka:'ონლაინ სტატუსისა და ბოლო აქტივობის ჩვენება'}[document.documentElement.lang]||'Online'):avWord(i-7))+'<input role="switch" type="checkbox" name="'+k+'" '+(state[k]?'checked ':'')+(busy?'disabled':'')+'></label>').join(''):'')+'<div role="status">'+(failed?'<button class="btn btn-outline" type="button">'+w[11]+'</button>':!state?'…':'')+'</div>';
+ box.innerHTML='<summary>'+w[2]+'</summary><p class="muted small">'+w[10]+'</p>'+(state?fields.map((k,i)=>'<label class="av-setting">'+(i<7?w[i+3]:i===9?({ar:'إظهار حالة الاتصال وآخر ظهور',az:'Onlayn statusumu və son görülmə vaxtımı göstər',en:'Show my online status and last seen',ru:'Показывать статус в сети и время последнего посещения',tr:'Çevrimiçi durumumu ve son görülmemi göster',ka:'ონლაინ სტატუსისა და ბოლო აქტივობის ჩვენება'}[document.documentElement.lang]||'Online'):avWord(i-7))+'<input role="switch" type="checkbox" name="'+k+'" '+(state[k]?'checked ':'')+(busy?'disabled':'')+'></label>').join(''):'')+'<div role="status">'+(failed?'<button class="btn btn-outline" type="button">'+w[11]+'</button>':!state?'…':'')+'</div>';
  box.querySelector('button')?.addEventListener('click',load);
  }
  const db=window.avtoDb.client;

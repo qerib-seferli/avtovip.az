@@ -677,7 +677,7 @@ window.VG = (() => {
   }
   function countryFlag(code,cls='vg-country'){
     const iso=String(code||'').toUpperCase();
-    if(!/^[A-Z]{2}$/.test(iso))return '';
+    if(iso==='AM'||!/^[A-Z]{2}$/.test(iso))return '';
     return `<svg class="${cls}" width="24" height="16" role="img" aria-label="${iso}"><use href="assets/img/flags/countries.svg#${iso}"/></svg>`;
   }
   document.addEventListener('click',e=>{
