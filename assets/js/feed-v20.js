@@ -269,7 +269,7 @@ function setupPostViews(root,cards){
  cards.forEach(card=>root._avPostViewObserver.observe(card));
 }
 function reelMarkup(batch,offset){
- return batch.map((p,index)=>{const i=offset+index;const m=mediaFor(p).find(x=>x.video);return `<button class="av-reel-tile" type="button" data-reel-index="${i}" aria-label="Videonu aç">${m?`<video src="${esc(m.url)}" muted playsinline webkit-playsinline loop preload="${i<6?'metadata':'none'}" disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video>`:'<span class="av-reel-empty"><i class="fa-solid fa-video-slash"></i></span>'}<span class="av-reel-view-count"><i class="fa-regular fa-eye"></i><b data-view-count="${p.id}">${compactViews(viewsCount.get(p.id)||0)}</b></span></button>`}).join('');
+ return batch.map((p,index)=>{const i=offset+index;const m=mediaFor(p).find(x=>x.video);return `<button class="av-reel-tile" type="button" data-reel-index="${i}" aria-label="Videonu aç">${m?`<video ${iosReelPlayback?'data-reel-src="'+esc(m.url)+'"':'src="'+esc(m.url)+'"'} muted playsinline webkit-playsinline loop preload="${iosReelPlayback?'none':i<6?'metadata':'none'}" disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video>`:'<span class="av-reel-empty"><i class="fa-solid fa-video-slash"></i></span>'}<span class="av-reel-view-count"><i class="fa-regular fa-eye"></i><b data-view-count="${p.id}">${compactViews(viewsCount.get(p.id)||0)}</b></span></button>`}).join('');
 }
 function fitFeedMedia(media,slide){if(!media||!slide)return;const el=slide.querySelector('.av-media-main,.av-feed-video');if(!el)return;const apply=()=>{const w=Number(el.naturalWidth||el.videoWidth||0),h=Number(el.naturalHeight||el.videoHeight||0),box=Math.max(280,media.clientWidth||innerWidth);if(!w||!h)return;const ideal=box*(h/w),mobile=matchMedia('(max-width:800px)').matches,min=mobile?240:300,max=mobile?Math.min(innerHeight*.64,680):Math.min(innerHeight*.72,720),target=Math.max(min,Math.min(max,ideal));media.style.setProperty('--av-feed-media-h',`${Math.round(target)}px`)};if(el.tagName==='IMG'){el.complete?apply():el.addEventListener('load',apply,{once:true})}else{el.readyState>=1?apply():el.addEventListener('loadedmetadata',apply,{once:true})}}
 function syncVideoBackdrop(video){const bg=video?.closest('.av-feed-slide')?.querySelector('.av-video-backdrop');if(!bg)return;const sync=()=>{try{if(Math.abs((bg.currentTime||0)-(video.currentTime||0))>.3)bg.currentTime=video.currentTime||0}catch{}};video.addEventListener('play',()=>{sync();bg.play().catch(()=>{})});video.addEventListener('pause',()=>{sync();bg.pause()});video.addEventListener('seeking',sync);video.addEventListener('timeupdate',()=>{if(Math.abs((bg.currentTime||0)-(video.currentTime||0))>.6)sync()});bg.muted=true;bg.loop=true}
@@ -281,7 +281,7 @@ function setupCarousels(cards){
 function hardenVideo(v){if(!v)return;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');try{v.disableRemotePlayback=true}catch{}try{v.mozAllowCasting=false}catch{}try{v.setAttribute('disableRemotePlayback','')}catch{}try{v.setAttribute('controlsList','noremoteplayback nodownload noplaybackrate')}catch{}try{v.setAttribute('x-webkit-airplay','deny')}catch{}try{v.setAttribute('mozallowcasting','false')}catch{}}
 function pauseAll(except=null){$$('video').forEach(v=>{hardenVideo(v);if(v!==except){try{v.pause()}catch{}}})}
 function syncSoundIcons(){$$('.av-media-sound i').forEach(i=>i.className=`fa-solid ${soundEnabled?'fa-volume-high':'fa-volume-xmark'}`);const i=$('#avReelViewer .av-reel-sound i');if(i)i.className=`fa-solid ${soundEnabled?'fa-volume-high':'fa-volume-xmark'}`}
-function setSound(on){soundEnabled=!!on;localStorage.setItem('avtovip-social-sound',soundEnabled?'1':'0');syncSoundIcons();$$('.av-feed-video').forEach(v=>{if(!v.paused)v.muted=!soundEnabled});const vv=$('#avReelViewer .av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video');if(vv)vv.muted=!soundEnabled}
+function setSound(on){soundEnabled=!!on;localStorage.setItem('avtovip-social-sound',soundEnabled?'1':'0');syncSoundIcons();$$('.av-feed-video').forEach(v=>{if(!v.paused)v.muted=!soundEnabled});const vv=viewerVideo();if(vv)vv.muted=!soundEnabled}
 function bindSeek(video,bar){if(!video||!bar)return;const seek=e=>{const r=bar.getBoundingClientRect();if(!r.width||!Number.isFinite(video.duration))return;const x=Math.max(0,Math.min(r.width,e.clientX-r.left));video.currentTime=(x/r.width)*video.duration};bar.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bar.setPointerCapture?.(e.pointerId);seek(e)});bar.addEventListener('pointermove',e=>{if(e.buttons||bar.hasPointerCapture?.(e.pointerId)){e.preventDefault();e.stopPropagation();seek(e)}});bar.addEventListener('pointerup',e=>{e.stopPropagation();bar.releasePointerCapture?.(e.pointerId)});bar.addEventListener('keydown',e=>{if(!Number.isFinite(video.duration))return;if(e.key==='ArrowLeft'){video.currentTime=Math.max(0,video.currentTime-5);e.preventDefault()}if(e.key==='ArrowRight'){video.currentTime=Math.min(video.duration,video.currentTime+5);e.preventDefault()}});bar.tabIndex=0;bar.setAttribute('role','slider')}
 function bindSmoothProgress(video,progress){if(!video||!progress)return;const fill=progress.querySelector('i');if(!fill)return;let raf=0;const paint=()=>{if(Number.isFinite(video.duration)&&video.duration>0)fill.style.transform=`scaleX(${Math.max(0,Math.min(1,video.currentTime/video.duration))})`;if(!video.paused&&!video.ended)raf=requestAnimationFrame(paint)};const start=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)};const stop=()=>{cancelAnimationFrame(raf);paint()};video.addEventListener('play',start);video.addEventListener('pause',stop);video.addEventListener('ended',stop);video.addEventListener('seeking',paint);video.addEventListener('loadedmetadata',paint);paint()}
 function setupFeedPlayback(root,cards){
@@ -309,7 +309,39 @@ function setupFeedPlayback(root,cards){
  document.addEventListener('fullscreenchange',syncFs);
  document.addEventListener('webkitfullscreenchange',syncFs);
 }
+// iOS: grid yalnız bir video dekoderini açır, şəkli saxlayıb dekoderi azad edir.
+function setupIOSGridPlayback(root,cards){
+ if(root._avIOSGrid){root._avIOSGrid(cards);return}
+ const visible=new Set();let job=null,timer=0,suspended=false;
+ const release=()=>{
+  if(!job)return;const {v,clean}=job;job=null;clean();
+  v.classList.remove('av-ios-thumb-active');v.pause();v.removeAttribute('src');v.load();
+ };
+ const schedule=()=>{clearTimeout(timer);timer=setTimeout(next,90)};
+ function next(){
+  if(suspended||document.hidden||$('#avReelViewer.open')||job||navigator.connection?.saveData)return;
+  const v=[...visible].filter(v=>v.isConnected&&!v.dataset.thumbDone).sort((a,b)=>Math.abs(a.getBoundingClientRect().top)-Math.abs(b.getBoundingClientRect().top))[0];
+  if(!v)return;
+  const card=v.closest('.av-reel-tile');let timeout,frameId,done=false;
+  const clean=()=>{clearTimeout(timeout);v.removeEventListener('loadeddata',ready);v.removeEventListener('error',fail);if(frameId!=null)v.cancelVideoFrameCallback?.(frameId)};
+  const finish=ok=>{if(done||job?.v!==v)return;done=true;v.dataset.thumbDone='1';if(!ok)card.classList.add('av-ios-thumb-fallback');release();schedule()};
+  const capture=()=>{
+   if(done||job?.v!==v||v.readyState<2||!v.videoWidth||!v.videoHeight)return;
+   try{const canvas=document.createElement('canvas'),scale=Math.min(1,320/Math.max(v.videoWidth,v.videoHeight));canvas.width=Math.max(1,Math.round(v.videoWidth*scale));canvas.height=Math.max(1,Math.round(v.videoHeight*scale));canvas.getContext('2d').drawImage(v,0,0,canvas.width,canvas.height);canvas.className='av-ios-grid-frame';card.prepend(canvas);finish(true)}catch{finish(false)}
+  };
+  const ready=()=>{if(typeof v.requestVideoFrameCallback==='function'){frameId=v.requestVideoFrameCallback(capture);v.play().catch(()=>capture())}else capture()};
+  const fail=()=>finish(false);
+  job={v,clean};v.classList.add('av-ios-thumb-active');hardenVideo(v);v.muted=true;v.defaultMuted=true;v.preload='auto';v.addEventListener('loadeddata',ready);v.addEventListener('error',fail);timeout=setTimeout(()=>{capture();if(!done)fail()},5000);v.src=v.dataset.reelSrc;v.play().catch(()=>{});
+ }
+ const io=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting)visible.add(e.target);else{visible.delete(e.target);if(job?.v===e.target)release()}}schedule()},{rootMargin:'120px 0px',threshold:0});
+ root._avIOSGrid=items=>items.forEach(card=>{const v=card.querySelector('video[data-reel-src]');if(v){card.classList.add('av-ios-grid-tile');io.observe(v)}});
+ document.addEventListener('av-grid-suspend',()=>{suspended=true;clearTimeout(timer);release()});
+ document.addEventListener('av-grid-resume',()=>{suspended=false;schedule()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)release();else schedule()});
+ root._avIOSGrid(cards);
+}
 function setupGridPlayback(root,cards){
+ if(iosReelPlayback){setupIOSGridPlayback(root,cards);return}
  const incoming=cards.flatMap(card=>$$('video',card));
  if(!incoming.length)return;
  if(root._avVideoRegistry){root._avVideoRegistry(incoming);return}
@@ -437,7 +469,7 @@ function bindMediaTaps(root,reel){
    last=null;
    if(!host.isConnected||document.hidden)return;
    if(reel){
-    if(root.classList.contains('open')&&!root.dataset.reelTransition&&activeReelStage(root)===host&&e.target.closest('video'))toggleViewerPlayback();
+    if(root.classList.contains('open')&&!root.dataset.reelTransition&&activeReelStage(root)===host&&(e.target.closest('video')||(iosReelPlayback&&e.target.closest('.av-reel-media'))))toggleViewerPlayback();
     return;
    }
    const v=host.querySelector('.av-feed-video');
@@ -456,7 +488,7 @@ async function openPostComments(postId){
  modal.addEventListener('wheel',e=>{if(e.target.closest('.av-post-comments-card'))e.stopPropagation()},{passive:true});
  modal.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
  if(!commentsHistoryPushed){history.pushState({avPostComments:true},'');commentsHistoryPushed=true}
- const finishClose=()=>{modal.remove();document.documentElement.classList.remove('av-comments-open');if(!$('#avReelViewer')?.classList.contains('open'))document.documentElement.classList.remove('modal-open');commentsHistoryPushed=false;const v=$('#avReelViewer .av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video');if(commentsOpenedFromViewer&&v?.dataset.resumeAfterComments==='1'){delete v.dataset.resumeAfterComments;v.muted=!soundEnabled;v.play().catch(()=>{})}commentsOpenedFromViewer=false};
+ const finishClose=()=>{modal.remove();document.documentElement.classList.remove('av-comments-open');if(!$('#avReelViewer')?.classList.contains('open'))document.documentElement.classList.remove('modal-open');commentsHistoryPushed=false;const v=viewerVideo();if(commentsOpenedFromViewer&&v?.dataset.resumeAfterComments==='1'){delete v.dataset.resumeAfterComments;v.muted=!soundEnabled;v.play().catch(()=>{})}commentsOpenedFromViewer=false};
  const requestClose=()=>{if(commentsHistoryPushed)history.back();else finishClose()};
  modal.querySelector('[data-close]').onclick=requestClose;modal.onclick=e=>{if(e.target===modal)requestClose()};
  const input=modal.querySelector('input');
@@ -471,13 +503,62 @@ async function openPostComments(postId){
 }
 
 function openViewer(index){activeModalIndex=Math.max(0,Math.min(posts.length-1,index));pauseAll();let modal=$('#avReelViewer');if(!modal){modal=document.createElement('div');modal.id='avReelViewer';modal.className='av-reel-viewer';document.body.append(modal);modal.addEventListener('click',viewerClick);bindReelSwipe(modal);bindMediaTaps(modal,true);modal.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>30){e.preventDefault();showViewer(activeModalIndex+(e.deltaY>0?1:-1),e.deltaY>0?'next':'prev')}},{passive:false})}if(!viewerHistoryPushed){history.pushState({avReelViewer:true},'');viewerHistoryPushed=true}showViewer(activeModalIndex)}
-function buildReelStage(index){
- if(index<0||index>=posts.length)return null;const p=posts[index],u=users[p.user_id]||{},m=mediaFor(p).find(x=>x.video);if(!m)return null;const liked=myLikes.has(p.id),isFollow=following.has(p.user_id),cc=commentsCount.get(p.id)||0,parsed=postText(p),cap=parsed.text,hasTags=parsed.tags.length>0,expandable=cap.length>90||hasTags;const template=document.createElement('template');template.innerHTML=`<div class="av-reel-stage"><button class="av-reel-close" data-view-close aria-label="Bağla">×</button><button class="av-reel-download" data-view-download aria-label="Videonu yüklə" title="Yüklə"><i class="fa-solid fa-download"></i></button><div class="av-reel-media"><video src="${esc(m.url)}" playsinline webkit-playsinline preload="metadata" loop disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video><span class="av-reel-progress"><i></i></span><button class="av-reel-sound" type="button" aria-label="Səs"><i class="fa-solid ${soundEnabled?'fa-volume-high':'fa-volume-xmark'}"></i></button><span class="av-reel-play-state" aria-hidden="true"><i class="fa-solid fa-play"></i></span></div><div class="av-reel-overlay"><div class="av-reel-user">${author(u,p.user_id)}${p.user_id!==me?.id?`<button data-post-follow="${p.user_id}" class="av-reel-follow ${isFollow?'active':''}"><i class="fa-solid ${isFollow?'fa-user-check':'fa-user-plus'}"></i><span>${isFollow?'Takip edilir':'Takip et'}</span></button>`:''}</div>${(cap||hasTags)?`<div class="av-reel-caption${expandable?' is-collapsible':''}">${cap?`<span>${avLinks(cap,p.av_refs)}</span>`:''}${expandable?'<button aria-expanded="false" data-caption-more type="button">'+captionLabel()+'</button>':''}</div>`:''}${hashtagHtml(parsed.tags)}</div><div class="av-reel-actions"><button data-post-like class="${liked?'active':''}"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><b>${likes.get(p.id)||0}</b></button><button data-post-comments><i class="fa-regular fa-comment"></i><b>${cc}</b></button><button data-post-share><i class="fa-solid fa-share-nodes"></i><b>${sharesCount.get(p.id)||0}</b></button><button data-post-save class="${saved.has(p.id)?'active':''}"><i class="fa-${saved.has(p.id)?'solid':'regular'} fa-bookmark"></i><b>${savesCount.get(p.id)||0}</b></button></div></div>`;const stage=template.content.firstElementChild;
+function buildReelStage(index,withoutVideo=false){
+ if(index<0||index>=posts.length)return null;const p=posts[index],u=users[p.user_id]||{},m=mediaFor(p).find(x=>x.video);if(!m)return null;const liked=myLikes.has(p.id),isFollow=following.has(p.user_id),cc=commentsCount.get(p.id)||0,parsed=postText(p),cap=parsed.text,hasTags=parsed.tags.length>0,expandable=cap.length>90||hasTags;const template=document.createElement('template');template.innerHTML=`<div class="av-reel-stage"><button class="av-reel-close" data-view-close aria-label="Bağla">×</button><button class="av-reel-download" data-view-download aria-label="Videonu yüklə" title="Yüklə"><i class="fa-solid fa-download"></i></button><div class="av-reel-media">${withoutVideo?'':`<video src="${esc(m.url)}" playsinline webkit-playsinline preload="metadata" loop disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video>`}<span class="av-reel-progress"><i></i></span><button class="av-reel-sound" type="button" aria-label="Səs"><i class="fa-solid ${soundEnabled?'fa-volume-high':'fa-volume-xmark'}"></i></button><span class="av-reel-play-state" aria-hidden="true"><i class="fa-solid fa-play"></i></span></div><div class="av-reel-overlay"><div class="av-reel-user">${author(u,p.user_id)}${p.user_id!==me?.id?`<button data-post-follow="${p.user_id}" class="av-reel-follow ${isFollow?'active':''}"><i class="fa-solid ${isFollow?'fa-user-check':'fa-user-plus'}"></i><span>${isFollow?'Takip edilir':'Takip et'}</span></button>`:''}</div>${(cap||hasTags)?`<div class="av-reel-caption${expandable?' is-collapsible':''}">${cap?`<span>${avLinks(cap,p.av_refs)}</span>`:''}${expandable?'<button aria-expanded="false" data-caption-more type="button">'+captionLabel()+'</button>':''}</div>`:''}${hashtagHtml(parsed.tags)}</div><div class="av-reel-actions"><button data-post-like class="${liked?'active':''}"><i class="fa-${liked?'solid':'regular'} fa-heart"></i><b>${likes.get(p.id)||0}</b></button><button data-post-comments><i class="fa-regular fa-comment"></i><b>${cc}</b></button><button data-post-share><i class="fa-solid fa-share-nodes"></i><b>${sharesCount.get(p.id)||0}</b></button><button data-post-save class="${saved.has(p.id)?'active':''}"><i class="fa-${saved.has(p.id)?'solid':'regular'} fa-bookmark"></i><b>${savesCount.get(p.id)||0}</b></button></div></div>`;const stage=template.content.firstElementChild;
  stage.dataset.reelIndex=index;
  return stage;
 }
 
 const iosReelPlayback=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function viewerVideo(){const modal=$('#avReelViewer');return modal?.querySelector('.av-ios-video-plane video')||modal?.querySelector('.av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video')}
+let iosPlaybackCleanup=null;
+function showIOSViewer(modal,index,direction){
+ const stage=buildReelStage(index,true),media=mediaFor(posts[index]||{}).find(x=>x.video);
+ if(!stage||!media){clearReelDrag(modal);return}
+ const wasOpen=modal.classList.contains('open');
+ clearReelDrag(modal);
+ document.dispatchEvent(new Event('av-grid-suspend'));
+ iosPlaybackCleanup?.();
+ let plane=modal.querySelector('.av-ios-video-plane'),v=plane?.querySelector('video');
+ if(!v){
+  plane=document.createElement('div');plane.className='av-ios-video-plane';
+  v=document.createElement('video');hardenVideo(v);v.loop=true;v.preload='auto';v.muted=true;v.defaultMuted=true;plane.append(v);modal.prepend(plane);
+ }
+ v.pause();delete v.dataset.manualPaused;delete v.dataset.resumeAfterComments;
+ modal.querySelectorAll('.av-reel-stage').forEach(old=>old.remove());
+ modal.classList.add('open','av-ios-reel');document.documentElement.classList.add('modal-open');
+ modal.classList.remove('av-ios-landscape');modal.append(stage);activeModalIndex=index;
+ const status=document.createElement('button');status.type='button';status.className='av-ios-reel-status';status.disabled=true;status.textContent='Video yüklənir…';stage.querySelector('.av-reel-media').append(status);
+ if(wasOpen&&!matchMedia('(prefers-reduced-motion: reduce)').matches)stage.querySelector('.av-reel-overlay')?.animate?.([{opacity:.35,transform:'translateY('+ (direction==='prev'?-30:30)+'px)'},{opacity:1,transform:'translateY(0)'}],{duration:150,easing:'ease-out'});
+ const cleanups=[];let active=true,frameId=null,watchdog=0,retried=false,hasFrame=false,lastFrame=performance.now(),lastTime=0;
+ const on=(el,type,fn)=>{el.addEventListener(type,fn);cleanups.push(()=>el.removeEventListener(type,fn))};
+ const syncIcon=()=>{const i=stage.querySelector('.av-reel-sound i');if(i)i.className='fa-solid '+(v.muted?'fa-volume-xmark':'fa-volume-high')};
+ const attempt=()=>{if(!active||v.dataset.manualPaused==='1')return;v.play().catch(()=>{if(!active)return;if(!v.muted){v.muted=true;syncIcon();v.play().catch(()=>{if(active)showRetry()})}else showRetry()})};
+ const showRetry=()=>{if(!active)return;status.hidden=false;status.disabled=false;status.textContent='Videonu yenidən aç';};
+ const markFrame=()=>{if(!active)return;hasFrame=true;lastFrame=performance.now();status.hidden=true};
+ const monitor=()=>{if(!active)return;markFrame();frameId=v.requestVideoFrameCallback(monitor)};
+ const startMonitor=()=>{if(typeof v.requestVideoFrameCallback==='function'&&frameId==null)frameId=v.requestVideoFrameCallback(monitor);else if(typeof v.requestVideoFrameCallback!=='function'&&v.readyState>=2&&v.videoWidth)markFrame()};
+ const resetSource=()=>{if(!active)return;v.pause();hasFrame=false;lastFrame=performance.now();lastTime=0;status.hidden=false;status.disabled=true;status.textContent='Video yüklənir…';if(frameId!=null){v.cancelVideoFrameCallback?.(frameId);frameId=null}v.src=media.url;v.load();startMonitor();attempt()};
+ on(status,'click',()=>{retried=false;delete v.dataset.manualPaused;resetSource()});
+ on(v,'loadedmetadata',()=>{if(v.videoWidth&&v.videoHeight){const landscape=v.videoWidth>v.videoHeight;modal.classList.toggle('av-ios-landscape',landscape);stage.classList.toggle('av-reel-landscape',landscape)}});
+ on(v,'playing',()=>{startMonitor();stage.querySelector('.av-reel-play-state')?.classList.remove('show')});
+ on(v,'volumechange',syncIcon);
+ on(v,'error',()=>{if(!retried){retried=true;resetSource()}else showRetry()});
+ const progress=stage.querySelector('.av-reel-progress'),fill=progress?.querySelector('i');
+ const paint=()=>{if(fill&&Number.isFinite(v.duration)&&v.duration>0)fill.style.transform='scaleX('+Math.max(0,Math.min(1,v.currentTime/v.duration))+')'};
+ on(v,'timeupdate',()=>{paint();if(typeof v.requestVideoFrameCallback!=='function'&&v.readyState>=2&&v.videoWidth)markFrame()});on(v,'seeking',paint);on(v,'loadedmetadata',paint);bindSeek(v,progress);
+ watchdog=setInterval(()=>{
+  if(!active||document.hidden||v.dataset.manualPaused==='1'||v.dataset.resumeAfterComments==='1')return;
+  const now=performance.now(),advanced=Math.abs(v.currentTime-lastTime)>.1;lastTime=v.currentTime;
+  if((!hasFrame||(!v.paused&&(advanced||v.readyState<3)))&&now-lastFrame>6500){
+   if(!retried){retried=true;resetSource()}else{showRetry();v.pause()}
+  }
+ },1300);
+ iosPlaybackCleanup=()=>{active=false;clearInterval(watchdog);if(frameId!=null)v.cancelVideoFrameCallback?.(frameId);cleanups.forEach(fn=>fn());iosPlaybackCleanup=null};
+ // Mənbə yalnız video DOM-a qoşulduqdan və modal görünəndən sonra verilir.
+ if(!wasOpen)pauseAll(v);v.muted=!soundEnabled;syncIcon();resetSource();
+ if(index>=posts.length-4)loadNextReels?.();
+}
 const activeReelStage = modal => modal.querySelector('.av-reel-stage:not(.av-reel-neighbor):not(.av-reel-outgoing):not(.av-reel-pending)');
 function paintReelPreview(stage,video){
  if(!video||video.readyState<2||!video.videoWidth||!video.videoHeight)return false;
@@ -531,6 +612,8 @@ function preloadAdjacentReels(modal,index){
  }
 }
 function clearReelDrag(modal){
+ modal.querySelectorAll('.av-reel-overlay').forEach(o=>o.style.removeProperty('translate'));
+ modal.querySelector('.av-ios-swipe-frames')?.remove();
  for(const stage of modal.querySelectorAll('.av-reel-dragging')){
   stage.classList.remove('av-reel-dragging');
   stage.style.removeProperty('transform');
@@ -550,7 +633,27 @@ function bindReelSwipe(modal){
   start.vertical=true;
   start.dy=dy;
   event.preventDefault();
-  if(iosReelPlayback)return;
+  if(iosReelPlayback){
+   const overlay=activeReelStage(modal)?.querySelector('.av-reel-overlay');
+   if(overlay)overlay.style.translate='0 '+Math.max(-42,Math.min(42,dy*.22))+'px';
+   const step=dy<0?1:-1,next=activeModalIndex+step;
+   const thumb=$('#socialFeed')?.querySelector(`[data-reel-index="${next}"] .av-ios-grid-frame`),video=viewerVideo();
+   let frames=modal.querySelector('.av-ios-swipe-frames');
+   if(frames&&Number(frames.dataset.step)!==step){frames.remove();frames=null}
+   if(!frames&&thumb&&video?.readyState>=2&&video.videoWidth){
+    try{
+     frames=document.createElement('div');frames.className='av-ios-swipe-frames';frames.dataset.step=step;
+     const current=document.createElement('canvas'),incoming=document.createElement('canvas');
+     const scale=Math.min(1,480/Math.max(video.videoWidth,video.videoHeight));
+     current.width=Math.round(video.videoWidth*scale);current.height=Math.round(video.videoHeight*scale);
+     current.getContext('2d').drawImage(video,0,0,current.width,current.height);
+     incoming.width=thumb.width;incoming.height=thumb.height;incoming.getContext('2d').drawImage(thumb,0,0);
+     current.className='av-ios-swipe-current';incoming.className='av-ios-swipe-incoming';frames.append(current,incoming);modal.append(frames);
+    }catch{frames?.remove();frames=null}
+   }
+   if(frames){const height=frames.clientHeight,offset=Math.max(-height,Math.min(height,dy));frames.firstElementChild.style.transform='translateY('+offset+'px)';frames.lastElementChild.style.transform='translateY('+(offset+step*height)+'px)'}
+   return;
+  }
   const active=activeReelStage(modal);
   const neighbor=modal.querySelector(`.av-reel-neighbor[data-reel-index="${activeModalIndex+(dy<0?1:-1)}"]`);
   if(!active||!neighbor){clearReelDrag(modal);return}
@@ -589,27 +692,13 @@ async function showViewer(index,direction='next'){
   });
   return;
  }
+ if(iosReelPlayback){if(index<0||index>=posts.length){clearReelDrag(modal);return}showIOSViewer(modal,index,direction);return}
  const stage=modal.querySelector(`.av-reel-neighbor[data-reel-index="${index}"]`)||buildReelStage(index);
  if(!stage){clearReelDrag(modal);return}
  const previous=activeReelStage(modal);
  const v=stage.querySelector('video');
  hardenVideo(v);
- if(iosReelPlayback){
-  modal.classList.add('av-ios-reel');
-  // Safari-də arxa plandakı grid dekoderlərini burax.
-  document.querySelectorAll('.av-reel-tile video[src]').forEach(tile=>{
-   tile.dataset.iosReelSrc=tile.getAttribute('src');tile.pause();tile.removeAttribute('src');tile.load();
-  });
-  for(const old of modal.querySelectorAll('.av-reel-stage')){
-   if(old===stage)continue;const oldVideo=old.querySelector('video');
-   if(oldVideo){oldVideo.pause();oldVideo.removeAttribute('src');oldVideo.load()}
-   old.remove();
-  }
-  stage.classList.remove('av-reel-neighbor','av-reel-pending','av-reel-dragging');
-  stage.style.removeProperty('transform');stage.inert=false;stage.querySelector('.av-reel-preview-frame')?.remove();
-  if(!stage.isConnected)modal.append(stage);
-  v.preload='auto';v.playsInline=true;
- }else if(previous){
+ if(previous){
   const token=String(performance.now());
   modal.dataset.reelTransition=token;
   const fromIncoming=stage.style.transform;
@@ -653,25 +742,10 @@ async function showViewer(index,direction='next'){
  modal.classList.add('open');
  document.documentElement.classList.add('modal-open');
  pauseAll(v);revealReelPlayback(stage,v);v.muted=!soundEnabled;const reelStage=stage;const syncReelAspect=()=>{const w=Number(v?.videoWidth||0),h=Number(v?.videoHeight||0);if(reelStage&&w&&h)reelStage.classList.toggle('av-reel-landscape',w>h)};if(v?.readyState>=1)syncReelAspect();else v?.addEventListener('loadedmetadata',syncReelAspect,{once:true});const viewerProgress=stage.querySelector('.av-reel-progress');bindSeek(v,viewerProgress);bindSmoothProgress(v,viewerProgress);v.addEventListener('play',()=>{delete v.dataset.manualPaused;stage.querySelector('.av-reel-play-state')?.classList.remove('show')});v.addEventListener('pause',()=>{const state=stage.querySelector('.av-reel-play-state');if(v.dataset.manualPaused==='1')state?.classList.add('show');else state?.classList.remove('show')});v.addEventListener('ended',()=>{v.currentTime=0;v.play().catch(()=>{})});// iOS can reject an audible play() after a swipe. Retry muted and once media is ready.
- if(iosReelPlayback){
-   let pending=false;
-   const attempt=()=>{
-     if(!v.isConnected||modal.querySelector('.av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video')!==v||v.dataset.manualPaused==='1'||document.hidden)return;
-     if(!v.paused)return;
-     const result=v.play();
-     if(result&&typeof result.catch==='function')result.catch(()=>{
-       if(!v.isConnected||modal.querySelector('.av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video')!==v||v.dataset.manualPaused==='1')return;
-       if(!v.muted){v.muted=true;const icon=stage.querySelector('.av-reel-sound i');if(icon)icon.className='fa-solid fa-volume-xmark';v.play().catch(()=>{})}
-     });
-   };
-   const whenReady=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;attempt()})};
-   v.addEventListener('loadeddata',whenReady,{once:true});
-   v.addEventListener('canplay',whenReady,{once:true});
-   attempt();
- }else v.play().catch(()=>{stage.querySelector('.av-reel-play-state')?.classList.remove('show')})}
-function toggleViewerPlayback(){const v=$('#avReelViewer .av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video'),state=$('#avReelViewer .av-reel-play-state');if(!v)return;if(v.paused){delete v.dataset.manualPaused;state?.classList.remove('show');v.muted=!soundEnabled;v.play().catch(()=>{})}else{v.dataset.manualPaused='1';v.pause();state?.classList.add('show')}}
-function closeViewer(fromHistory=false){const modal=$('#avReelViewer');if(!modal?.classList.contains('open'))return;pauseAll();delete modal.dataset.reelTransition;modal.classList.remove('open');if(iosReelPlayback)modal.querySelectorAll('video').forEach(v=>{v.removeAttribute('src');v.load()});modal.innerHTML='';if(iosReelPlayback)document.querySelectorAll('.av-reel-tile video[data-ios-reel-src]').forEach(tile=>{tile.preload='none';tile.src=tile.dataset.iosReelSrc;delete tile.dataset.iosReelSrc});document.dispatchEvent(new Event('av-grid-resume'));document.documentElement.classList.remove('modal-open');if(!fromHistory&&viewerHistoryPushed){viewerHistoryPushed=false;history.back()}else viewerHistoryPushed=false}
-async function viewerClick(e){const p=posts[activeModalIndex];if(!p)return;if(e.target.closest('[data-view-close]')){closeViewer();return}if(e.target.closest('[data-view-download]')){e.preventDefault();e.stopPropagation();await downloadMedia(p,'reel');return}if(e.target.closest('.av-reel-sound')){setSound(!soundEnabled);return}const hash=e.target.closest('[data-hashtag]');if(hash){location.href=hashtagHref(hash.dataset.hashtag);return}if(e.target.closest('.avRef'))return;const more=e.target.closest('.av-reel-caption')?.querySelector('[data-caption-more]');if(more){const cap=more.closest('.av-reel-caption');cap.classList.toggle('expanded');const open=cap.classList.contains('expanded');more.setAttribute('aria-expanded',String(open));more.textContent=captionLabel(open);return}const like=e.target.closest('[data-post-like]');if(like){await toggleLike(p.id,like);return}const follow=e.target.closest('[data-post-follow]');if(follow){await toggleFollow(follow.dataset.postFollow);return}const save=e.target.closest('[data-post-save]');if(save){await toggleSave(p.id,save);return}if(e.target.closest('[data-post-share]')){await sharePost(p);const n=e.target.closest('[data-post-share]').querySelector('b');if(n)n.textContent=sharesCount.get(p.id)||0;return}if(e.target.closest('[data-post-comments]'))return openPostComments(p.id)}
+ v.play().catch(()=>{stage.querySelector('.av-reel-play-state')?.classList.remove('show')})}
+function toggleViewerPlayback(){const v=viewerVideo(),state=$('#avReelViewer .av-reel-play-state');if(!v)return;if(v.paused){delete v.dataset.manualPaused;state?.classList.remove('show');v.muted=!soundEnabled;v.play().catch(()=>{})}else{v.dataset.manualPaused='1';v.pause();state?.classList.add('show')}}
+function closeViewer(fromHistory=false){const modal=$('#avReelViewer');if(!modal?.classList.contains('open'))return;pauseAll();delete modal.dataset.reelTransition;modal.classList.remove('open');iosPlaybackCleanup?.();if(iosReelPlayback)modal.querySelectorAll('video').forEach(v=>{v.removeAttribute('src');v.load()});modal.innerHTML='';document.dispatchEvent(new Event('av-grid-resume'));document.documentElement.classList.remove('modal-open');if(!fromHistory&&viewerHistoryPushed){viewerHistoryPushed=false;history.back()}else viewerHistoryPushed=false}
+async function viewerClick(e){const p=posts[activeModalIndex];if(!p)return;if(e.target.closest('[data-view-close]')){closeViewer();return}if(e.target.closest('[data-view-download]')){e.preventDefault();e.stopPropagation();await downloadMedia(p,'reel');return}if(e.target.closest('.av-reel-sound')){const video=viewerVideo();setSound(video?video.muted:!soundEnabled);if(video?.paused&&video.dataset.manualPaused!=='1')video.play().catch(()=>{});return}const hash=e.target.closest('[data-hashtag]');if(hash){location.href=hashtagHref(hash.dataset.hashtag);return}if(e.target.closest('.avRef'))return;const more=e.target.closest('.av-reel-caption')?.querySelector('[data-caption-more]');if(more){const cap=more.closest('.av-reel-caption');cap.classList.toggle('expanded');const open=cap.classList.contains('expanded');more.setAttribute('aria-expanded',String(open));more.textContent=captionLabel(open);return}const like=e.target.closest('[data-post-like]');if(like){await toggleLike(p.id,like);return}const follow=e.target.closest('[data-post-follow]');if(follow){await toggleFollow(follow.dataset.postFollow);return}const save=e.target.closest('[data-post-save]');if(save){await toggleSave(p.id,save);return}if(e.target.closest('[data-post-share]')){await sharePost(p);const n=e.target.closest('[data-post-share]').querySelector('b');if(n)n.textContent=sharesCount.get(p.id)||0;return}if(e.target.closest('[data-post-comments]'))return openPostComments(p.id)}
 
 function postNotice(message,type='info',scope=''){
  let box=$('#avPostNotice');if(!box){box=document.createElement('div');box.id='avPostNotice';box.className='av-post-notice';document.body.append(box)}
@@ -680,8 +754,8 @@ function postNotice(message,type='info',scope=''){
 async function prepareCompatibleImage(file){
  return window.avtoDb.prepareImage(file,{maxWidth:1920,maxHeight:1920,quality:.90,maxBytes:4000000,progressTitle:'Şəkil hazırlanır...'});
 }
-async function transcodeVideo(file,status){
- return window.avtoDb.transcodeVideo(file,{maxWidth:1280,maxHeight:1280,progressTitle:'Video hazırlanır...',onProgress:p=>{if(status)status.textContent=`Video çevrilir... ${Math.round(p)}%`}});
+async function transcodeVideo(file,status,reel=false){
+ return window.avtoDb.transcodeVideo(file,{maxWidth:1280,maxHeight:1280,forceCompatible:reel,progressTitle:'Video hazırlanır...',onProgress:p=>{if(status)status.textContent=`Video çevrilir... ${Math.round(p)}%`}});
 }
 
 // Keep object URLs alive while a file is selected; release them on removal,
@@ -718,10 +792,10 @@ function configureComposer(){
  let selectionVersion=0;
  const form=$('#postForm'),input=$('#postMedia');if(!form||!input)return;configureHashtags();const radios=$$('input[name="post_kind"]',form),label=$('#postMediaLabel'),note=$('#postMediaNote'),picker=$('.av-file-picker span',form);
  const sync=()=>{selectionVersion++;const reel=form.querySelector('input[name="post_kind"]:checked')?.value==='reel';input.accept=reel?'video/*':'image/*,video/*';input.multiple=!reel;if(label)label.textContent=reel?'Video (1 fayl)':'Foto / video (maksimum 5 fayl)';if(picker)picker.textContent=reel?'Video əlavə et':'Foto / video əlavə et';if(note)note.textContent=reel?'Reels yalnız video qəbul edir. MOV/HEVC videolar uyğun MP4 formatına avtomatik çevrilir. Video limiti 50 MB-dır.':'Lentdə maksimum 5 foto/video paylaşa bilərsiniz. HEIC/HEIF şəkillər avtomatik WebP formatına çevrilir.';composerFiles=[];syncComposerInput();renderComposerPreview()};
- radios.forEach(r=>r.addEventListener('change',sync));input.addEventListener('change',async()=>{const reel=form.querySelector('input[name="post_kind"]:checked')?.value==='reel',incoming=[...(input.files||[])],selection=++selectionVersion;if(!incoming.length)return;const status=$('#postStatus');try{if(reel){if(!window.avtoDb.isVideoFile(incoming[0])){postNotice('Reels üçün video faylı seçin.','error');input.value='';return}if(incoming[0].size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');{const f=await transcodeVideo(incoming[0],status);if(f.size>50*1024*1024)throw new Error('Hazırlanmış video 50 MB limitini keçir.');if(selection!==selectionVersion)return;Object.defineProperty(f,'__avNormalized',{value:true,enumerable:false});composerFiles=[f]}}else{const before=composerFiles.length;for(let f of incoming){if(selection!==selectionVersion)return;if(composerFiles.length>=5)break;if(window.avtoDb.isVideoFile(f)){if(f.size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');if(status)status.textContent='Video hazırlanır...';f=await transcodeVideo(f,status);if(f.size>50*1024*1024)throw new Error('Hazırlanmış video 50 MB limitini keçir.');Object.defineProperty(f,'__avNormalized',{value:true,enumerable:false})}else{if(status)status.textContent='Şəkil hazırlanır...';f=await prepareCompatibleImage(f);Object.defineProperty(f,'__avNormalized',{value:true,enumerable:false})}if(selection!==selectionVersion)return;composerFiles.push(f)}if(before+incoming.length>5)postNotice('Lent üçün maksimum 5 media seçilə bilər.','info')}if(selection!==selectionVersion)return;syncComposerInput();renderComposerPreview();if(status)status.textContent=''}catch(err){window.avtoDb.mediaProgressHide();postNotice(err.message,'error');if(status){status.textContent=err.message;status.className='form-status error'}}});sync()
+ radios.forEach(r=>r.addEventListener('change',sync));input.addEventListener('change',async()=>{const reel=form.querySelector('input[name="post_kind"]:checked')?.value==='reel',incoming=[...(input.files||[])],selection=++selectionVersion;if(!incoming.length)return;const status=$('#postStatus');try{if(reel){if(!window.avtoDb.isVideoFile(incoming[0])){postNotice('Reels üçün video faylı seçin.','error');input.value='';return}if(incoming[0].size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');{const f=await transcodeVideo(incoming[0],status,true);if(f.size>50*1024*1024)throw new Error('Hazırlanmış video 50 MB limitini keçir.');if(selection!==selectionVersion)return;Object.defineProperty(f,'__avNormalized',{value:true,enumerable:false});composerFiles=[f]}}else{const before=composerFiles.length;for(let f of incoming){if(selection!==selectionVersion)return;if(composerFiles.length>=5)break;if(window.avtoDb.isVideoFile(f)){if(f.size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');if(status)status.textContent='Video hazırlanır...';f=await transcodeVideo(f,status);if(f.size>50*1024*1024)throw new Error('Hazırlanmış video 50 MB limitini keçir.');Object.defineProperty(f,'__avNormalized',{value:true,enumerable:false})}else{if(status)status.textContent='Şəkil hazırlanır...';f=await prepareCompatibleImage(f);Object.defineProperty(f,'__avNormalized',{value:true,enumerable:false})}if(selection!==selectionVersion)return;composerFiles.push(f)}if(before+incoming.length>5)postNotice('Lent üçün maksimum 5 media seçilə bilər.','info')}if(selection!==selectionVersion)return;syncComposerInput();renderComposerPreview();if(status)status.textContent=''}catch(err){window.avtoDb.mediaProgressHide();postNotice(err.message,'error');if(status){status.textContent=err.message;status.className='form-status error'}}});sync()
 }
 async function create(){
- const form=$('#postForm');if(!form)return;configureComposer();avSuggest(form);const authUser=await window.avtoDb.requireAuth();if(!authUser)return;form.onsubmit=async e=>{e.preventDefault();const fd=new FormData(form),files=[...composerFiles],kind=String(fd.get('post_kind')||'feed'),reel=kind==='reel',caption=String(fd.get('caption')||'').trim(),tags=composerTags();if(!caption){postNotice('Mətn sahəsini boş saxlamaq olmaz.','error');form.querySelector('[name="caption"]')?.focus();return}if(!tags.length){postNotice('Ən azı 1 heşteq əlavə edin.','error');$('#postHashtags')?.focus();return}if(reel&&files.length!==1){postNotice('Reels üçün 1 video seçin.','error');return}if(!reel&&files.length>5){postNotice('Lent üçün maksimum 5 media seçilə bilər.','error');return}if(reel&&files.some(f=>!f.type.startsWith('video/'))){postNotice('Reels yalnız video qəbul edir.','error');return}if(!files.length){postNotice('Ən azı bir foto və ya video seçin.','error');return}const urls=[],types=[],paths=[],status=$('#postStatus');if(window.avtoDb.mediaBusy())return;const finish=window.avtoDb.beginMediaOperation();let savedToDb=false;status.textContent='Media hazırlanır...';status.className='form-status';try{for(let f of files){if(f.type.startsWith('image/')){if(!f.__avNormalized)f=await prepareCompatibleImage(f)}else if(window.avtoDb.isVideoFile(f)){if(f.size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');if(!f.__avNormalized)f=await transcodeVideo(f,status);if(f.size>50*1024*1024)throw new Error('Çevrilmiş video 50 MB limitini keçir.')}window.avtoDb.mediaProgress('Yüklənir...',97,'Media VelozaGo-ya əlavə olunur...');const up=await window.avtoDb.upload('social-media',authUser.id,f,reel?'reels':'posts');urls.push(up.url);types.push(f.type);paths.push(up.path)}window.avtoDb.mediaProgressHide();const plainCaption=caption.replace(/(^|\s)#[\p{L}\p{N}_-]{2,48}(?=\s|$|[.,!?;:])/gu,'$1').replace(/\s{3,}/g,' ').trim(),storedCaption=[plainCaption,tags.map(t=>'#'+t).join(' ')].filter(Boolean).join('\n\n');const {data:created,error}=await sb.from('posts').insert({user_id:authUser.id,caption:storedCaption,av_refs:avRefs(form,storedCaption),media_urls:urls,media_types:types,is_reel:reel}).select('id').single();if(error)throw error;savedToDb=true;for(const mediaUrl of urls){try{await window.avtoDb.linkR2Media(mediaUrl,reel?'reel':'post',created.id)}catch(linkError){console.warn('[AvtoVIP media link] post persisted, reconciliation needed',linkError)}}postNotice('Paylaşım uğurla yaradıldı.','success');setTimeout(()=>location.replace(reel?'reels.html':'lent.html'),450)}catch(err){window.avtoDb.mediaProgressHide();if(!savedToDb&&paths.length)await window.avtoDb.removePaths?.('social-media',paths).catch(()=>{});status.textContent=err.message;status.className='form-status error';postNotice(err.message,'error')}finally{finish()}}
+ const form=$('#postForm');if(!form)return;configureComposer();avSuggest(form);const authUser=await window.avtoDb.requireAuth();if(!authUser)return;form.onsubmit=async e=>{e.preventDefault();const fd=new FormData(form),files=[...composerFiles],kind=String(fd.get('post_kind')||'feed'),reel=kind==='reel',caption=String(fd.get('caption')||'').trim(),tags=composerTags();if(!caption){postNotice('Mətn sahəsini boş saxlamaq olmaz.','error');form.querySelector('[name="caption"]')?.focus();return}if(!tags.length){postNotice('Ən azı 1 heşteq əlavə edin.','error');$('#postHashtags')?.focus();return}if(reel&&files.length!==1){postNotice('Reels üçün 1 video seçin.','error');return}if(!reel&&files.length>5){postNotice('Lent üçün maksimum 5 media seçilə bilər.','error');return}if(reel&&files.some(f=>!f.type.startsWith('video/'))){postNotice('Reels yalnız video qəbul edir.','error');return}if(!files.length){postNotice('Ən azı bir foto və ya video seçin.','error');return}const urls=[],types=[],paths=[],status=$('#postStatus');if(window.avtoDb.mediaBusy())return;const finish=window.avtoDb.beginMediaOperation();let savedToDb=false;status.textContent='Media hazırlanır...';status.className='form-status';try{for(let f of files){if(f.type.startsWith('image/')){if(!f.__avNormalized)f=await prepareCompatibleImage(f)}else if(window.avtoDb.isVideoFile(f)){if(f.size>50*1024*1024)throw new Error('Video maksimum 50 MB ola bilər.');if(!f.__avNormalized)f=await transcodeVideo(f,status,reel);if(f.size>50*1024*1024)throw new Error('Çevrilmiş video 50 MB limitini keçir.')}window.avtoDb.mediaProgress('Yüklənir...',97,'Media VelozaGo-ya əlavə olunur...');const up=await window.avtoDb.upload('social-media',authUser.id,f,reel?'reels':'posts');urls.push(up.url);types.push(f.type);paths.push(up.path)}window.avtoDb.mediaProgressHide();const plainCaption=caption.replace(/(^|\s)#[\p{L}\p{N}_-]{2,48}(?=\s|$|[.,!?;:])/gu,'$1').replace(/\s{3,}/g,' ').trim(),storedCaption=[plainCaption,tags.map(t=>'#'+t).join(' ')].filter(Boolean).join('\n\n');const {data:created,error}=await sb.from('posts').insert({user_id:authUser.id,caption:storedCaption,av_refs:avRefs(form,storedCaption),media_urls:urls,media_types:types,is_reel:reel}).select('id').single();if(error)throw error;savedToDb=true;for(const mediaUrl of urls){try{await window.avtoDb.linkR2Media(mediaUrl,reel?'reel':'post',created.id)}catch(linkError){console.warn('[AvtoVIP media link] post persisted, reconciliation needed',linkError)}}postNotice('Paylaşım uğurla yaradıldı.','success');setTimeout(()=>location.replace(reel?'reels.html':'lent.html'),450)}catch(err){window.avtoDb.mediaProgressHide();if(!savedToDb&&paths.length)await window.avtoDb.removePaths?.('social-media',paths).catch(()=>{});status.textContent=err.message;status.className='form-status error';postNotice(err.message,'error')}finally{finish()}}
 }
 
 addEventListener('popstate',()=>{const cm=$('#avPostComments');if(cm){cm.__finishClose?.();return}if($('#avReelViewer')?.classList.contains('open')){viewerHistoryPushed=false;closeViewer(true)}});

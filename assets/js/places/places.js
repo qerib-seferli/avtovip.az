@@ -24,14 +24,28 @@ async function refreshSocialStats(p=destination?.place){if(!p||p.vgDirectory||!s
 function isOpen(p){if(p.hours_mode==='24_7')return true;if(!p.open_time||!p.close_time)return null;const d=new Date(),cur=d.getHours()*60+d.getMinutes(),[oh,om]=p.open_time.split(':').map(Number),[ch,cm]=p.close_time.split(':').map(Number),a=oh*60+om,b=ch*60+cm;return b<a?(cur>=a||cur<b):(cur>=a&&cur<b)}
 function openMarkup(p){if(p.vgRegional)return 'OurAirports · '+VG.t('Kataloq');if(p.vgOSM)return 'OpenStreetMap · '+VG.t('Kataloq');if(p.vgDirectory)return ({az:'Kataloq',en:'Directory',tr:'Rehber',ru:'Справочник',ka:'კატალოგი'})[document.documentElement.lang]||VG.t('Kataloq');const o=isOpen(p);return o===true?'<span class="place-open">Açıq</span>':o===false?'<span class="place-closed">Bağlı</span>':'<span>İş saatı yoxdur</span>'}
 const emojis={auto:'🚘',food:'🍽️',shopping:'🛍️',health:'🏥',beauty:'💇',hotel:'🏨',travel:'🏛️',entertainment:'🎟️',sport:'🏋️',education:'🎓',finance:'🏦',government:'🏢',professional:'💼',tech:'💻',realestate:'🏠',construction:'🏗️',agri:'🌾',logistics:'🚚',energy:'⚡',religion:'🕌',nature:'🌳',other:'📍'};
-function markerEl(p){const el=document.createElement('div');el.className='place-marker '+(p.vgDirectory?'directory':isOpen(p)===false?'closed':'open');const cat=(window.AV_PLACE_CATEGORIES||[]).find(x=>x[0]===p.category_key);el.innerHTML=`<span class="pm-logo">${p.logo_url?`<img src="${esc(p.logo_url)}" alt="">`:`<i class="fa-solid ${cat?.[2]||'fa-location-dot'}"></i>`}</span>${p.is_verified?'<span class="pm-verified"><i class="fa-solid fa-check"></i></span>':''}`;el.onclick=e=>{e.stopPropagation();selectPlace(p)};return el}
+function markerEl(p){const el=document.createElement('div');el.className='place-marker '+(p.vgDirectory?'directory':isOpen(p)===false?'closed':'open');el.title=p.name;el.innerHTML=`<span class="pm-logo">${p.logo_url?`<img src="${esc(p.logo_url)}" alt="">`:`<i class="fa-solid ${pinIcon(p)}"></i>`}</span>${p.is_verified?'<span class="pm-verified"><i class="fa-solid fa-check"></i></span>':''}`;el.onclick=e=>{e.stopPropagation();selectPlace(p)};return el}
 // MapLibre owns the outer element's transform; visual pin CSS stays on the inner element.
 function markerHost(pin){const host=document.createElement('div');host.className='av-map-marker-host';host.style.width='0';host.style.height='0';host.style.position='relative';pin.style.position='absolute';pin.style.left='50%';pin.style.bottom='0';pin.style.margin='0';pin.style.translate='-50% 0';host.appendChild(pin);return host}
-function renderMarkers(){markers.forEach(m=>m.marker.remove());markers=[];for(const p of places){if(p.vgOSM&&!map.getBounds().contains([+p.longitude,+p.latitude]))continue;if(activeCategory&&p.category_key!==activeCategory)continue;if(!Number.isFinite(+p.longitude)||!Number.isFinite(+p.latitude))continue;markers.push({cat:p.category_key,marker:new maplibregl.Marker({element:markerHost(markerEl(p)),anchor:'bottom',offset:[0,0],pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat([+p.longitude,+p.latitude]).addTo(map)})}}
+function renderMarkers(){
+ if(!map)return;
+ const view=map.getBounds(),center=map.getCenter(),origin=userPos&&view.contains([userPos.lng,userPos.lat])?userPos:{lat:center.lat,lng:center.lng};
+ const rows=places.filter(p=>Number.isFinite(+p.longitude)&&Number.isFinite(+p.latitude)&&(!activeCategory||p.category_key===activeCategory)&&view.contains([+p.longitude,+p.latitude]));
+ const limit=map.getZoom()<9?180:map.getZoom()<12?260:440;
+ const own=rows.filter(p=>!p.vgOSM);
+ let external=balancedPlaces(rows.filter(p=>p.vgOSM),origin,OSM_LIMIT);
+ if(map.getZoom()<10){const cells=new Set();external=external.filter(p=>{const pos=map.project([+p.longitude,+p.latitude]),id=Math.floor(pos.x/30)+':'+Math.floor(pos.y/30);if(cells.has(id))return false;cells.add(id);return true})}
+ external=external.slice(0,Math.max(0,limit-own.length));
+ const next=[...own,...external],wanted=new Set(next.map(p=>p.id));
+ for(const m of markers)if(!wanted.has(m.id))m.marker.remove();
+ markers=markers.filter(m=>wanted.has(m.id));
+ const present=new Set(markers.map(m=>m.id));
+ for(const p of next){if(present.has(p.id))continue;markers.push({id:p.id,cat:p.category_key,marker:new maplibregl.Marker({element:markerHost(markerEl(p)),anchor:'bottom',offset:[0,0],pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat([+p.longitude,+p.latitude]).addTo(map)})}
+}
 function updateUserMarker(){if(!map||!userPos)return;if(!userMarker){const el=document.createElement('div');el.className='user-place-marker';el.innerHTML=`<span class="up-photo"><img src="${esc(profile?.avatar_url||'assets/img/brand/icon-192.png')}" alt=""></span>`;userMarker=new maplibregl.Marker({element:markerHost(el),anchor:'bottom',offset:[0,0],pitchAlignment:'viewport',rotationAlignment:'viewport'}).setLngLat([userPos.lng,userPos.lat]).addTo(map)}else userMarker.setLngLat([userPos.lng,userPos.lat])}
 async function roadDistances(arr){if(!userPos||!arr.length)return;const missing=arr.filter(p=>!roadDistanceCache.has(p.id)&&Number.isFinite(+p.latitude)&&Number.isFinite(+p.longitude)).slice(0,40);if(!missing.length)return;const seq=++distanceRequestSeq;try{const payload={sources:[{lat:userPos.lat,lon:userPos.lng}],targets:missing.map(p=>({lat:+p.latitude,lon:+p.longitude})),costing:'auto',units:'kilometers'};const r=await fetch('https://valhalla1.openstreetmap.de/sources_to_targets?json='+encodeURIComponent(JSON.stringify(payload)),{headers:{'X-Client-Id':'avtovip.az'}});if(!r.ok)throw Error();const j=await r.json(),row=j.sources_to_targets?.[0]||[];missing.forEach((p,i)=>{const d=Number(row[i]?.distance);if(Number.isFinite(d))roadDistanceCache.set(p.id,d)});if(seq===distanceRequestSeq)renderList(false)}catch{}}
 function listSource(){const q=activeSearch.trim().toLowerCase(),source=activeCategory?places.filter(p=>p.category_key===activeCategory):places;const view=map?.getBounds();const visible=!q&&view?source.filter(p=>Number.isFinite(+p.latitude)&&Number.isFinite(+p.longitude)&&view.contains([+p.longitude,+p.latitude])):source;return q?source.filter(p=>`${p.name} ${p.category_key||''} ${p.subcategory||''} ${categoryName(p)} ${subName(p)} ${p.city||''} ${p.address||''}`.toLowerCase().includes(q)):visible}
-function renderList(fetchRoad=true){const root=$('#placesList');let arr=listSource().map(p=>({...p,_d:roadDistanceCache.has(p.id)?roadDistanceCache.get(p.id):(userPos?hav(userPos,{lat:+p.latitude,lng:+p.longitude}):null)})).sort((a,b)=>(a._d??1e9)-(b._d??1e9));root.innerHTML=arr.slice(0,40).map(p=>`<div class="place-row" data-place="${p.id}"><img class="place-row-logo" src="${esc(p.logo_url||'assets/img/brand/icon-192.png')}" alt=""><div><strong>${esc(p.name)}</strong><small>${esc(subName(p))} · ${openMarkup(p)}</small></div><span class="place-distance">${p._d!=null?fmtKm(p._d):''}</span></div>`).join('')||'<div class="places-empty">Uyğun məkan tapılmadı.</div>';root.querySelectorAll('[data-place]').forEach(x=>x.onclick=()=>selectPlace(places.find(p=>p.id===x.dataset.place)));if(fetchRoad&&userPos&&map?.getBounds().contains([userPos.lng,userPos.lat]))roadDistances(arr.filter(p=>!p.vgOSM))}
+function renderList(fetchRoad=true){const root=$('#placesList');let arr=listSource().map(p=>({...p,_d:roadDistanceCache.has(p.id)?roadDistanceCache.get(p.id):(userPos?hav(userPos,{lat:+p.latitude,lng:+p.longitude}):null)})).sort((a,b)=>{const view=map?.getBounds(),nearUser=userPos&&view?.contains([userPos.lng,userPos.lat]),origin=nearUser?userPos:map?.getCenter();return nearUser?(a._d??1e9)-(b._d??1e9):origin?hav(origin,{lat:+a.latitude,lng:+a.longitude})-hav(origin,{lat:+b.latitude,lng:+b.longitude}):(a._d??1e9)-(b._d??1e9)});root.innerHTML=arr.slice(0,40).map(p=>`<div class="place-row" data-place="${p.id}">${catalogLogo(p,'place-row-logo')}<div><strong>${esc(p.name)}</strong><small>${esc(subName(p))} · ${openMarkup(p)}</small></div><span class="place-distance">${p._d!=null?fmtKm(p._d):''}</span></div>`).join('')||'<div class="places-empty">Uyğun məkan tapılmadı.</div>';root.querySelectorAll('[data-place]').forEach(x=>x.onclick=()=>selectPlace(places.find(p=>p.id===x.dataset.place)));if(fetchRoad&&userPos&&map?.getBounds().contains([userPos.lng,userPos.lat]))roadDistances(arr.filter(p=>!p.vgOSM))}
 const directory=[["BAKU AUTO MALL BABƏK PROSPEKTİ","Bakı",40.390591,49.90007,"https://doldur.pro-tech.az/stansiya/baku-auto-mall-babek-prospekti-4d002f/"],["GƏNCƏ HYUNDAI AVTOSALON","Gəncə",40.703318,46.320787,"https://doldur.pro-tech.az/stansiya/gence-hyundai-avtosalon-9d9d2c/"],["BAKU CITY MTK","Bakı",40.39282,49.85989,"https://doldur.pro-tech.az/stansiya/baku-city-mtk-36df90/"],["SAVALAN TAMSTORE","Bakı",40.504682,49.973438,"https://doldur.pro-tech.az/stansiya/savalan-tamstore-3e919a/"],["Mərkəz Plaza","Sumqayıt",40.58709,49.668673,"https://doldur.pro-tech.az/stansiya/merkez-plaza-a6e5a6/"],["Levent Beach City","Sumqayıt",40.601431,49.676864,"https://doldur.pro-tech.az/stansiya/levent-beach-city-1d0473/"],["Bəyaz Rezidens","Sumqayıt",40.580629,49.692476,"https://doldur.pro-tech.az/stansiya/beyaz-rezidens-b2cbce/"],["EMS Sumqayıt Petrol100","Sumqayıt",40.55832,49.70881,"https://doldur.pro-tech.az/stansiya/touch-ems-sumqayit-petrol100-cae37a/"],["Seki (Marxal)","Şəki",41.243937,47.201461,"https://doldur.pro-tech.az/stansiya/seki-marxal-d4b625/"],["CARSCHARGE ŞƏKİ RAHATMARKET","Şəki",41.20414,47.16755,"https://doldur.pro-tech.az/stansiya/touch-carscharge-seki-rahatmarket-a6d03e/"],["Azpetrol Qəbələ","Qəbələ",40.96511,47.83536,"https://doldur.pro-tech.az/stansiya/azpetrol-qebele-d86fdb/"],["Chenot Gabala","Qəbələ",40.958266,47.892855,"https://doldur.pro-tech.az/stansiya/chenot-gabala-9ca22c/"],["QƏBƏLƏ VƏNDAM JUST COFFEE","Qəbələ",40.928825,47.983421,"https://doldur.pro-tech.az/stansiya/qebele-vendam-just-coffee-6fcf2d/"],["Yeddi Gözəl İstirahət Mərkəzi","Qəbələ",40.952107,47.927338,"https://doldur.pro-tech.az/stansiya/yeddi-gozel-istirahet-merkezi-608e4a/"],["Lankaran Springs","Lənkəran",38.765502,48.758641,"https://doldur.pro-tech.az/stansiya/lankaran-springs-559439/"],["LƏNKƏRAN TALOIL PETROL","Lənkəran",38.727823,48.847163,"https://doldur.pro-tech.az/stansiya/lenkeran-taloil-petrol-baa2b3/"],["CARSCHARGE LƏNKƏRAN DOSAMALL","Lənkəran",38.75314,48.85176,"https://doldur.pro-tech.az/stansiya/touch-carscharge-lenkeran-dosamall-487b0a/"],["Quba Lukoil","Quba",41.363884,48.546225,"https://doldur.pro-tech.az/stansiya/quba-lukoil-aa5c86/"],["Quba H.Əliyev pr., Azpetrol YDM ərazisi","Quba",41.363656,48.548154,"https://doldur.pro-tech.az/stansiya/quba-h-eliyev-pr-azpetrol-ydm-erazisi-0df458/"],["Porsche Baku Center","Bakı",40.407762,49.927231,"https://doldur.pro-tech.az/stansiya/porsche-baku-center-440d43/"],["Toyota Bakı Mərkəzi","Bakı",40.386123,49.867458,"https://yandex.az/maps/10253/baku/house/YEAYfgFnTUAPQFpqfX95d31hZw%3D%3D/",1,"Babək prospekti 1126"],["Volvo Car Azerbaijan","Bakı",40.418044,49.908933,"https://yandex.az/maps/10253/baku/house/YEAYfwdoQEYEQFpqfXhweXxnZw%3D%3D/inside/",2,"Heydər Əliyev prospekti 115"],["Lamborghini Baku","Bakı",40.371572,49.845638,"https://yandex.az/maps/10253/baku/house/YEAYfgNlT0YPQFpqfX92cHlkZg%3D%3D/",2,"Zərifə Əliyeva küçəsi 31"]];
 // Regional ehtiyat: OurAirports açıq kataloqu (mülki hava limanları); baza yazısı deyil.
 const regionalAirports=[
@@ -82,49 +96,35 @@ window.addEventListener('avtovip:language',()=>{
 async function loadPlaces(){const {data,error}=sb?await sb.from('places').select('*').eq('status','active').limit(500):{data:[]};if(error)console.warn(error);platformPlaces=(data||[]).filter(p=>String(p.country_code||'').toUpperCase()!=='AM');mergePlaces();renderMarkers();renderList();if(!$('#placesStatus').classList.contains('vg-osm-status'))$('#placesStatus').textContent='';const q=new URLSearchParams(location.search).get('place');if(q){const p=places.find(x=>x.id===q);if(p)selectPlace(p,false)}await restoreNavigation()}
 
 // Xarici kataloq: məkanlar yalnız xəritənin görünən hissəsi üçün, limit və keş ilə.
-const osmRules={
- auto:['["amenity"~"^(fuel|charging_station|car_rental|car_wash|parking|ferry_terminal)$"]','["shop"~"^(car|car_repair|car_parts|motorcycle|tyres|bicycle)$"]'],
- food:['["amenity"~"^(restaurant|cafe|fast_food|bar|pub|food_court)$"]'],
- shopping:['["shop"~"^(supermarket|mall|department_store|convenience|clothes|florist|furniture|bakery|hardware|marketplace)$"]','["amenity"="marketplace"]'],
- health:['["amenity"~"^(hospital|clinic|doctors|dentist|pharmacy|veterinary)$"]','["healthcare"]'],
- beauty:['["shop"~"^(hairdresser|beauty|cosmetics)$"]'],
- hotel:['["tourism"~"^(hotel|motel|hostel|guest_house|apartment|camp_site)$"]'],
- travel:['["tourism"~"^(attraction|museum|gallery|viewpoint|information|zoo|aquarium|theme_park)$"]','["historic"~"^(castle|monument|memorial|archaeological_site)$"]'],
- entertainment:['["amenity"~"^(cinema|theatre|nightclub|arts_centre|casino)$"]'],
- sport:['["leisure"~"^(fitness_centre|sports_centre|stadium|swimming_pool|golf_course)$"]'],
- education:['["amenity"~"^(school|university|college|kindergarten|library)$"]'],
- finance:['["amenity"~"^(bank|atm|bureau_de_change)$"]'],
- government:['["amenity"~"^(townhall|police|fire_station|courthouse|embassy|post_office)$"]','["office"="government"]'],
- professional:['["office"~"^(lawyer|accountant|consulting|insurance|architect|company)$"]'],
- tech:['["shop"~"^(computer|electronics|mobile_phone)$"]'],
- realestate:['["office"="estate_agent"]'],construction:['["shop"~"^(doityourself|trade|building_materials)$"]','["office"="construction_company"]'],
- agri:['["shop"~"^(agrarian|farm|garden_centre)$"]'],logistics:['["amenity"~"^(bus_station|post_depot)$"]','["railway"="station"]','["aeroway"="aerodrome"]'],
- energy:['["power"~"^(plant|substation)$"]'],religion:['["amenity"="place_of_worship"]'],nature:['["leisure"~"^(park|nature_reserve|garden)$"]'],other:['["amenity"~"^(community_centre|public_bath|drinking_water)$"]']
-};
-function categoryOSM(t){
- const a=t.amenity||'',sh=t.shop||'',tour=t.tourism||'',l=t.leisure||'',o=t.office||'';
- if(/^(fuel|charging_station|car_rental|car_wash|parking|ferry_terminal)$/.test(a)||/^(car|car_repair|car_parts|motorcycle|tyres|bicycle)$/.test(sh))return 'auto';
- if(/^(restaurant|cafe|fast_food|bar|pub|food_court)$/.test(a))return 'food';
- if(/^(hospital|clinic|doctors|dentist|pharmacy|veterinary)$/.test(a)||t.healthcare)return 'health';
- if(/^(hairdresser|beauty|cosmetics)$/.test(sh))return 'beauty';
- if(/^(hotel|motel|hostel|guest_house|apartment|camp_site)$/.test(tour))return 'hotel';
- if(tour||t.historic)return 'travel';
- if(/^(cinema|theatre|nightclub|arts_centre|casino)$/.test(a))return 'entertainment';
- if(/^(fitness_centre|sports_centre|stadium|swimming_pool|golf_course)$/.test(l))return 'sport';
- if(/^(school|university|college|kindergarten|library)$/.test(a))return 'education';
- if(/^(bank|atm|bureau_de_change)$/.test(a))return 'finance';
- if(/^(townhall|police|fire_station|courthouse|embassy|post_office)$/.test(a)||o==='government')return 'government';
- if(/^(computer|electronics|mobile_phone)$/.test(sh))return 'tech';
- if(o==='estate_agent')return 'realestate';
- if(/^(doityourself|trade|building_materials)$/.test(sh)||o==='construction_company')return 'construction';
- if(/^(agrarian|farm|garden_centre)$/.test(sh))return 'agri';
- if(a==='bus_station'||a==='post_depot'||t.railway||t.aeroway)return 'logistics';
- if(t.power)return 'energy';if(a==='place_of_worship')return 'religion';
- if(/^(park|nature_reserve|garden)$/.test(l))return 'nature';
- if(sh||a==='marketplace')return 'shopping';if(o)return 'professional';return 'other';
+// Kateqoriya qaydaları həm xarici sorğu, həm nəticə təsnifatı üçün eynidir.
+const osmTags={"auto":{"amenity":"fuel|charging_station|car_rental|car_wash|parking|vehicle_inspection|taxi","shop":"car|car_repair|car_parts|motorcycle|tyres|bicycle"},"food":{"amenity":"restaurant|cafe|fast_food|bar|pub|food_court|ice_cream|biergarten","shop":"bakery|confectionery|coffee|tea"},"shopping":{"shop":"supermarket|mall|department_store|convenience|clothes|shoes|florist|furniture|jewelry|books|gift|toys|pet|houseware|variety_store|general|greengrocer|butcher|alcohol|stationery","amenity":"marketplace"},"health":{"amenity":"hospital|clinic|doctors|dentist|pharmacy|veterinary|nursing_home","healthcare":"hospital|clinic|doctor|dentist|pharmacy|laboratory|physiotherapist|psychotherapist|rehabilitation|optometrist","shop":"medical_supply|optician|hearing_aids"},"beauty":{"shop":"hairdresser|beauty|cosmetics|perfumery|massage|tattoo|nail_salon","leisure":"spa|sauna"},"hotel":{"tourism":"hotel|motel|hostel|guest_house|apartment|camp_site|chalet|resort|caravan_site"},"travel":{"tourism":"attraction|museum|gallery|viewpoint|information|zoo|aquarium|theme_park","historic":"castle|monument|memorial|archaeological_site|ruins|fort|manor","office":"travel_agent","shop":"travel_agency"},"entertainment":{"amenity":"cinema|theatre|nightclub|arts_centre|casino|music_venue|events_venue","leisure":"bowling_alley|escape_game|amusement_arcade|playground|dance"},"sport":{"leisure":"fitness_centre|sports_centre|stadium|swimming_pool|golf_course|pitch|track|ice_rink|horse_riding|fitness_station"},"education":{"amenity":"school|university|college|kindergarten|library|language_school|driving_school|music_school|training|research_institute"},"finance":{"amenity":"bank|atm|bureau_de_change|payment_terminal","office":"insurance|financial|accountant|tax_advisor","shop":"pawnbroker"},"government":{"amenity":"townhall|police|fire_station|courthouse|embassy|post_office|public_building","office":"government|diplomatic|notary","government":"administrative|public_service|tax"},"professional":{"office":"lawyer|consulting|advertising_agency|architect|employment_agency|security|translator|company|association","shop":"laundry|dry_cleaning|tailor|copyshop|photo|locksmith|shoe_repair","craft":"photographer|tailor|shoemaker|key_cutter|cleaning"},"tech":{"shop":"computer|electronics|mobile_phone|telecommunication|computer_repair","office":"it|telecommunication|coworking|internet_service_provider","craft":"electronics_repair|computer_repair"},"realestate":{"office":"estate_agent|property_management","building":"apartments|commercial|office","landuse":"residential"},"construction":{"shop":"doityourself|trade|building_materials|hardware|electrical|paint","office":"construction_company|engineer","craft":"carpenter|electrician|plumber|metal_construction|hvac|builder","industrial":"factory|manufacturing|warehouse|sawmill|steelmaking","landuse":"industrial"},"agri":{"shop":"agrarian|farm|garden_centre|groundskeeping","landuse":"farmyard|farmland|orchard|vineyard|greenhouse_horticulture","building":"greenhouse|farm|barn","office":"agriculture","man_made":"silo"},"logistics":{"amenity":"bus_station|post_depot|ferry_terminal","railway":"station|halt|subway_entrance","aeroway":"aerodrome","office":"logistics|transport","public_transport":"station","leisure":"marina","harbour":"yes","industrial":"port"},"energy":{"power":"plant|substation|generator","man_made":"water_works|wastewater_plant|water_tower|tower|pumping_station|gasometer","office":"energy_supplier|utility"},"religion":{"amenity":"place_of_worship","building":"mosque|church|synagogue|temple|cathedral|chapel"},"nature":{"leisure":"park|nature_reserve|garden|picnic_table|fishing","natural":"beach|peak|spring|water|wood","tourism":"picnic_site","boundary":"national_park"},"other":{"amenity":"community_centre|public_bath|drinking_water|toilets|shelter|recycling|public_bookcase|social_facility|fountain|bench|vending_machine","office":"yes","building":"warehouse"}};
+const osmRules=Object.fromEntries(Object.entries(osmTags).map(([key,tags])=>[key,Object.entries(tags).map(([tag,values])=>'["'+tag+'"~"^('+values+')$"]')]));
+const categoryOrder=['auto','food','health','beauty','hotel','religion','travel','entertainment','sport','education','finance','government','tech','logistics','energy','agri','construction','realestate','nature','shopping','professional','other'];
+const matchesOSM=(cat,t)=>Object.entries(osmTags[cat]||{}).some(([k,values])=>values.split('|').includes(String(t[k]||'')));
+function categoryOSM(t){return categoryOrder.find(cat=>matchesOSM(cat,t))||(t.healthcare?'health':t.historic?'travel':t.shop?'shopping':t.office?'professional':'other')}
+function osmSubtype(t){
+ for(const key of ['amenity','shop','tourism','railway','aeroway','leisure','healthcare','power','office','historic','natural','craft','industrial','man_made','building','landuse','public_transport','boundary'])if(t[key]&&t[key]!=='yes')return String(t[key]);
+ return '';
+}
+const specificIcons={fuel:'fa-gas-pump',charging_station:'fa-charging-station',car_repair:'fa-screwdriver-wrench',car_wash:'fa-car-side',parking:'fa-square-parking',motorcycle:'fa-motorcycle',bicycle:'fa-bicycle',restaurant:'fa-utensils',cafe:'fa-mug-hot',fast_food:'fa-burger',bar:'fa-martini-glass',bakery:'fa-bread-slice',supermarket:'fa-cart-shopping',hospital:'fa-hospital',pharmacy:'fa-prescription-bottle-medical',dentist:'fa-tooth',veterinary:'fa-paw',hairdresser:'fa-scissors',hotel:'fa-hotel',museum:'fa-landmark',viewpoint:'fa-binoculars',cinema:'fa-film',theatre:'fa-masks-theater',stadium:'fa-futbol',swimming_pool:'fa-person-swimming',school:'fa-school',university:'fa-graduation-cap',library:'fa-book',bank:'fa-building-columns',atm:'fa-money-bill',police:'fa-shield',fire_station:'fa-fire-extinguisher',post_office:'fa-envelope',computer:'fa-computer',mobile_phone:'fa-mobile-screen',estate_agent:'fa-house',farmyard:'fa-tractor',farmland:'fa-wheat-awn',aerodrome:'fa-plane',station:'fa-train',bus_station:'fa-bus',subway_entrance:'fa-train-subway',marina:'fa-anchor',plant:'fa-bolt',substation:'fa-bolt',mosque:'fa-mosque',church:'fa-church',synagogue:'fa-synagogue',park:'fa-tree',beach:'fa-umbrella-beach',peak:'fa-mountain',drinking_water:'fa-faucet',toilets:'fa-restroom'};
+function pinIcon(p){
+ const fallback=(window.AV_PLACE_CATEGORIES||[]).find(x=>x[0]===p.category_key)?.[2]||'fa-location-dot';
+ return p.vgAirport?'fa-plane':specificIcons[p.osmSubtype]||fallback;
+}
+function catalogLogo(p,cls){return p.vgDirectory&&!p.logo_url?'<span class="'+cls+' place-category-logo"><i class="fa-solid '+pinIcon(p)+'"></i></span>':'<img class="'+cls+'" src="'+esc(p.logo_url||'assets/img/brand/icon-192.png')+'" alt="">'}
+let bundledCache=null;
+function bundledPlaces(){return bundledCache||(bundledCache=(window.VG_REGIONAL_POIS||[]).map(([id,country_code,city,name,latitude,longitude,category_key,osmSubtype])=>({id:'osm-'+id,country_code,city,name,latitude,longitude,category_key,osmSubtype,source:'https://www.openstreetmap.org/'+id.replace('-','/'),vgDirectory:true,vgOSM:true,vgBundled:true,vgAirport:osmSubtype==='aerodrome'})))}
+function balancedPlaces(rows,origin,limit,cat=activeCategory){
+ const sorted=rows.slice().sort((a,b)=>hav(origin,{lat:+a.latitude,lng:+a.longitude})-hav(origin,{lat:+b.latitude,lng:+b.longitude}));
+ if(cat||sorted.length<=limit)return sorted.slice(0,limit);
+ const groups=new Map();for(const p of sorted){const k=p.category_key;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
+ const chosen=[],used=new Set(),per=Math.max(1,Math.floor(limit/(Math.max(1,groups.size)*2)));
+ for(const group of groups.values())for(const p of group.slice(0,per)){chosen.push(p);used.add(p.id)}
+ for(const p of sorted){if(chosen.length>=limit)break;if(!used.has(p.id))chosen.push(p)}
+ return chosen.slice(0,limit);
 }
 function mergePlaces(){
- const base=[...platformPlaces,...localDirectory(platformPlaces),...regionalDirectory()],seen=new Set(),near=new Map();
+ const base=[...platformPlaces,...localDirectory(platformPlaces),...regionalDirectory(),...bundledPlaces()],seen=new Set(),near=new Map();
  const norm=v=>String(v||'').normalize('NFC').toLowerCase().trim();
  places=[];
  for(const p of [...base,...osmPlaces,...tilePlaces]){
@@ -167,9 +167,11 @@ function tileExcluded(lat,lng){
  return inside;
 }
 function tileCategory(p){
- const a=String(p.subclass||p.class||''),c=String(p.class||'');
- const groups={auto:'fuel charging_station car car_repair car_parts car_rental car_wash parking motorcycle tyres bicycle ferry_terminal',food:'restaurant cafe fast_food bar pub food_court ice_cream beer',shopping:'shop grocery supermarket mall convenience department_store clothing_store bakery clothes florist hardware marketplace alcohol_shop furniture',health:'hospital clinic doctors dentist pharmacy veterinary healthcare',beauty:'hairdresser beauty cosmetics',hotel:'lodging hotel motel hostel guest_house campsite camp_site apartment',travel:'attraction museum gallery art_gallery viewpoint information zoo aquarium theme_park castle monument memorial archaeological_site',entertainment:'cinema theatre nightclub arts_centre casino music',sport:'fitness_centre sports_centre stadium swimming swimming_pool golf golf_course',education:'school university college kindergarten library',finance:'bank atm bureau_de_change',government:'townhall town_hall police fire_station courthouse embassy post post_office government',professional:'office lawyer accountant consulting insurance architect company',tech:'computer electronics mobile_phone',realestate:'estate_agent',construction:'doityourself trade building_materials construction_company',agri:'agrarian farm garden_centre',logistics:'bus bus_station railway station aerodrome harbor aerialway',energy:'plant substation',religion:'place_of_worship mosque church synagogue',nature:'park nature_reserve garden'};
- for(const v of [a,c])for(const [key,values] of Object.entries(groups))if(values.split(' ').includes(v))return key;
+ const aliases={lodging:'hotel',campsite:'hotel',grocery:'shopping',clothing_store:'shopping',alcohol_shop:'shopping',art_gallery:'travel',town_hall:'government',post:'government',golf:'sport',swimming:'sport',bus:'logistics',harbor:'logistics',aerialway:'logistics',mosque:'religion',church:'religion',synagogue:'religion',office:'professional',shop:'shopping',railway:'logistics',aerodrome:'logistics',healthcare:'health'};
+ for(const v of [String(p.subclass||''),String(p.class||'')]){
+  if(!v)continue;if(aliases[v])return aliases[v];
+  for(const cat of categoryOrder)if(Object.values(osmTags[cat]).some(values=>values.split('|').includes(v)))return cat;
+ }
  return 'other';
 }
 function readTilePlaces(){
@@ -186,11 +188,11 @@ function readTilePlaces(){
    const cat=layer==='aerodrome_label'?'logistics':tileCategory(p);if(activeCategory&&cat!==activeCategory)continue;
    const id='tile-'+lat.toFixed(5)+'-'+lng.toFixed(5)+'-'+cat;
    if(byId.has(id))continue;
-   byId.set(id,{id,name,latitude:lat,longitude:lng,category_key:cat,source:'https://www.openstreetmap.org/?mlat='+lat.toFixed(6)+'&mlon='+lng.toFixed(6)+'#map=19/'+lat.toFixed(6)+'/'+lng.toFixed(6),vgDirectory:true,vgOSM:true,vgTile:true,vgAirport:layer==='aerodrome_label'||String(p.subclass||p.class||'')==='aerodrome'});
+   byId.set(id,{id,name,latitude:lat,longitude:lng,category_key:cat,osmSubtype:String(p.subclass||p.class||''),source:'https://www.openstreetmap.org/?mlat='+lat.toFixed(6)+'&mlon='+lng.toFixed(6)+'#map=19/'+lat.toFixed(6)+'/'+lng.toFixed(6),vgDirectory:true,vgOSM:true,vgTile:true,vgAirport:layer==='aerodrome_label'||String(p.subclass||p.class||'')==='aerodrome'});
   }
  }
  const origin=userPos&&view.contains([userPos.lng,userPos.lat])?userPos:center;
- return [...byId.values()].sort((a,b)=>hav(origin,{lat:a.latitude,lng:a.longitude})-hav(origin,{lat:b.latitude,lng:b.longitude})).slice(0,OSM_LIMIT);
+ return balancedPlaces([...byId.values()],origin,OSM_LIMIT);
 }
 function refreshTilePlaces(){
  if(!map||navigating)return;
@@ -199,19 +201,24 @@ function refreshTilePlaces(){
  if(rows.length&&$('#placesStatus')?.classList.contains('vg-osm-status'))osmStatus('');
  const target=new URLSearchParams(location.search).get('osm');if(target&&!destination&&!linkedPlaceHandled){const found=places.find(p=>p.id===target);if(found){linkedPlaceHandled=true;selectPlace(found,false)}}
 }
-function osmQuery(box,cat){
- const bbox=box.join(','),rules=cat?(osmRules[cat]||[]):Object.values(osmRules).flat();
- const q=rules.map(rule=>'nwr["name"]'+rule+'('+bbox+');').join('');
- // Sərhəd zonasındakı məkanları ölkənin OSM inzibati poliqonu ilə istisna et.
+function osmQuery(box,cats){
+ // Qısa, kateqoriyalar üzrə kvotalı sorğu; bir kateqoriya bütün limiti tutmur.
  const intersectsAM=box[0]<41.4&&box[2]>38.7&&box[1]<47&&box[3]>43.3;
- return '[out:json][timeout:16];('+q+')->.candidate;'+(intersectsAM?'area["ISO3166-1"="AM"]["admin_level"="2"]->.am;(.candidate; - nwr.candidate(area.am););':'.candidate;')+'out center '+OSM_LIMIT+';';
+ const limit=cats.length===1&&activeCategory?OSM_LIMIT:Math.ceil(OSM_LIMIT/categoryOrder.length);
+ let q='[out:json][timeout:20][bbox:'+box.join(',')+'];';
+ if(intersectsAM)q+='area["ISO3166-1"="AM"]["admin_level"="2"]->.am;';
+ for(const cat of cats){
+  q+='('+osmRules[cat].map(rule=>'nwr["name"]'+rule+';').join('')+')->.candidate;';
+  q+=(intersectsAM?'(.candidate;-nwr.candidate(area.am););':'.candidate;')+'out center '+limit+';';
+ }
+ return q;
 }
 function parseOSM(payload){
  return (payload.elements||[]).flatMap(x=>{
   const t=x.tags||{},lat=Number(x.lat??x.center?.lat),lng=Number(x.lon??x.center?.lon);
-  if(t.military||t.aerodrome==='military'||!['node','way','relation'].includes(x.type)||!Number.isSafeInteger(x.id)||!t.name||!Number.isFinite(lat)||!Number.isFinite(lng)||String(t['addr:country']||t['is_in:country_code']||'').toUpperCase()==='AM')return [];
-  return [{id:'osm-'+x.type+'-'+x.id,name:String(t['name:'+lang()]||t.name),latitude:lat,longitude:lng,category_key:categoryOSM(t),city:String(t['addr:city']||t['addr:town']||''),address:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),source:'https://www.openstreetmap.org/'+x.type+'/'+x.id,vgDirectory:true,vgOSM:true,vgAirport:t.aeroway==='aerodrome'}];
- }).slice(0,OSM_LIMIT);
+  if(t.military||t.aeroway==='military'||!['node','way','relation'].includes(x.type)||!Number.isSafeInteger(x.id)||!t.name||!Number.isFinite(lat)||!Number.isFinite(lng)||tileExcluded(lat,lng)||String(t['addr:country']||t['is_in:country_code']||'').toUpperCase()==='AM')return [];
+  return [{id:'osm-'+x.type+'-'+x.id,name:String(t['name:'+lang()]||t.name),latitude:lat,longitude:lng,category_key:categoryOSM(t),osmSubtype:osmSubtype(t),city:String(t['addr:city']||t['addr:town']||''),address:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' '),source:'https://www.openstreetmap.org/'+x.type+'/'+x.id,vgDirectory:true,vgOSM:true,vgAirport:t.aeroway==='aerodrome'}];
+ });
 }
 function osmStatus(msg=''){const node=$('#placesStatus');if(node){node.textContent=msg;node.classList.toggle('vg-osm-status',!!msg)}}
 function updateOSM(rows){
@@ -224,31 +231,46 @@ async function loadVisibleOSM(){
  const box=osmViewport(),seq=++osmSeq;osmAbort?.abort();osmAbort=null;
  refreshTilePlaces();
  if(!box){updateOSM([]);osmStatus(VG.t('Məkanları görmək üçün xəritəni yaxınlaşdırın.'));return}
- const cat=activeCategory,key=box.join(',')+'|'+cat+'|'+lang(),storeKey='vg31-osm:'+key;
+ if(map.getZoom()<9&&places.some(p=>p.vgBundled&&map.getBounds().contains([+p.longitude,+p.latitude]))){osmStatus('');return}
+ const cat=activeCategory,key=box.join(',')+'|'+cat+'|'+lang(),storeKey='vg32-osm:'+key;
  let hit=osmCache.get(key);if(!hit)try{hit=JSON.parse(localStorage.getItem(storeKey)||'null')}catch{}
  if(hit?.rows){updateOSM(hit.rows);if(Date.now()-hit.at<OSM_TTL){osmStatus('');return}}
- // Xəritə tile-larındakı obyektlər kifayətdirsə əlavə xidmətə sorğu lazım deyil.
- if(tilePlaces.length>=(cat?30:90)){osmStatus('');return}
- if(Date.now()<osmBackoff){if(!tilePlaces.length&&!osmPlaces.length)osmStatus(VG.t('Mövcud kataloq göstərilir.'));return}
- if(!tilePlaces.length&&!hit?.rows)osmStatus(VG.t('Kataloq yüklənir…'));lastOSMRequest=Date.now();
+ // Statik və tile məkanlarının kateqoriya əhatəsi kifayətdirsə sorğu göndərilmir.
+ const count=new Map();for(const p of places){if(+p.latitude>=box[0]&&+p.latitude<=box[2]&&+p.longitude>=box[1]&&+p.longitude<=box[3])count.set(p.category_key,(count.get(p.category_key)||0)+1)}
+ const missing=cat?(count.get(cat)>=30?[]:[cat]):categoryOrder.filter(k=>(count.get(k)||0)<8);
+ if(!missing.length){osmStatus('');return}
+ if(Date.now()<osmBackoff){if(!places.length)osmStatus(VG.t('Mövcud kataloq göstərilir.'));return}
+ if(!places.length&&!hit?.rows)osmStatus(VG.t('Kataloq yüklənir…'));lastOSMRequest=Date.now();
  const abort=new AbortController();osmAbort=abort;
- const timeout=setTimeout(()=>abort.abort(),19000);
+ const timeout=setTimeout(()=>abort.abort(),44000);
  try{
-  // GET sadə CORS sorğusudur, POST-u bloklayan şəbəkələrdə də işləyə bilər.
-  const request=await fetch('https://overpass.private.coffee/api/interpreter?data='+encodeURIComponent(osmQuery(box,cat)),{signal:abort.signal,headers:{Accept:'application/json'}});
-  if(!request.ok)throw Error('OSM '+request.status);
-  const payload=await request.json();if(!Array.isArray(payload.elements))throw Error('OSM incomplete');
-  const rows=parseOSM(payload);if(payload.remark&&!rows.length)throw Error('OSM incomplete');const value={at:Date.now(),rows};
+  // Xəritə dəyişdikdə sorğular ləğv edilir; yalnız çatışmayan kateqoriyalar gəlir.
+  // İctimai Overpass servislərindən ehtiyat endpoint istifadə edilir.
+  const endpoints=['https://overpass.openstreetmap.fr/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];
+  const result=new Map((hit?.rows||[]).map(p=>[p.id,p]));let success=false;
+  for(let i=0;i<missing.length&&!abort.signal.aborted;i+=7){
+   const cats=missing.slice(i,i+7),query=osmQuery(box,cats);let found=false;
+   for(const endpoint of endpoints){if(abort.signal.aborted)break;try{
+    const request=await fetch(endpoint+'?data='+encodeURIComponent(query),{signal:abort.signal,headers:{Accept:'application/json'}});
+    if(!request.ok)throw Error('OSM '+request.status);const payload=await request.json();if(!Array.isArray(payload.elements)||payload.remark&&!payload.elements.length)throw Error('OSM incomplete');
+    for(const row of parseOSM(payload))if(!cat||row.category_key===cat)result.set(row.id,row);
+    success=true;found=true;break;
+   }catch(e){if(abort.signal.aborted)throw e}}
+   if(!found&&!success)throw Error('OSM unavailable');
+   if(seq===osmSeq&&cat===activeCategory)updateOSM(balancedPlaces([...result.values()],map.getCenter(),OSM_LIMIT,cat));
+  }
+  if(!success||abort.signal.aborted)throw Error('OSM unavailable');
+  const rows=balancedPlaces([...result.values()],map.getCenter(),OSM_LIMIT,cat),value={at:Date.now(),rows};
   if(osmCache.size>=24)osmCache.delete(osmCache.keys().next().value);osmCache.set(key,value);
-  try{const keys=Object.keys(localStorage).filter(k=>k.startsWith('vg31-osm:'));if(keys.length>=10)localStorage.removeItem(keys[0]);localStorage.setItem(storeKey,JSON.stringify(value))}catch{}
+  try{const keys=Object.keys(localStorage).filter(k=>k.startsWith('vg32-osm:'));if(keys.length>=10)localStorage.removeItem(keys[0]);localStorage.setItem(storeKey,JSON.stringify(value))}catch{}
   if(seq===osmSeq&&cat===activeCategory){osmStatus('');updateOSM(rows)}
- }catch(e){if(seq===osmSeq&&!navigating){console.warn('[Məkan kataloqu]',e.message);osmBackoff=Date.now()+90000;refreshTilePlaces();osmStatus(tilePlaces.length||osmPlaces.length?'':VG.t('Mövcud kataloq göstərilir. Xəritəni yaxınlaşdırın.'));}}
+ }catch(e){if(seq===osmSeq&&!navigating){console.warn('[Məkan kataloqu]',e.message);osmBackoff=Date.now()+90000;refreshTilePlaces();osmStatus(places.length?'':VG.t('Mövcud kataloq göstərilir. Xəritəni yaxınlaşdırın.'));}}
  finally{clearTimeout(timeout);if(osmAbort===abort)osmAbort=null}
 }
 function chips(){const root=$('#placeChips'),cats=window.AV_PLACE_CATEGORIES||[];root.innerHTML=`<button class="places-chip active" data-cat="">Hamısı</button>`+cats.map(c=>`<button class="places-chip" data-cat="${c[0]}"><span class="cat-emoji">${emojis[c[0]]||'📍'}</span>${c[1]}</button>`).join('');root.onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;root.querySelectorAll('.places-chip').forEach(x=>x.classList.toggle('active',x===b));activeCategory=b.dataset.cat;renderMarkers();renderList();scheduleOSM()};root.addEventListener('wheel',e=>{const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(d){root.scrollLeft+=d;e.preventDefault()}},{passive:false});let dragging=false,startX=0,startScroll=0;root.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0){dragging=true;startX=e.clientX;startScroll=root.scrollLeft}});window.addEventListener('pointerup',()=>dragging=false);root.addEventListener('pointermove',e=>{if(dragging&&e.buttons===1){e.preventDefault();root.scrollLeft=startScroll-(e.clientX-startX)}});root.addEventListener('dragstart',e=>e.preventDefault())}
 async function geocode(q){const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=${encodeURIComponent(lang())}&addressdetails=1&q=${encodeURIComponent(q)}`,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Ünvan axtarışı alınmadı.');return (await r.json()).filter(x=>String(x.address?.country_code||'').toUpperCase()!=='AM')}
 async function search(e){e?.preventDefault();const q=$('#placeSearchInput').value.trim();activeSearch=q;const local=listSource();if(local.length){$('#placesSheet').hidden=false;if(!navigating)$('#routePanel').hidden=true;renderList();return}if(!q)return renderList();try{const r=await geocode(q);if(!r.length)return toast('Məkan və ya ünvan tapılmadı.','error');if(['city','town','village','country','state','county','administrative','municipality'].includes(r[0].type)||r[0].category==='boundary'){activeSearch='';if(navigating)stopNavigation();destination=null;$('#routePanel').hidden=true;$('#placesSheet').hidden=false;map.flyTo({center:[+r[0].lon,+r[0].lat],zoom:r[0].type==='country'?7:12,pitch:0});scheduleOSM();return}if(navigating)stopNavigation();destination={lat:+r[0].lat,lng:+r[0].lon,name:r[0].display_name};$('#placeDetail').innerHTML='';$('#placeSocial').hidden=true;$('#placesSheet').hidden=true;$('#routePanel').hidden=false;map.flyTo({center:[destination.lng,destination.lat],zoom:15,pitch:0});await buildRoute(destination,{fit:false,draw:false})}catch(err){toast(err.message,'error')}}
-function detailMarkup(p){const photos=(p.photo_urls||[]).slice(0,8);return `<div class="place-detail-head"><img class="place-detail-logo" src="${esc(p.logo_url||'assets/img/brand/icon-192.png')}" alt=""><div><h3>${esc(p.name)}</h3><div class="place-detail-meta">${esc(subName(p))} · ${openMarkup(p)}${p.address?` · ${esc(p.address)}`:''}</div></div></div>${p.description?`<button type="button" class="place-detail-desc place-desc-expand" data-place-info="1" title="Tam məlumat"><span class="place-desc-text">${esc(p.description)}</span><b aria-hidden="true">•••</b></button>`:''}${photos.length?`<div class="place-detail-photos">${photos.map((x,i)=>`<button type="button" class="place-photo-thumb" data-photo="${i}"><img src="${esc(x)}" alt=""></button>`).join('')}</div>`:''}`}
+function detailMarkup(p){const photos=(p.photo_urls||[]).slice(0,8);return `<div class="place-detail-head">${catalogLogo(p,'place-detail-logo')}<div><h3>${esc(p.name)}</h3><div class="place-detail-meta">${esc(subName(p))} · ${openMarkup(p)}${p.address?` · ${esc(p.address)}`:''}</div></div></div>${p.description?`<button type="button" class="place-detail-desc place-desc-expand" data-place-info="1" title="Tam məlumat"><span class="place-desc-text">${esc(p.description)}</span><b aria-hidden="true">•••</b></button>`:''}${photos.length?`<div class="place-detail-photos">${photos.map((x,i)=>`<button type="button" class="place-photo-thumb" data-photo="${i}"><img src="${esc(x)}" alt=""></button>`).join('')}</div>`:''}`}
 function openPlaceInfo(p){document.querySelector('.av-place-info-overlay')?.remove();const photos=(p.photo_urls||[]).filter(Boolean);const fields=[['Kateqoriya',categoryName(p)],['Alt kateqoriya',p.subcategory?subName(p):null],['Ölkə',p.country],['Region',p.region||p.state],['Şəhər',p.city],['Ünvan',p.address],['İş saatları',p.hours_mode==='24_7'?'24 saat':(p.open_time&&p.close_time?`${p.open_time} – ${p.close_time}`:null)],['Çatdırılma',p.delivery_available===true?'Var':p.delivery_available===false?'Yox':null],['Çatdırılma radiusu',p.delivery_radius_km!=null?`${p.delivery_radius_km} km`:null]];const back=document.createElement('div');back.className='av-place-info-overlay';back.innerHTML=`<section class="av-place-info-card" role="dialog" aria-modal="true"><button type="button" class="av-place-info-close" aria-label="Bağla">×</button><header><img src="${esc(p.logo_url||'assets/img/brand/icon-192.png')}" alt=""><div><h2>${esc(p.name)}</h2>${openMarkup(p)}</div></header><div class="av-place-info-fields">${fields.filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='').map(x=>`<div><small>${esc(x[0])}</small><strong>${esc(x[1])}</strong></div>`).join('')}</div>${p.description?`<p data-vg-copy>${esc(p.description)}</p>`:''}<nav>${p.phone?`<a class="av-info-call" href="tel:${esc(p.phone)}"><i class="fa-solid fa-phone"></i><span>Zəng et</span></a>`:''}${p.whatsapp?`<a target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(String(p.whatsapp).replace(/\D/g,''))}"><i class="fa-brands fa-whatsapp"></i><span>WhatsApp</span></a>`:''}${p.website?`<a target="_blank" rel="noopener" href="${esc(p.website)}"><i class="fa-solid fa-globe"></i><span>WWW</span></a>`:''}${p.owner_id?`<a href="mesajlar.html?with=${encodeURIComponent(p.owner_id)}"><i class="fa-regular fa-comment-dots"></i><span>Mesaj</span></a>`:''}</nav>${photos.length?`<div class="av-place-info-photos">${photos.map((url,i)=>`<button type="button" data-photo="${i}"><img src="${esc(url)}" alt=""></button>`).join('')}</div>`:''}</section>`;document.body.append(back);const close=()=>back.remove();back.querySelector('.av-place-info-close').onclick=close;back.addEventListener('click',e=>{if(e.target===back)close();const photo=e.target.closest('[data-photo]');if(photo)openPhotoViewer(p,+photo.dataset.photo)});}
 function openPhotoViewer(p,start=0){const photos=(p?.photo_urls||[]).filter(Boolean);if(!photos.length)return;let i=Math.max(0,Math.min(start,photos.length-1));const back=document.createElement('div');back.className='place-lightbox av-place-top-lightbox';back.innerHTML=`<button class="place-lightbox-close" type="button" aria-label="Bağla">×</button><button class="place-lightbox-prev" type="button" aria-label="Əvvəlki">‹</button><img alt="${esc(p.name)}"><button class="place-lightbox-next" type="button" aria-label="Növbəti">›</button><div class="place-lightbox-count"></div>`;document.body.append(back);const img=back.querySelector('img'),count=back.querySelector('.place-lightbox-count');const draw=()=>{img.src=photos[i];count.textContent=`${i+1} / ${photos.length}`};draw();back.querySelector('.place-lightbox-close').onclick=()=>back.remove();back.querySelector('.place-lightbox-prev').onclick=()=>{i=(i-1+photos.length)%photos.length;draw()};back.querySelector('.place-lightbox-next').onclick=()=>{i=(i+1)%photos.length;draw()};back.onclick=e=>{if(e.target===back)back.remove()};let x=0;back.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});back.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>45){i=(i+(d<0?1:-1)+photos.length)%photos.length;draw()}},{passive:true});back.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)+Math.abs(e.deltaX)<8)return;i=(i+((e.deltaY||e.deltaX)>0?1:-1)+photos.length)%photos.length;draw();e.preventDefault()},{passive:false});const key=e=>{if(e.key==='ArrowRight'){i=(i+1)%photos.length;draw()}else if(e.key==='ArrowLeft'){i=(i-1+photos.length)%photos.length;draw()}else if(e.key==='Escape'){back.remove();document.removeEventListener('keydown',key)}};document.addEventListener('keydown',key)}
 function enablePhotoRail(photoRail){if(!photoRail)return;photoRail.addEventListener('wheel',e=>{photoRail.scrollLeft+=(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX);e.preventDefault()},{passive:false});let down=false,startX=0,startScroll=0;photoRail.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;down=true;startX=e.clientX;startScroll=photoRail.scrollLeft;photoRail.setPointerCapture?.(e.pointerId);photoRail.classList.add('is-dragging')});photoRail.addEventListener('pointermove',e=>{if(down)photoRail.scrollLeft=startScroll-(e.clientX-startX)});const stop=()=>{down=false;photoRail.classList.remove('is-dragging')};photoRail.addEventListener('pointerup',stop);photoRail.addEventListener('pointercancel',stop)}

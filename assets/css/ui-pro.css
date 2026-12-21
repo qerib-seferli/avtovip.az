@@ -3951,7 +3951,7 @@ html[data-theme="light"] body[data-page="public-user"] #publicProfile :is(.publi
 .vg-notice-actions{display:flex;align-items:center;justify-content:center;gap:9px}
 .vg-notice-actions .btn{min-width:106px;max-width:100%;flex:0 1 auto}
 .vg-notice-confirm .vg-notice-actions .btn{flex:1}
-.vg-promo-mark{display:inline-grid!important;place-items:center;flex:0 0 34px;width:34px;height:30px;overflow:hidden;isolation:isolate;border-radius:7px;background:rgba(16,19,25,.76);box-shadow:0 1px 6px #0006;line-height:1}
+.vg-promo-mark{display:inline-grid!important;place-items:center;flex:0 0 34px;width:34px;height:30px;overflow:visible;isolation:isolate;background:transparent!important;border:0!important;box-shadow:none!important;line-height:1}
 .vg-promo-mark .vg-promo-img,.listing-card .listing-photo .vg-promo-mark .vg-promo-img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important;border:0!important;border-radius:0!important}
 .vg-promo-premium .vg-promo-img{transform:translateY(-9%) scale(1.47)}
 .vg-promo-vip .vg-promo-img{transform:scale(1.08)}
@@ -3970,3 +3970,30 @@ body[data-page="public-user"] #publicListings .vg-public-sold-stamp b{position:r
  body[data-page="public-user"] #publicProfile .public-trust,body[data-page="profile"] #pfTrust .pf-trust-circle-wrap{gap:4px!important}
  body[data-page="public-user"] #publicProfile .public-trust-copy,body[data-page="profile"] #pfTrust .pf-trust-copy{flex:0 1 auto!important}
 }
+
+/* VG32 — iOS: ayrıca video səthi, tək dekoder, sabit örtük. */
+.av-reel-viewer.av-ios-reel.open{display:flex!important;align-items:center;justify-content:center;touch-action:none;overscroll-behavior:contain}
+.av-reel-viewer.av-ios-reel.open>.av-ios-video-plane{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:#000}
+.av-reel-viewer.av-ios-reel .av-ios-video-plane video{display:block;width:100%;height:100%;object-fit:contain;max-width:470px;max-height:860px;pointer-events:none;background:#000;transform:none!important;filter:none!important}
+.av-reel-viewer.av-ios-reel.open>.av-reel-stage{background:transparent!important;box-shadow:none!important;z-index:1;touch-action:none}
+.av-reel-viewer.av-ios-reel .av-reel-media{background:transparent!important;touch-action:none}
+.av-reel-viewer.av-ios-reel .av-reel-overlay{transition:translate 100ms ease-out}
+.av-reel-viewer.av-ios-reel .av-ios-reel-status{position:absolute;z-index:4;left:50%;top:50%;translate:-50% -50%;max-width:85%;background:#181c24e8;color:#fff;padding:12px 16px;border:1px solid #ffffff38;border-radius:12px;font:inherit}
+.av-reel-viewer.av-ios-reel .av-ios-reel-status[hidden]{display:none!important}
+.av-ios-grid-tile{background:#181c24!important}
+.av-ios-grid-tile video{position:absolute;inset:0;opacity:0;pointer-events:none}
+.av-ios-grid-tile::before{content:'\f144';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;inset:0;display:grid;place-items:center;font-size:27px;color:#aeb5bf}
+.av-ios-grid-tile .av-ios-grid-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.av-ios-grid-tile .av-reel-view-count{z-index:2}
+@media(max-width:800px){
+ .av-reel-viewer.av-ios-reel .av-ios-video-plane video{max-width:none;max-height:none;object-fit:cover}
+ .av-reel-viewer.av-ios-reel.av-ios-landscape .av-ios-video-plane video{object-fit:contain}
+}
+
+.av-ios-grid-tile video.av-ios-thumb-active{opacity:1}
+.av-reel-viewer.av-ios-reel .av-ios-swipe-frames{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#000}
+.av-ios-swipe-frames canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+@media(max-width:800px){.av-ios-swipe-frames canvas{object-fit:cover}}
+body[data-page="public-user"] #publicListings .vg-listing-tags>.vg-pinned-icon{align-self:flex-start;margin-top:4px;flex-shrink:0}
+
+body[data-page="public-user"] #publicListings .vg-listing-tags:has(.vg-promo-mark):has(.vg-pinned-icon){display:flex;align-items:flex-start;flex-flow:row nowrap;gap:4px}

@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg31-static-1';
+const CACHE = 'avtovip-shell-vg32-static-1';
 const STATIC = [
   "./assets/i18n/core.js?av=vg30",
   "./assets/i18n/ui.css?v=24",
@@ -25,11 +25,12 @@ const STATIC = [
   "./assets/css/chat-emoji.css?av=214056f56358",
   "./assets/css/detail-final-v124.css?av=c6e8f0bcabd1",
   "./assets/css/patch11.css?av=03817c3c1c54",
-  "./assets/css/places/places.css?av=vg30",
+  "./assets/css/places/places.css?av=vg32",
   "./assets/css/profile-final.css?av=vg31",
-  "./assets/css/ui-pro.css?av=vg31",
+  "./assets/css/ui-pro.css?av=vg32",
   "./assets/css/vehicle-categories.css?av=996c2945047b",
   "./assets/data/places/categories.js?av=a4cbb381928a",
+  "./assets/data/places/regional-pois.js?av=vg32",
   "./assets/img/brand/AvtoVIP-like-logo.webp",
   "./assets/img/brand/icon-192.png",
   "./assets/img/brand/icon-512.png",
@@ -37,17 +38,17 @@ const STATIC = [
   "./assets/img/loading/world.webp",
   "./assets/js/app.js?av=vg31",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
-  "./assets/js/feed-v20.js?av=vg30",
+  "./assets/js/feed-v20.js?av=vg32",
   "./assets/js/international.js?av=vg31",
   "./assets/js/patch11.js?av=vg28",
   "./assets/js/places/place-add.js?av=vg25",
   "./assets/js/places/place-i18n.js?av=b653a4a80b4a",
-  "./assets/js/places/places.js?av=vg31",
+  "./assets/js/places/places.js?av=vg32",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=vg31",
   "./assets/js/settings-policies.js?av=vg29",
   "./assets/js/social.js?av=vg31",
-  "./assets/js/supabase.js?av=vg31",
+  "./assets/js/supabase.js?av=vg32",
   "./assets/js/ui-pro.js?av=vg31",
   "./assets/js/vehicle-categories.js?av=vg24",
   "./assets/js/velozago.js?av=9f802a9b6abd",
@@ -113,7 +114,7 @@ async function networkFirst(request, cacheKey) {
 
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET' || request.headers.has('Authorization')) return;
+  if (request.method !== 'GET' || request.headers.has('Authorization') || request.headers.has('Range') || request.destination==='video' || request.destination==='audio') return;
   const url = new URL(request.url);
   if (url.origin!==self.location.origin){
     const fonts=url.origin==='https://cdnjs.cloudflare.com'&&url.pathname.startsWith('/ajax/libs/font-awesome/6.7.2/');

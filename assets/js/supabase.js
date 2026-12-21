@@ -796,14 +796,14 @@
     return {lib,ffmpeg:ffmpegInstance};
   }
 
-  async function transcodeVideo(file,{maxWidth=1280,maxHeight=1280,progressTitle='Video hazırlanır...',onProgress=null}={}){
+  async function transcodeVideo(file,{maxWidth=1280,maxHeight=1280,progressTitle='Video hazırlanır...',onProgress=null,forceCompatible=false}={}){
     if(!file)return file;if(!isVideoFile(file))throw new Error('Bu fayl video kimi oxuna bilmədi.');
     const ext=String(file.name||'').split('.').pop().toLowerCase();
     /* Keep small MP4 uploads fast. Large MP4 files need a size-reduction pass so
        repeated feed/Reels playback does not transfer the original camera file.
        This only changes newly uploaded media; existing Storage files are untouched. */
     const MAX_DIRECT_MP4_BYTES=20*1024*1024;
-    if(ext==='mp4' && String(file.type||'').toLowerCase()==='video/mp4' && file.size<=MAX_DIRECT_MP4_BYTES && await mediaSignature(file)==='video/mp4'){
+    if(!forceCompatible && ext==='mp4' && String(file.type||'').toLowerCase()==='video/mp4' && file.size<=MAX_DIRECT_MP4_BYTES && await mediaSignature(file)==='video/mp4'){
       mediaProgress(progressTitle,100,'Video hazırdır.');onProgress?.(100);mediaProgressHide(100);return file;
     }
     mediaProgress(progressTitle,6,'Video uyğunluğu yoxlanılır...');
@@ -816,13 +816,13 @@
       ffmpeg.FS('writeFile',input,await lib.fetchFile(file));
       mediaProgress(progressTitle,14,'Video çevrilir...');
       const run=async args=>{await ffmpeg.run(...args)};
-      const common=['-i',input,'-map','0:v:0','-map','0:a:0?','-vf',`scale=w=${maxWidth}:h=${maxHeight}:force_original_aspect_ratio=decrease:force_divisible_by=2`,'-r','30','-c:v','libx264','-preset','ultrafast','-crf','27','-pix_fmt','yuv420p','-threads','1','-c:a','aac','-b:a','96k','-ar','44100','-ac','2','-movflags','+faststart',output];
+      const common=['-i',input,'-map','0:v:0','-map','0:a:0?','-vf',`scale=w=${maxWidth}:h=${maxHeight}:force_original_aspect_ratio=decrease:force_divisible_by=2`,'-r','30','-c:v','libx264','-preset','ultrafast','-crf','27',...(forceCompatible?['-profile:v','main','-level','4.0','-maxrate','3500k','-bufsize','7000k','-g','60']:[]),'-pix_fmt','yuv420p','-threads','1','-c:a','aac','-b:a','96k','-ar','44100','-ac','2','-movflags','+faststart',output];
       await run(common);
       const data=ffmpeg.FS('readFile',output);if(!data?.length)throw new Error('empty-output');
       const out=new File([data],`${base}.mp4`,{type:'video/mp4',lastModified:Date.now()});
       // Never replace a valid MP4 with a larger encoded copy.
       const originalIsSupportedMp4=ext==='mp4' && String(file.type||'').toLowerCase()==='video/mp4' && await mediaSignature(file)==='video/mp4';
-      const result=(originalIsSupportedMp4 && out.size>=file.size)?file:out;
+      const result=(!forceCompatible && originalIsSupportedMp4 && out.size>=file.size)?file:out;
       mediaProgress(progressTitle,100,'Video hazırdır.');return result;
     }catch(e){
       console.error('[AvtoVIP media] video conversion failed',e);

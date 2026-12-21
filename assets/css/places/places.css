@@ -239,3 +239,6 @@ body.av-place-upload-active #avMediaBusy{background:rgba(10,15,24,.09);backdrop-
 body.av-place-upload-active .place-upload-progress:not([hidden]){position:relative;z-index:2147483647;pointer-events:none}
 
 body[data-page="places"] #placesStatus.vg-osm-status{display:block!important;padding-top:3px;font-size:11px;line-height:1.35;color:inherit;opacity:.88}
+
+/* VG32 — kataloq məkanlarının kateqoriya nişanları */
+.place-category-logo{display:grid!important;place-items:center;flex-shrink:0;font-size:18px;color:var(--text);background:var(--surface-2);border:1px solid var(--line)}

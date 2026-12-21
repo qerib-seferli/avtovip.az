@@ -143,7 +143,7 @@ function composeUI(publishers){
    for(const original of files){
     if(original.size>50*1024*1024)throw Error('Media maksimum 50 MB.');
     status('Media hazırlanır: '+original.name);
-    const file=original.type.startsWith('image/')?await db.prepareImage(original,{maxWidth:1440,maxHeight:1920,quality:.9,maxBytes:3500000}):db.isVideoFile(original)?await db.transcodeVideo(original,{maxWidth:720,maxHeight:1280,progressTitle:'Video hazırlanır...'}):null;
+    const file=original.type.startsWith('image/')?await db.prepareImage(original,{maxWidth:1440,maxHeight:1920,quality:.9,maxBytes:3500000}):db.isVideoFile(original)?await db.transcodeVideo(original,{maxWidth:720,maxHeight:1280,forceCompatible:kind==='reel',progressTitle:'Video hazırlanır...'}):null;
     if(!file)throw Error('Uyğun media seçin.');
     if(kind==='story')preview=await tinyPreview(file).catch(()=>null);
     status('R2-yə yüklənir: '+original.name);
