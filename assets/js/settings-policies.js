@@ -20,8 +20,8 @@
  .av-setting input:checked{background:#ba1426!important}
  .av-setting input:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:white;transition:transform .18s}
  .av-setting input:checked:before{transform:translateX(18px)}
- #avShareMe{min-width:0!important;min-height:36px;white-space:normal!important;font-size:clamp(10px,2.8vw,13px);padding:3px!important;line-height:1.15;overflow-wrap:anywhere}
- @media(max-width:500px){body .panel:has(#settingsLang) :is(.av-select-btn,select,#avShareMe){font-size:11px!important;height:39px!important;padding:3px 4px!important;min-width:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+ #avShareMe{min-width:0!important;min-height:36px;white-space:normal!important;font-size:13px;padding:3px!important;line-height:1.15;overflow-wrap:anywhere}
+ @media(max-width:500px){body .panel:has(#settingsLang) :is(.av-select-btn,select,#avShareMe){font-size:12px!important;height:39px!important;padding:3px 4px!important;min-width:0!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
  .av-setting input:disabled{opacity:.6}
  `;document.head.append(css);
  let state,uid,busy=false,failed=false;

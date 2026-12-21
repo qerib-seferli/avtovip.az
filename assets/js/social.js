@@ -367,7 +367,7 @@
         <p role="alert" hidden></p><div><button type="button" data-cancel>${esc(cancelLabel)}</button>
         <button type="button" class="primary">${esc(editing?saveLabel:deleteLabel)}</button></div>`;
       const input=dialog.querySelector('textarea');
-      if(input)input.value=row.querySelector('p').textContent;
+      if(input){const text=row.querySelector('p');input.value=text.dataset.vgOriginalComment??text.textContent;}
       const confirm=dialog.querySelector('.primary');
       const status=dialog.querySelector('[role="alert"]');
       dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
@@ -539,7 +539,9 @@
         sb.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(60)
       ]);
       const list=lr.data||[],posts=pr.data||[];
-      const renderPublicListings=list=>{$('#publicListings').innerHTML=list.length?list.map(x=>`<a class="mini-listing ${String(x.status)==='sold'?'is-sold':''}" href="elan.html?id=${x.id}"><div class="mini-listing-media"><img src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?'<span class="mini-sold">SATILDI</span>':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></a>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
+      const publicListings=$('#publicListings');
+      publicListings.addEventListener('click',event=>{const card=event.target.closest('.mini-listing.is-sold');if(!card)return;event.preventDefault();alert(window.VGPlans?.soldNotice?.()||'Bu elan satılıb, artıq satışda deyil.')});
+      const renderPublicListings=list=>{publicListings.innerHTML=list.length?list.map(x=>`<${x.status==='sold'?'button type="button"':'a'} class="mini-listing ${x.status==='sold'?'is-sold':''}" ${x.status==='sold'?'':'href="elan.html?id='+encodeURIComponent(x.id)+'"'}><div class="mini-listing-media"><img src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?'<span class="mini-sold">SATILDI</span>':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></${x.status==='sold'?'button':'a'}>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
       };let filterSeq=0;
       async function renderFiltered(category=''){const seq=++filterSeq;let q=sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']);if(category)q=q.eq('vehicle_category',category);const r=await q.order('created_at',{ascending:false}).limit(60);if(seq!==filterSeq)return;let rows=r.data||[];if(extra.pin){let pr=sb.from('av_cards').select('*').eq('id',extra.pin).eq('user_id',id).eq('status','approved');if(category)pr=pr.eq('vehicle_category',category);const pin=(await pr.maybeSingle()).data;if(seq!==filterSeq)return;if(pin)rows=[pin,...rows.filter(x=>x.id!==pin.id)]}renderPublicListings(rows)}
       renderPublicListings(list);if(extra.pin)await renderFiltered();if(u.membership_tier==='dealer'&&window.VGPlans)VGPlans.filters($('#vgPublicFilters'),renderFiltered);

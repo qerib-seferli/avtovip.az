@@ -1570,14 +1570,19 @@
     const emojiPicker=modal.querySelector('#storyEmojiPicker');
     window.avCommentEmoji?.(emojiPicker,modal.querySelector('#storyEmojiBtn'),commentInput);
     modal.querySelector('#storyCommentForm').onsubmit=async e=>{e.preventDefault();if(!currentUser){toast('Şərh yazmaq üçün giriş edin.','info');return}const body=commentInput.value.trim();if(!body)return;const {error}=await sb.from('story_comments').insert({story_id:s.id,user_id:currentUser.id,body});if(error)toast(error.message,'error');else{commentInput.value='';if(emojiPicker)emojiPicker.hidden=true;await loadSocial();commentsRoot.scrollTop=commentsRoot.scrollHeight;holdStory()}};
-    commentsRoot.onclick=async e=>{const del=e.target.closest('[data-story-delete]'),edit=e.target.closest('[data-story-edit]');if(del){const ok=await uiDialog({title:'Şərhi sil',message:'Bu şərh silinsin?',confirmText:'Sil'});if(!ok)return;let q=sb.from('story_comments').delete().eq('id',del.dataset.storyDelete);if(s.user_id!==currentUser?.id)q=q.eq('user_id',currentUser?.id||'');const {error}=await q;if(error)toast(error.message,'error');else await loadSocial()}if(edit){const row=edit.closest('.story-comment'),old=row?.querySelector('p')?.textContent||'';const text=await uiDialog({title:'Şərhi redaktə et',message:'Şərhi dəyişin:',input:true,inputValue:old,confirmText:'Yadda saxla'});if(text===null||!String(text).trim())return;const {error}=await sb.from('story_comments').update({body:String(text).trim(),edited_at:new Date().toISOString()}).eq('id',edit.dataset.storyEdit).eq('user_id',currentUser.id);if(error)toast(error.message,'error');else await loadSocial()}};
+    commentsRoot.onclick=async e=>{const del=e.target.closest('[data-story-delete]'),edit=e.target.closest('[data-story-edit]');if(del){const ok=await uiDialog({title:'Şərhi sil',message:'Bu şərh silinsin?',confirmText:'Sil'});if(!ok)return;let q=sb.from('story_comments').delete().eq('id',del.dataset.storyDelete);if(s.user_id!==currentUser?.id)q=q.eq('user_id',currentUser?.id||'');const {error}=await q;if(error)toast(error.message,'error');else await loadSocial()}if(edit){const row=edit.closest('.story-comment'),old=row?.querySelector('p')?.dataset.vgOriginalComment??row?.querySelector('p')?.textContent??'';const text=await uiDialog({title:'Şərhi redaktə et',message:'Şərhi dəyişin:',input:true,inputValue:old,confirmText:'Yadda saxla'});if(text===null||!String(text).trim())return;const {error}=await sb.from('story_comments').update({body:String(text).trim(),edited_at:new Date().toISOString()}).eq('id',edit.dataset.storyEdit).eq('user_id',currentUser.id);if(error)toast(error.message,'error');else await loadSocial()}};
     await loadSocial();
   }
   window.AvtoVIPOpenStory=openStory;
 
   async function initListingDetail(){
     await ensureCatalogs(); const id=qsParam('id'); if(!id){$('#detailRoot').innerHTML='<div class="empty-state">Elan tapılmadı.</div>';return}
-    const {data:x,error}=await sb.from('av_listings').select('*').eq('id',id).maybeSingle(); if(error||!x||!(x.status==='approved'||x.user_id===currentUser?.id||currentProfile?.role==='admin')){$('#detailRoot').innerHTML='<div class="empty-state">Elan mövcud deyil və ya moderasiya mərhələsindədir.</div>';return}
+    const {data:x,error}=await sb.from('av_listings').select('*').eq('id',id).maybeSingle();
+    const isOwner=x&&(x.user_id===currentUser?.id||currentProfile?.role==='admin');
+    let sold=x?.status==='sold'&&!isOwner;
+    if(!error&&!x){const card=await sb.from('av_cards').select('id,status').eq('id',id).eq('status','sold').maybeSingle();sold=!!card.data}
+    if(sold){$('#detailRoot').innerHTML='<div class="empty-state" role="status"><i class="fa-solid fa-circle-check"></i> '+esc(({az:'Bu elan satılıb, artıq satışda deyil.',en:'This listing has been sold and is no longer available.',ru:'Товар по этому объявлению продан.',tr:'Bu ilan satıldı ve artık satışta değil.',ka:'განცხადება გაყიდულია და აღარ არის ხელმისაწვდომი.',de:'Dieses Angebot wurde verkauft und ist nicht mehr verfügbar.',ar:'تم بيع هذا الإعلان ولم يعد متاحًا.'})[window.VG?.code||document.documentElement.lang]||'This listing has been sold and is no longer available.')+'</div>';return}
+    if(error||!x||!(x.status==='approved'||isOwner)){$('#detailRoot').innerHTML='<div class="empty-state">Elan mövcud deyil və ya moderasiya mərhələsindədir.</div>';return}
     sb.rpc('increment_listing_view',{p_listing_id:id}).then(()=>{}); const [{data:seller},{data:hist},favs]=await Promise.all([sb.from('av_people').select('*').eq('id',x.user_id).maybeSingle(),sb.from('listing_price_history').select('*').eq('listing_id',id).order('created_at',{ascending:false}).limit(100),favoriteSet()]); const insight=await priceInsight(x); let studioSeller=null;try{const r=await sb.rpc('vg_studio_listing_owner',{p_id:id});if(!r.error)studioSeller=r.data}catch{} renderDetail(x,seller,hist||[],insight,favs.has(id),studioSeller);
   }
   async function priceInsight(x){
@@ -2257,7 +2262,7 @@
     const country=profile?.country_code||'AZ';
     const profileCountries=intl?.countries?await intl.countries(lang):[];
     const countryMeta=profileCountries.find(x=>x.iso2===country);const flag=countryMeta?.emoji||'';
-    $('#profileName').innerHTML=`${flag?`<span class="profile-country-flag" data-country="${esc(country)}" aria-label="${esc(country)}">${esc(flag)}</span>`:''}<span class="profile-name-label">${esc([profile?.name,profile?.surname].filter(Boolean).join(' ')||user.email)}</span>${profile?.is_verified?verifiedBadge():''}`;
+    $('#profileName').innerHTML=`${flag?`<span class="profile-country-flag" data-country="${esc(country)}" aria-label="${esc(country)}">${esc(flag)}</span>`:''}<span class="profile-name-label">${esc([profile?.name,profile?.surname].filter(Boolean).join(' ')||user.email)}</span>`
     $('#profileEmail').textContent=user.email||'';$('#trustScore').textContent=profile?.trust_score||50;
     const avatar=$('#profileAvatar');avatar?.classList.toggle('vip-avatar',profile?.membership_tier==='vip');avatar?.classList.toggle('premium-avatar',profile?.membership_tier==='premium');
     const profileHead=$('.profile-head');profileHead?.classList.toggle('tier-vip',profile?.membership_tier==='vip');profileHead?.classList.toggle('tier-premium',profile?.membership_tier==='premium');
@@ -2581,7 +2586,7 @@
       status.remove();
       root.insertAdjacentHTML('beforeend',people.map(person=>{
         chatProfiles.set(person.id,person);
-        return `<button type="button" class="conversation-item" data-chat-result data-peer="${esc(person.id)}" data-listing=""><span class="avatar-shell ${esc(person.membership_tier||'free')}${avatarVerifiedClass(person.is_verified)}"><img class="conversation-avatar" src="${esc(person.avatar_url||'assets/img/brand/icon-192.png')}" alt=""></span><span class="conversation-copy"><strong>${esc([person.name,person.surname].filter(Boolean).join(' ')||staticText('İstifadəçi'))}${person.is_verified?verifiedBadge():''}</strong></span></button>`;
+        return `<button type="button" class="conversation-item" data-chat-result data-peer="${esc(person.id)}" data-listing=""><span class="avatar-shell ${esc(person.membership_tier||'free')}${avatarVerifiedClass(person.is_verified)}"><img class="conversation-avatar" src="${esc(person.avatar_url||'assets/img/brand/icon-192.png')}" alt=""></span><span class="conversation-copy"><strong><span class="conversation-name-text">${esc([person.name,person.surname].filter(Boolean).join(' ')||staticText('İstifadəçi'))}</span>${person.is_verified?verifiedBadge():''}</strong></span></button>`;
       }).join(''));
     },240);
   }

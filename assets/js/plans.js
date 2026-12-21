@@ -27,6 +27,66 @@ async function purchase(p,u,id,renew){if(busy||!p?.enabled)return false;const ke
 busy=true;try{if(!await confirmPurchase(p,renew))return false;
 const request=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,request);const r=await sb.rpc('vg_buy_service',{p_id:request,p_service:p.service,p_days:p.days,p_target:id||null,p_currency:p.currency,p_price:p.price,p_renew:!!renew});if(r.error){if(r.error.code&&r.error.code!=='FETCH_ERROR')sessionStorage.removeItem(key);throw r.error}sessionStorage.removeItem(key);if(!['paid','pending'].includes(r.data?.status)){alert(t('Müraciət aktivləşdirilməyib.'));return false}alert(r.data?.status==='pending'?t('Təsdiq sorğusu göndərildi. Ödəniş yalnız təsdiqdən sonra çıxılacaq.'):t('Xidmət aktivləşdirildi.'));return true}catch(e){alert(e.message||t('Əməliyyat yoxlanmalıdır.'));return false}finally{busy=false}}
 async function promote(u,id,onDone){const dlg=document.createElement('dialog');dlg.className='vg-plan-dialog';dlg.innerHTML='<h3>'+boostLabel()+'</h3><div class="vg-plan-grid"></div><button type="button" class="btn btn-outline" data-close>'+t('Bağla')+'</button>';document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.showModal();try{const rows=(await prices(u)).filter(x=>x.service.startsWith('listing_'));const g=dlg.querySelector('.vg-plan-grid');g.innerHTML=rows.map(card).join('')||t('Bu valyutada xidmət aktiv deyil.');g.onclick=async e=>{const b=e.target.closest('[data-vg-buy]');if(!b)return;const p=rows.find(x=>x.service+':'+x.days===b.dataset.vgBuy);b.disabled=true;try{if(await purchase(p,u,id,false)){dlg.close();await onDone?.()}}finally{b.disabled=false}}}catch(e){dlg.querySelector('.vg-plan-grid').textContent=e.message}}
-async function renderFinance(host,u,onDone){if(!host)return;host.innerHTML='<p>'+t('Yüklənir...')+'</p>';try{const [rows,r]=await Promise.all([prices(u),sb.from('vg_plan_renewals').select('*').eq('user_id',u.id)]);const plans=rows.filter(x=>!x.service.startsWith('listing_'));if(u.is_verified&&!u.vg_verified_until){const v=plans.find(x=>x.service==='verified');if(v){v.enabled=false;v.permanent=true}}host.innerHTML='<p class="muted">'+t('Cari paket')+': '+esc(t(names[u.membership_tier]||'Pulsuz'))+(u.membership_expires_at?' · '+date(u.membership_expires_at):'')+'</p><div class="vg-plan-grid">'+(plans.map(card).join('')||t('Bu valyutada paket aktiv deyil.'))+'</div><label class="check-chip"><input type="checkbox" data-vg-renew> '+t('Aylıq avtomatik yenilənmə')+'</label><p class="muted small">'+t('Mavi tik şəxsiyyət təsdiqindən sonra aktivləşdirilir. Balans kifayət etməsə və ya qiymət dəyişsə, avtomatik yenilənmə dayanır.')+'</p>'+ (r.data||[]).filter(x=>x.enabled).map(x=>'<div class="vg-renew-row"><span>'+esc(t(names[x.service]))+' · '+date(x.expires_at)+'</span><button class="btn btn-outline btn-sm" data-vg-stop="'+esc(x.kind)+'">'+t('Yenilənməni dayandır')+'</button></div>').join('')+(u.membership_tier==='dealer'?'<form class="vg-dealer-editor"><label>'+t('Şourum adı')+'<input name="name" maxlength="120" value="'+esc(u.vg_dealer_name||'')+'"></label><label>'+t('İş saatları')+'<input name="hours" maxlength="120" value="'+esc(u.vg_dealer_hours||'')+'"></label><button class="btn btn-sm">'+t('Saxla')+'</button></form>':'');host.onclick=async e=>{const b=e.target.closest('[data-vg-buy],[data-vg-stop]');if(!b)return;b.disabled=true;try{if(b.dataset.vgStop){if(confirm(t('Avtomatik yenilənmə dayandırılsın?'))){const r=await sb.rpc('vg_stop_renewal',{p_kind:b.dataset.vgStop});if(r.error)throw r.error;await onDone?.()}}else{const p=plans.find(x=>x.service+':'+x.days===b.dataset.vgBuy);if(await purchase(p,u,null,host.querySelector('[data-vg-renew]').checked))await onDone?.()}}catch(e){alert(e.message)}finally{b.disabled=false}};const form=host.querySelector('form');if(form)form.onsubmit=async e=>{e.preventDefault();const d=new FormData(form);const r=await sb.from('users').update({vg_dealer_name:String(d.get('name')).trim(),vg_dealer_hours:String(d.get('hours')).trim()}).eq('id',u.id);if(r.error)alert(r.error.message);else await onDone?.()}}catch(e){host.textContent=e.message}}
-window.VGPlans={listingTag,extras,identityExtras,filters,promote,renderFinance,icon,boostLabel};
+// Satılmış elan barədə ictimai profil bildirişi.
+const soldNotice=()=>({az:'Bu elan satılıb, artıq satışda deyil.',en:'This listing has been sold and is no longer available.',ru:'Товар по этому объявлению продан.',tr:'Bu ilan satıldı ve artık satışta değil.',ka:'განცხადება გაყიდულია და აღარ არის ხელმისაწვდომი.',de:'Dieses Angebot wurde verkauft und ist nicht mehr verfügbar.',ar:'تم بيع هذا الإعلان ولم يعد متاحًا.'})[window.VG?.code||document.documentElement.lang]||'This listing has been sold and is no longer available.';
+const renewalError=()=>({az:'Yenilənmə seçimini yoxlamaq mümkün olmadı. Səhifəni yeniləyin.',en:'Could not verify renewal settings. Refresh the page.',ru:'Не удалось проверить настройки продления. Обновите страницу.',tr:'Yenileme ayarı doğrulanamadı. Sayfayı yenileyin.',ka:'განახლების პარამეტრი ვერ შემოწმდა. განაახლეთ გვერდი.'})[window.VG?.code||document.documentElement.lang]||'Could not verify renewal settings. Refresh the page.';
+const renewalConsent=()=>({az:'İndi balansdan məbləğ tutulmur. Paket müddəti bitəndə göstərilən aylıq qiymət tətbiq ediləcək.',en:'No charge now. The displayed monthly price applies when the plan expires.',ru:'Сейчас списания нет. При окончании пакета применяется указанная месячная цена.',tr:'Şimdi ücret alınmaz. Paket sona erdiğinde gösterilen aylık ücret uygulanır.',ka:'თანხა ახლა არ ჩამოიჭრება. პაკეტის ვადის გასვლისას მითითებული ყოველთვიური ფასი მოქმედებს.'})[window.VG?.code||document.documentElement.lang]||'No charge now. The displayed monthly price applies when the plan expires.';
+async function renderFinance(host,u,onDone){
+ if(!host)return;
+ host.onclick=null;host.innerHTML='<p>'+t('Yüklənir...')+'</p>';
+ try{
+  const [rows,r,renewal]=await Promise.all([prices(u),sb.from('vg_plan_renewals').select('*').eq('user_id',u.id),sb.rpc('vg_get_membership_renewal')]);
+  if(r.error)throw r.error;
+  const plans=rows.filter(x=>!x.service.startsWith('listing_'));
+  if(u.is_verified&&!u.vg_verified_until){const v=plans.find(x=>x.service==='verified');if(v){v.enabled=false;v.permanent=true}}
+  const verifiedState=!renewal.error&&typeof renewal.data==='boolean';
+  let checked=verifiedState?renewal.data:false,changing=false;
+  host.innerHTML='<p class="muted">'+t('Cari paket')+': '+esc(t(names[u.membership_tier]||'Pulsuz'))+(u.membership_expires_at?' · '+date(u.membership_expires_at):'')+'</p><div class="vg-plan-grid">'+(plans.map(card).join('')||t('Bu valyutada paket aktiv deyil.'))+'</div><label class="check-chip"><input type="checkbox" data-vg-renew '+(checked?'checked ':'')+(!verifiedState?'disabled':'')+'> '+t('Aylıq avtomatik yenilənmə')+'</label><p class="vg-renew-status small" role="status" '+(verifiedState?'hidden':'')+'>'+(!verifiedState?esc(renewalError()):'')+'</p><p class="muted small">'+t('Mavi tik şəxsiyyət təsdiqindən sonra aktivləşdirilir. Balans kifayət etməsə və ya qiymət dəyişsə, avtomatik yenilənmə dayanır.')+'</p>'+
+   (r.data||[]).filter(x=>x.enabled).map(x=>'<div class="vg-renew-row"><span>'+esc(t(names[x.service]))+' · '+date(x.expires_at)+'</span><button class="btn btn-outline btn-sm" data-vg-stop="'+esc(x.kind)+'">'+t('Yenilənməni dayandır')+'</button></div>').join('')+
+   (u.membership_tier==='dealer'?'<form class="vg-dealer-editor"><label>'+t('Şourum adı')+'<input name="name" maxlength="120" value="'+esc(u.vg_dealer_name||'')+'"></label><label>'+t('İş saatları')+'<input name="hours" maxlength="120" value="'+esc(u.vg_dealer_hours||'')+'"></label><button class="btn btn-sm">'+t('Saxla')+'</button></form>':'');
+  const checkbox=host.querySelector('[data-vg-renew]'),status=host.querySelector('.vg-renew-status');
+  async function changeRenewal(desired){
+   if(changing||busy){checkbox.checked=checked;return}
+   const activeMembership=['vip','premium','dealer'].includes(u.membership_tier)&&Date.parse(u.membership_expires_at)>Date.now();
+   const p=activeMembership?plans.find(x=>x.service===u.membership_tier):null;
+   checkbox.checked=checked;
+   if(desired&&activeMembership){
+    if(!p?.enabled||!(Number(p.price)>0)){alert(t('Bu valyutada paket aktiv deyil.'));return}
+    if(!confirm(t('Aylıq avtomatik yenilənmə')+' · '+t(names[p.service])+'\n'+cash(p.price,p.currency)+' / '+t('1 ay')+' · '+date(u.membership_expires_at)+'\n'+renewalConsent()))return;
+   }
+   changing=true;checkbox.disabled=true;
+   const buttons=[...host.querySelectorAll('[data-vg-buy]:not(:disabled),[data-vg-stop]:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
+   try{
+    const response=await sb.rpc('vg_set_membership_renewal',{p_enabled:desired,p_currency:p?.currency||null,p_price:p?.price??null,p_service:p?.service||null,p_expiry:p?u.membership_expires_at:null});
+    if(response.error||typeof response.data!=='boolean')throw response.error||Error(renewalError());
+    checked=response.data;checkbox.checked=checked;
+    await renderFinance(host,u,onDone);
+   }catch(e){
+    checkbox.checked=checked;
+    status.textContent=e.message||renewalError();status.hidden=false;
+    try{const response=await sb.rpc('vg_get_membership_renewal');if(response.error||typeof response.data!=='boolean')throw response.error||Error();checked=response.data;checkbox.checked=checked;checkbox.disabled=false}catch{checkbox.disabled=true;status.textContent=renewalError()}
+   }finally{changing=false;buttons.forEach(b=>{if(b.isConnected)b.disabled=false});}
+  }
+  checkbox.onchange=()=>changeRenewal(checkbox.checked);
+  host.onclick=async e=>{
+   const b=e.target.closest('[data-vg-buy],[data-vg-stop]');if(!b||changing||busy)return;
+   b.disabled=true;
+   try{
+    if(b.dataset.vgStop){
+     if(confirm(t('Avtomatik yenilənmə dayandırılsın?'))){
+      if(b.dataset.vgStop==='membership'){await changeRenewal(false)}
+      else{const response=await sb.rpc('vg_stop_renewal',{p_kind:b.dataset.vgStop});if(response.error)throw response.error;await onDone?.()}
+     }
+    }else{
+     const p=plans.find(x=>x.service+':'+x.days===b.dataset.vgBuy);
+     // Yenilənmə vəziyyəti təsdiqlənməyibsə ödəniş planlaşdırılmır.
+     if(await purchase(p,u,null,!checkbox.disabled&&checkbox.checked))await onDone?.()
+    }
+   }catch(e){alert(e.message)}finally{if(b.isConnected)b.disabled=false}
+  };
+  const form=host.querySelector('form');
+  if(form)form.onsubmit=async e=>{e.preventDefault();const d=new FormData(form);const r=await sb.from('users').update({vg_dealer_name:String(d.get('name')).trim(),vg_dealer_hours:String(d.get('hours')).trim()}).eq('id',u.id);if(r.error)alert(r.error.message);else await onDone?.()};
+ }catch(e){host.textContent=e.message}
+}
+window.VGPlans={listingTag,extras,identityExtras,filters,promote,renderFinance,icon,boostLabel,soldNotice};
 })();

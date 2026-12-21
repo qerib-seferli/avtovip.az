@@ -684,20 +684,29 @@ window.VG = (() => {
     const b=e.target.closest('.lang-picker-btn,#langMenu summary,.av-select:has(#settingsLang) .av-select-btn');
     if(b){e.preventDefault();e.stopImmediatePropagation();rail(b)}
   },true);
-  const seen=new WeakMap(),cache=new Map();
+  const seen=new WeakMap(),cache=new Map(),commentReset=new WeakMap();
   function attach(el){
     if(!el.isConnected||el.closest('[contenteditable=true],.bubble')||!el.textContent.trim()||el.matches('.is-empty')||seen.get(el)?.isConnected)return;
+    if(el.matches('.story-caption,.pf-story-caption')||el.closest('.pf-story-caption,.story-caption'))return;
+    const comment=el.matches('.story-comment p,.av-post-comment p');
     const button=document.createElement('button'),box=document.createElement('span');
     button.type='button';button.className='vg-tr';button.dataset.noStaticI18n='';
     box.className='vg-result';box.hidden=true;box.dir='auto';box.dataset.noStaticI18n='';box.setAttribute('aria-live','polite');
-    const reset=()=>{button.textContent='文\u2002⇄\u2002'+t('Tərcümə et');box.hidden=true};
+    const options={subtree:true,childList:true,characterData:true};
+    let original=null,originalLang=null;
+    const write=(value,lang)=>{observer.disconnect();el.textContent=value;if(lang===null)el.removeAttribute('lang');else el.setAttribute('lang',lang);observer.observe(el,options)};
+    const reset=(restore=true)=>{
+      if(comment&&original!==null){if(restore)write(original,originalLang);delete el.dataset.vgOriginalComment;original=null;originalLang=null}
+      button.textContent='文\u2002⇄\u2002'+t('Tərcümə et');box.hidden=true;
+    };
+    const observer=new MutationObserver(()=>reset(false));
     reset();seen.set(el,button);const anchor=el.closest('a,button')||el;
-    anchor.after(button,box);
+    if(comment){anchor.after(button);commentReset.set(button,reset)}else anchor.after(button,box);
     const read=()=>el.textContent.trim();
-    new MutationObserver(reset).observe(el,{subtree:true,childList:true,characterData:true});
+    observer.observe(el,options);
     button.onclick=async e=>{
       e.stopPropagation();e.preventDefault();
-      if(!box.hidden){reset();return}
+      if(!box.hidden||original!==null){reset();return}
       const lang=code,text=read(),key=lang+'\n'+text;
       button.disabled=true;button.textContent='… '+t('Tərcümə et');
       try{
@@ -733,7 +742,9 @@ window.VG = (() => {
           try{if(sessionStorage.length<120)sessionStorage.setItem(sid,result)}catch{}
         }
         if(code!==lang||text!==read()||!el.isConnected){reset();return}
-        box.textContent=result;box.lang=lang;box.hidden=false;button.textContent=t('Orijinalı göstər');
+        if(comment){original=el.textContent;originalLang=el.getAttribute('lang');el.dataset.vgOriginalComment=original;write(result,lang)}
+        else{box.textContent=result;box.lang=lang;box.hidden=false}
+        button.textContent=t('Orijinalı göstər');
         
       }catch(err){
         const status=err?.message;
@@ -755,7 +766,7 @@ window.VG = (() => {
   });
   window.addEventListener('avtovip:language',()=>{
     document.querySelectorAll('.vg-result').forEach(b=>b.hidden=true);
-    document.querySelectorAll('.vg-tr').forEach(b=>b.textContent='文\u2002⇄\u2002'+t('Tərcümə et'));
+    document.querySelectorAll('.vg-tr').forEach(b=>{if(commentReset.has(b))commentReset.get(b)();else b.textContent='文\u2002⇄\u2002'+t('Tərcümə et')});
   });
   return {format,geo,countryFlag,languages,all,codes,options,choices,t,change,ready,observe,apply,rail,get code(){return code}};
 })();

@@ -3077,3 +3077,33 @@ body[data-page="profile"] .profile-head {padding-top:49px!important;}
 .pf-person .avatar-shell:is(.vip,.premium)>img,.pf-detail-avatar:is(.vip,.premium)>img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;transform:none!important;position:static!important;}
 .pf-person .avatar-shell:is(.vip,.premium)::before{display:none!important;content:none!important}
 .pf-own-listing-card:has(.vg-pin-overlay) .vg-pinned-icon{display:none}
+
+/* VG29 — kompakt şəxsi profil başlığı və kartlar. */
+body[data-page="profile"] #pfProfileHead{padding-top:12px!important}
+body[data-page="profile"] #pfProfileHead:is(.tier-vip,.tier-premium,.tier-dealer){padding-top:14px!important}
+body[data-page="profile"] #pfProfileHead .pf-head-tier{top:8px!important;right:8px!important;min-height:22px!important;height:23px!important;padding:3px 9px!important}
+body[data-page="profile"] #pfTrust .pf-trust-circle-wrap{gap:8px;min-width:0}
+body[data-page="profile"] #pfTrust .pf-trust-circle{flex-shrink:0}
+body[data-page="profile"] #pfTrust .pf-trust-copy{min-width:0}
+body[data-page="profile"] #pfTrust .vg-head-icon{
+  position:static!important;inset:auto!important;flex:0 0 49px;width:49px;height:42px;max-width:49px;object-fit:contain;margin:0;
+}
+@media(max-width:700px){
+  body[data-page="profile"] #pfProfileHead:is(.tier-vip,.tier-premium,.tier-dealer){padding-top:29px!important}
+  body[data-page="profile"] #pfTrust .vg-head-icon{width:37px;height:34px;max-width:37px;flex-basis:37px}
+  body[data-page="profile"] #pfTrust .pf-trust-circle-wrap{gap:6px}
+}
+html[data-theme="light"] body[data-page="profile"] #pfTrust :is(.pf-trust-copy strong,.pf-trust-circle b){color:#20252c!important}
+html[data-theme="light"] body[data-page="profile"] #pfTrust .pf-trust-copy>span{color:#4f5964!important}
+body[data-page="profile"] #profileName>.av-user-verified{display:none!important}
+body[data-page="profile"] .pf-empty{
+  grid-column:1/-1!important;flex:1 0 100%;min-width:0;width:100%;max-width:100%;box-sizing:border-box;
+}
+body[data-page="profile"] .pf-empty>i{flex:0 0 auto}
+body[data-page="profile"] .pf-empty>span{min-width:0;overflow-wrap:normal;word-break:normal}
+body[data-page="profile"] #pfOwnListings .pf-own-listing-card .vg-pin-overlay{
+  top:2px!important;right:4px!important;z-index:8!important;width:25px!important;height:20px!important;min-height:20px!important;
+  min-width:25px!important;padding:0!important;display:grid!important;place-items:center!important;line-height:1!important;
+}
+body[data-page="profile"] #pfOwnListings .pf-own-listing-card .vg-pin-overlay i{font-size:12px!important;line-height:1!important}
+body[data-page="profile"] #pfOwnListings .pf-own-listing-card:has(.vg-pin-overlay) .vg-listing-tags{right:31px!important;top:4px!important}
