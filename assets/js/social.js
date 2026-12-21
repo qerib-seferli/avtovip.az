@@ -441,12 +441,12 @@
     async function changeBlock(){
       if(!blockedByMe)await saveBlur();
       const r=blockedByMe?await sb.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id).select('blocked_id'):await sb.from('user_blocks').insert({blocker_id:me.id,blocked_id:id}).select('blocked_id');
-      if(r.error||!r.data?.length)return alert(msg[2]);location.reload()
+      if(r.error||!r.data?.length)return window.VGNotice(msg[2],{kind:'error'});location.reload()
     }
     async function toggleFollow(){
       const btn=$('#followBtn');if(!btn||btn.disabled)return;btn.disabled=true;
       try{const r=following?await sb.from('user_follows').delete().eq('follower_id',me.id).eq('following_id',id):await sb.from('user_follows').insert({follower_id:me.id,following_id:id});
-      if(r.error)return alert(msg[2]);await initPublicUser() }catch{alert(msg[2])}finally{btn.disabled=false}
+      if(r.error)return window.VGNotice(msg[2],{kind:'error'});await initPublicUser() }catch{await window.VGNotice(msg[2],{kind:'error'})}finally{btn.disabled=false}
     }
     if(restricted){
       const avatar=blocked?(u.blur_thumb||'assets/img/brand/icon-192.png'):(u.avatar_url||'assets/img/brand/icon-192.png');
@@ -504,25 +504,13 @@
         const waitLeaflet=async()=>{for(let i=0;i<30&&!window.L;i++)await new Promise(r=>setTimeout(r,50));return window.L};
         const Leaflet=await waitLeaflet();
         if(Leaflet){
-          const country=String(u.country_code||'AZ').toUpperCase(),countryView={AZ:[40.35,47.7,6],RU:[61.5,90,3],TR:[39,35,5],GE:[42.1,43.5,6],US:[39,-98,4],GB:[54.5,-3,5],DE:[51,10,5],FR:[46.4,2.3,5],IT:[42.5,12.5,5],ES:[40.2,-3.7,5],AE:[24.4,54.4,7]};
-          let pos=countryView[country]||[20,0,2.25];
-          const intl=window.AvtoVIPInternational;
-          const fold=v=>String(v||'').toLocaleLowerCase('az').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(rayonu|şəhəri|seheri|province|state|region|oblast|krai|republic)\b/g,'').replace(/ə/g,'e').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ğ/g,'g').replace(/ş/g,'s').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,' ').trim();
-          if(intl?.countryHierarchy){
-            const h=await intl.countryHierarchy(country,document.documentElement.lang||'az').catch(()=>null),states=h?.states||[],stateKey=fold(u.state_name),cityKey=fold(u.city);
-            const same=(a,b)=>!!a&&!!b&&(fold(a)===fold(b)||fold(a).includes(fold(b))||fold(b).includes(fold(a)));
-            let st=states.find(x=>same(x.name,u.state_name)||same(x.native,u.state_name));
-            if(!st&&cityKey)st=states.find(x=>(x.cities||[]).some(c=>same(c.name,u.city)||same(c.native,u.city)));
-            const cities=st?.cities||states.flatMap(x=>x.cities||[]),ct=cities.find(c=>same(c.name,u.city)||same(c.native,u.city));
-            const coords=x=>{const lat=Number(x?.latitude??x?.lat),lng=Number(x?.longitude??x?.lng??x?.lon);return Number.isFinite(lat)&&Number.isFinite(lng)?[lat,lng]:null};
-            const c=coords(ct)||coords(st)||coords(h?.country);if(c)pos=[c[0],c[1],ct?11:st?7:5];
-          }
+          const resolved=await window.AvtoVIPInternational.profileLocation(u.country_code,u.city,u.state_name,document.documentElement.lang||'az'),pos=resolved.pos;
           const map=Leaflet.map(node,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,zoomSnap:.25,fadeAnimation:false,markerZoomAnimation:false});
           Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,updateWhenIdle:true,keepBuffer:1}).addTo(map);
           map.setView([pos[0],pos[1]],pos[2],{animate:false});
           const pinIcon=Leaflet.divIcon({className:'public-location-pin-wrap',html:'<span class="public-location-pin"><i></i></span>',iconSize:[22,30],iconAnchor:[11,28]});
-          Leaflet.marker([pos[0],pos[1]],{icon:pinIcon,interactive:false,keyboard:false}).addTo(map);
-          const positionPin=()=>{map.invalidateSize(false);const w=node.clientWidth||0,h=node.clientHeight||0;if(!w||!h)return;const mobile=matchMedia('(max-width:700px)').matches,target=Leaflet.point(w*(mobile?.78:.68),h*(mobile?.24:.48)),current=map.latLngToContainerPoint([pos[0],pos[1]]),dx=current.x-target.x,dy=current.y-target.y;if(Math.abs(dx)>.5||Math.abs(dy)>.5)map.panBy([dx,dy],{animate:false})};
+          if(resolved.resolved)Leaflet.marker([pos[0],pos[1]],{icon:pinIcon,interactive:false,keyboard:false}).addTo(map);
+          const positionPin=()=>{if(!node.isConnected)return;map.invalidateSize(false);map.setView([pos[0],pos[1]],pos[2],{animate:false});if(!resolved.resolved)return;const w=node.clientWidth||0,h=node.clientHeight||0;if(!w||!h)return;const mobile=matchMedia('(max-width:700px)').matches,target=Leaflet.point(w*(mobile?.78:.68),h*(mobile?.50:.48)),current=map.latLngToContainerPoint([pos[0],pos[1]]),dx=current.x-target.x,dy=current.y-target.y;if(Math.abs(dx)>.5||Math.abs(dy)>.5)map.panBy([dx,dy],{animate:false})};
           requestAnimationFrame(()=>requestAnimationFrame(positionPin));
           setTimeout(positionPin,140);
           setTimeout(positionPin,420);
@@ -541,7 +529,7 @@
       const list=lr.data||[],posts=pr.data||[];
       const publicListings=$('#publicListings');
       publicListings.addEventListener('click',event=>{const card=event.target.closest('.mini-listing.is-sold');if(!card)return;event.preventDefault();window.VGPlans?.showSoldNotice?.()});
-      const renderPublicListings=list=>{publicListings.innerHTML=list.length?list.map(x=>`<${x.status==='sold'?'button type="button"':'a'} class="mini-listing ${x.status==='sold'?'is-sold':''}" ${x.status==='sold'?'':'href="elan.html?id='+encodeURIComponent(x.id)+'"'}><div class="mini-listing-media"><img src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?'<span class="mini-sold">SATILDI</span>':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></${x.status==='sold'?'button':'a'}>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
+      const renderPublicListings=list=>{publicListings.innerHTML=list.length?list.map(x=>`<${x.status==='sold'?'button type="button"':'a'} class="mini-listing ${x.status==='sold'?'is-sold':''}" ${x.status==='sold'?'':'href="elan.html?id='+encodeURIComponent(x.id)+'"'}><div class="mini-listing-media"><img src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?window.VGPlans?.soldStamp?.()||'':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></${x.status==='sold'?'button':'a'}>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
       };let filterSeq=0;
       async function renderFiltered(category=''){const seq=++filterSeq;let q=sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']);if(category)q=q.eq('vehicle_category',category);const r=await q.order('created_at',{ascending:false}).limit(60);if(seq!==filterSeq)return;let rows=r.data||[];if(extra.pin){let pr=sb.from('av_cards').select('*').eq('id',extra.pin).eq('user_id',id).eq('status','approved');if(category)pr=pr.eq('vehicle_category',category);const pin=(await pr.maybeSingle()).data;if(seq!==filterSeq)return;if(pin)rows=[pin,...rows.filter(x=>x.id!==pin.id)]}renderPublicListings(rows)}
       renderPublicListings(list);if(extra.pin)await renderFiltered();if(u.membership_tier==='dealer'&&window.VGPlans)VGPlans.filters($('#vgPublicFilters'),renderFiltered);

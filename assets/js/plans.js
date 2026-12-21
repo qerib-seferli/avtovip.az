@@ -14,7 +14,9 @@ const currency=u=>u.wallet_currency||u.preferred_currency||'AZN';
 const cash=(n,c)=>Number(n).toLocaleString(document.documentElement.lang||'az',{style:'currency',currency:c});
 const date=v=>v?new Date(v).toLocaleDateString(document.documentElement.lang||'az'):'';
 const active=(x,k)=>x['is_'+k]&&(!x[k+'_until']||Date.parse(x[k+'_until'])>Date.now());
-const listingTag=(x,pin=false)=>String(x.status||'').toLowerCase()==='sold'?'':'<span class="vg-listing-tags">'+(active(x,'premium')?'<b class="vg-premium">PREMIUM</b>':active(x,'vip')?'<b class="vg-vip">VIP</b>':'')+(pin?'<i class="fa-solid fa-thumbtack vg-pinned-icon" aria-label="Sancaqlanıb"></i>':'')+(x.vg_limit_hidden?'<b class="vg-limit-hidden">Paket limitinə görə gizli</b>':'')+(x.status==='pending'?'<b>'+t('Yoxlanılır')+'</b>':x.status==='rejected'?'<b>'+t('Rədd edilib')+'</b>':'')+'</span>';
+const promotionMark=k=>'<span class="vg-promo-mark vg-promo-'+k+'" role="img" aria-label="'+(k==='vip'?'VIP':'Premium')+'" title="'+(k==='vip'?'VIP':'Premium')+'">'+icon(k,'vg-promo-img')+'</span>';
+const soldStamp=()=>'<span class="vg-public-sold-stamp"><b>'+esc(({az:'SATILDI',en:'SOLD',ru:'ПРОДАНО',tr:'SATILDI',ka:'გაყიდულია'})[window.VG?.code||document.documentElement.lang]||'SOLD')+'</b></span>';
+const listingTag=(x,pin=false)=>String(x.status||'').toLowerCase()==='sold'?'':'<span class="vg-listing-tags">'+(active(x,'premium')?promotionMark('premium'):active(x,'vip')?promotionMark('vip'):'')+(pin?'<i class="fa-solid fa-thumbtack vg-pinned-icon" aria-label="Sancaqlanıb"></i>':'')+(x.vg_limit_hidden?'<b class="vg-limit-hidden">Paket limitinə görə gizli</b>':'')+(x.status==='pending'?'<b>'+t('Yoxlanılır')+'</b>':x.status==='rejected'?'<b>'+t('Rədd edilib')+'</b>':'')+'</span>';
 async function extras(id){const r=await sb.rpc('vg_profile_extras',{p_user:id});return r.data||{}}
 function identityExtras(u,e){if(u.membership_tier==='dealer')return '<section class="panel panel-pad vg-showroom"><div class="vg-showroom-head">'+(e.dealer_verified?'<img src="assets/img/identity/velozago-verified-dealer.webp" alt="Təsdiqlənmiş diler">':'')+'<div><strong>'+esc(e.dealer_name||[u.name,u.surname].filter(Boolean).join(' '))+'</strong><p class="muted">'+esc(e.dealer_hours||'')+'</p></div></div><div class="vg-dealer-metrics"><div><b>'+Number(e.active_listings||0)+'</b><span>'+t('Aktiv elan')+'</span></div><div><b>'+Number(e.sold_listings||0)+'</b><span>'+t('Satılıb')+'</span></div></div></section>';if(u.membership_tier==='premium'&&e.seller_verified)return '<section class="panel panel-pad vg-verified-seller"><i class="fa-solid fa-circle-check"></i> '+t('Təsdiqlənmiş satıcı')+'</section>';return ''}
 const cats=[['','Hamısı'],['car','Avtomobil'],['motorcycle','Motosiklet'],['watercraft','Su nəqliyyatı'],['aircraft','Hava nəqliyyatı'],['agriculture','Kənd təsərrüfatı'],['construction','İnşaat texnikası'],['commercial','Kommersiya'],['caravan','Karavan və digər']];
@@ -25,7 +27,7 @@ function confirmPurchase(p,renew){return new Promise(resolve=>{const d=document.
 let busy=false;
 async function purchase(p,u,id,renew){if(busy||!p?.enabled)return false;const key='vg-purchase:'+u.id+':'+p.service+':'+p.days+':'+(id||'')+':'+p.price+':'+renew;
 busy=true;try{if(!await confirmPurchase(p,renew))return false;
-const request=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,request);const r=await sb.rpc('vg_buy_service',{p_id:request,p_service:p.service,p_days:p.days,p_target:id||null,p_currency:p.currency,p_price:p.price,p_renew:!!renew});if(r.error){if(r.error.code&&r.error.code!=='FETCH_ERROR')sessionStorage.removeItem(key);throw r.error}sessionStorage.removeItem(key);if(!['paid','pending'].includes(r.data?.status)){alert(t('Müraciət aktivləşdirilməyib.'));return false}alert(r.data?.status==='pending'?t('Təsdiq sorğusu göndərildi. Ödəniş yalnız təsdiqdən sonra çıxılacaq.'):t('Xidmət aktivləşdirildi.'));return true}catch(e){alert(e.message||t('Əməliyyat yoxlanmalıdır.'));return false}finally{busy=false}}
+const request=sessionStorage.getItem(key)||crypto.randomUUID();sessionStorage.setItem(key,request);const r=await sb.rpc('vg_buy_service',{p_id:request,p_service:p.service,p_days:p.days,p_target:id||null,p_currency:p.currency,p_price:p.price,p_renew:!!renew});if(r.error){if(r.error.code&&r.error.code!=='FETCH_ERROR')sessionStorage.removeItem(key);throw r.error}sessionStorage.removeItem(key);if(!['paid','pending'].includes(r.data?.status)){await window.VGNotice(t('Müraciət aktivləşdirilməyib.'),{kind:'error'});return false}await window.VGNotice(r.data?.status==='pending'?t('Təsdiq sorğusu göndərildi. Ödəniş yalnız təsdiqdən sonra çıxılacaq.'):t('Xidmət aktivləşdirildi.'),{kind:'success'});return true}catch(e){await window.VGNotice(e.message||t('Əməliyyat yoxlanmalıdır.'),{kind:'error'});return false}finally{busy=false}}
 async function promote(u,id,onDone){const dlg=document.createElement('dialog');dlg.className='vg-plan-dialog';dlg.innerHTML='<h3>'+boostLabel()+'</h3><div class="vg-plan-grid"></div><button type="button" class="btn btn-outline" data-close>'+t('Bağla')+'</button>';document.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.querySelector('[data-close]').onclick=()=>dlg.close();dlg.showModal();try{const rows=(await prices(u)).filter(x=>x.service.startsWith('listing_'));const g=dlg.querySelector('.vg-plan-grid');g.innerHTML=rows.map(card).join('')||t('Bu valyutada xidmət aktiv deyil.');g.onclick=async e=>{const b=e.target.closest('[data-vg-buy]');if(!b)return;const p=rows.find(x=>x.service+':'+x.days===b.dataset.vgBuy);b.disabled=true;try{if(await purchase(p,u,id,false)){dlg.close();await onDone?.()}}finally{b.disabled=false}}}catch(e){dlg.querySelector('.vg-plan-grid').textContent=e.message}}
 // Satılmış elan barədə ictimai profil bildirişi.
 const soldNotice=()=>({az:'Bu elan satılıb, artıq satışda deyil.',en:'This listing has been sold and is no longer available.',ru:'Товар по этому объявлению продан.',tr:'Bu ilan satıldı ve artık satışta değil.',ka:'განცხადება გაყიდულია და აღარ არის ხელმისაწვდომი.',de:'Dieses Angebot wurde verkauft und ist nicht mehr verfügbar.',ar:'تم بيع هذا الإعلان ولم يعد متاحًا.'})[window.VG?.code||document.documentElement.lang]||'This listing has been sold and is no longer available.';
@@ -60,8 +62,8 @@ async function renderFinance(host,u,onDone){
    const p=activeMembership?plans.find(x=>x.service===u.membership_tier):null;
    checkbox.checked=checked;
    if(desired&&activeMembership){
-    if(!p?.enabled||!(Number(p.price)>0)){alert(t('Bu valyutada paket aktiv deyil.'));return}
-    if(!confirm(t('Aylıq avtomatik yenilənmə')+' · '+t(names[p.service])+'\n'+cash(p.price,p.currency)+' / '+t('1 ay')+' · '+date(u.membership_expires_at)+'\n'+renewalConsent()))return;
+    if(!p?.enabled||!(Number(p.price)>0)){await window.VGNotice(t('Bu valyutada paket aktiv deyil.'),{kind:'error'});return}
+    changing=true;checkbox.disabled=true;const ok=await window.VGNotice(t('Aylıq avtomatik yenilənmə')+' · '+t(names[p.service])+'\n'+cash(p.price,p.currency)+' / '+t('1 ay')+' · '+date(u.membership_expires_at)+'\n'+renewalConsent(),{confirm:true});changing=false;checkbox.disabled=false;if(!ok)return;
    }
    changing=true;checkbox.disabled=true;
    const buttons=[...host.querySelectorAll('[data-vg-buy]:not(:disabled),[data-vg-stop]:not(:disabled)')];buttons.forEach(b=>b.disabled=true);
@@ -82,7 +84,7 @@ async function renderFinance(host,u,onDone){
    b.disabled=true;
    try{
     if(b.dataset.vgStop){
-     if(confirm(t('Avtomatik yenilənmə dayandırılsın?'))){
+     if(await window.VGNotice(t('Avtomatik yenilənmə dayandırılsın?'),{confirm:true})){
       if(b.dataset.vgStop==='membership'){await changeRenewal(false)}
       else{const response=await sb.rpc('vg_stop_renewal',{p_kind:b.dataset.vgStop});if(response.error)throw response.error;await onDone?.()}
      }
@@ -91,11 +93,11 @@ async function renderFinance(host,u,onDone){
      // Yenilənmə vəziyyəti təsdiqlənməyibsə ödəniş planlaşdırılmır.
      if(await purchase(p,u,null,!checkbox.disabled&&checkbox.checked))await onDone?.()
     }
-   }catch(e){alert(e.message)}finally{if(b.isConnected)b.disabled=false}
+   }catch(e){await window.VGNotice(e.message,{kind:'error'})}finally{if(b.isConnected)b.disabled=false}
   };
   const form=host.querySelector('form');
-  if(form)form.onsubmit=async e=>{e.preventDefault();const d=new FormData(form);const r=await sb.from('users').update({vg_dealer_name:String(d.get('name')).trim(),vg_dealer_hours:String(d.get('hours')).trim()}).eq('id',u.id);if(r.error)alert(r.error.message);else await onDone?.()};
+  if(form)form.onsubmit=async e=>{e.preventDefault();const d=new FormData(form);const r=await sb.from('users').update({vg_dealer_name:String(d.get('name')).trim(),vg_dealer_hours:String(d.get('hours')).trim()}).eq('id',u.id);if(r.error)await window.VGNotice(r.error.message,{kind:'error'});else await onDone?.()};
  }catch(e){host.textContent=e.message}
 }
-window.VGPlans={listingTag,extras,identityExtras,filters,promote,renderFinance,icon,boostLabel,soldNotice,showSoldNotice};
+window.VGPlans={promotionMark,soldStamp,listingTag,extras,identityExtras,filters,promote,renderFinance,icon,boostLabel,soldNotice,showSoldNotice};
 })();

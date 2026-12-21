@@ -3116,3 +3116,8 @@ body[data-page="profile"] :has(>.pf-empty:only-child)>.pf-empty{
   display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;
 }
 body[data-page="profile"] .pf-empty>span{flex:0 1 auto!important;width:auto!important;max-width:none!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+
+/* VG31 — satılmış elanlarda da düymələrin vahid hündürlüyünü saxla. */
+body[data-page="profile"] #pfOwnListings .pf-own-listing-card .vg-boost-button:disabled{
+ opacity:.38!important;filter:saturate(.45)!important;cursor:not-allowed!important;box-shadow:none!important;pointer-events:none!important;
+}

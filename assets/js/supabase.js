@@ -1105,7 +1105,7 @@ window.avBatch=(uid,clear,refresh,ask)=>{
  root.addEventListener('click',e=>{const b=item(e);if(!b||(!busy&&!held&&!selected.size))return;e.preventDefault();e.stopImmediatePropagation();if(!busy&&held!==b)toggle(b);held=null},true);
  async function remove(){
  if(busy||!selected.size||!await ask())return;busy=true;paint();let failed=false;
- try{for(const id of [...selected]){try{await clear(id);selected.delete(id)}catch{failed=true}}await refresh()}finally{busy=false;paint();if(failed)alert(t(11))}
+ try{for(const id of [...selected]){try{await clear(id);selected.delete(id)}catch{failed=true}}await refresh()}finally{busy=false;paint();if(failed){if(window.VGNotice)await window.VGNotice(t(11),{kind:'error'});else alert(t(11))}}
  }
 };
 const forms=new WeakMap();

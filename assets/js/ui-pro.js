@@ -1,5 +1,19 @@
 /* AvtoVİP Professional UI v20 — progressive UX layer; preserves marketplace contracts. */
 (()=>{'use strict';
+ // İstifadəçi xəbərdarlıqları: brauzer pəncərəsi deyil, VelozaGo dialoqu.
+ window.VGNotice=(message,{confirm=false,kind='info',title=''}={})=>new Promise(resolve=>{
+   const translate=v=>window.VG?.t?.(v)||v;
+   const d=document.createElement('dialog');d.className='vg-notice-dialog vg-notice-'+(confirm?'confirm':kind);
+   const symbol=confirm?'fa-circle-question':kind==='error'?'fa-circle-exclamation':kind==='success'?'fa-circle-check':'fa-circle-info';
+   d.innerHTML='<i class="fa-solid '+symbol+' vg-notice-symbol" aria-hidden="true"></i><h3></h3><p></p><div class="vg-notice-actions">'+(confirm?'<button type="button" class="btn btn-outline" data-no></button>':'')+'<button type="button" class="btn" data-yes></button></div>';
+   d.querySelector('h3').textContent=translate(title||(confirm?'Təsdiq':kind==='error'?'Xəta':kind==='success'?'Uğurlu':'Məlumat'));
+   d.setAttribute('aria-label',d.querySelector('h3').textContent);d.querySelector('p').textContent=String(message||'');d.querySelector('[data-yes]').textContent=translate(confirm?'Təsdiq et':'Bağla');
+   const no=d.querySelector('[data-no]');if(no){no.textContent=translate('Ləğv et');no.onclick=()=>d.close('no');no.autofocus=true}else d.querySelector('[data-yes]').autofocus=true;
+   d.querySelector('[data-yes]').onclick=()=>d.close('yes');
+   d.addEventListener('close',()=>{const yes=d.returnValue==='yes';d.remove();resolve(yes)},{once:true});
+   document.body.append(d);d.showModal();
+ });
+
  const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)];
  const sb=window.avtoDb?.client; const page=document.body?.dataset.page||'';
  const lang=()=>localStorage.getItem('avtovip-lang')||'az';
@@ -23,7 +37,7 @@
  function readSoundPrefs(){try{soundPrefs=JSON.parse(localStorage.getItem(soundKey())||'{}')||{}}catch{soundPrefs={}}}
  const soundMode=()=>soundPrefs.mode||(localStorage.getItem('avtovip-sounds')==='off'?'silent':'sound');
  function saveSoundPrefs(){localStorage.setItem(soundKey(),JSON.stringify(soundPrefs))}
- function sound(kind='notification',preview=false){try{const i=Math.max(0,soundKinds.indexOf(kind)),mode=soundMode();if(!preview&&mode==='silent')return;if(!preview&&mode==='vibration'){navigator.vibrate?.(kind==='offer'?120:45);return}const selected=soundPrefs[kind]||soundTier,tier=selected==='free'||selected===soundTier?selected:'free';const audio=new Audio('assets/sounds/'+soundFiles[tier][i]+'.mp3');if(preview&&soundAudio)soundAudio.pause();soundAudio=audio;audio.volume=.52;audio.play().catch(()=>{if(preview)alert('Səs brauzer tərəfindən bloklanıb.')})}catch{}}
+ function sound(kind='notification',preview=false){try{const i=Math.max(0,soundKinds.indexOf(kind)),mode=soundMode();if(!preview&&mode==='silent')return;if(!preview&&mode==='vibration'){navigator.vibrate?.(kind==='offer'?120:45);return}const selected=soundPrefs[kind]||soundTier,tier=selected==='free'||selected===soundTier?selected:'free';const audio=new Audio('assets/sounds/'+soundFiles[tier][i]+'.mp3');if(preview&&soundAudio)soundAudio.pause();soundAudio=audio;audio.volume=.52;audio.play().catch(()=>{if(preview)window.VGNotice('Səs brauzer tərəfindən bloklanıb.',{kind:'error'})})}catch{}}
  function renderSoundSettings(){const host=$('#vgSoundSettings');if(!host)return;host.className='vg-sound-settings vg-sound-'+soundTier;document.body.dataset.vgTier=soundTier;host.innerHTML='<div class="vg-sound-modes" role="group" aria-label="Səs rejimi">'+[['silent','bell-slash','Səssiz'],['vibration','mobile-screen-button','Vibrasiya'],['sound','volume-high','Səs']].map(([m,i,l])=>'<button type="button" data-sound-mode="'+m+'" title="'+l+'" aria-label="'+l+'" aria-pressed="'+(soundMode()===m)+'" class="btn btn-outline btn-sm '+(soundMode()===m?'active':'')+'"><i class="fa-solid fa-'+i+'"></i></button>').join('')+'</div>'+soundKinds.map((k,i)=>'<div class="vg-sound-row"><span><i class="fa-solid fa-'+soundIcons[i]+'"></i> '+soundLabels[i]+'</span><select aria-label="'+soundLabels[i]+'" data-sound-kind="'+k+'">'+(soundTier==='free'?['free']:['free',soundTier]).map(t=>'<option value="'+t+'" '+((soundPrefs[k]||soundTier)===t?'selected':'')+'>'+soundNames[t][i]+'</option>').join('')+'</select><button type="button" class="btn btn-outline btn-sm" data-sound-preview="'+k+'" aria-label="Dinlə"><i class="fa-solid fa-play"></i></button></div>').join('')+'<p class="muted small">Səs və vibrasiya cihazın və brauzerin icazəsindən asılıdır.</p>';host.querySelectorAll('[data-sound-mode],[data-sound-preview]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();if(b.dataset.soundMode){soundPrefs.mode=b.dataset.soundMode;saveSoundPrefs();host.querySelectorAll('[data-sound-mode]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});if(soundPrefs.mode==='vibration')navigator.vibrate?.(45)}else sound(b.dataset.soundPreview,true)});host.onchange=e=>{if(e.target.dataset.soundKind){soundPrefs[e.target.dataset.soundKind]=e.target.value;saveSoundPrefs()}}}
  async function setupSoundAccount(id){soundUser=id;readSoundPrefs();try{const u=await window.avtoDb.getProfile(id);soundTier=soundFiles[u?.membership_tier]&&(!u.membership_expires_at||Date.parse(u.membership_expires_at)>Date.now())?u.membership_tier:'free'}catch{soundTier='free'}renderSoundSettings()}
  readSoundPrefs();renderSoundSettings();

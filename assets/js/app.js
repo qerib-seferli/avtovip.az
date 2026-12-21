@@ -984,8 +984,10 @@
 
   function listingBadges(x){
     let out='';
-    if(x.status!=='sold'&&x.is_premium&&(!x.premium_until||Date.parse(x.premium_until)>Date.now()))out+='<span class="badge premium"><i class="fa-solid fa-gem"></i> PREMIUM</span>';
-    else if(x.status!=='sold'&&x.is_vip&&(!x.vip_until||Date.parse(x.vip_until)>Date.now()))out+='<span class="badge vip"><i class="fa-solid fa-crown"></i> VIP</span>';
+    const promo=k=>'<span class="vg-promo-mark vg-promo-'+k+'" role="img" title="'+(k==='vip'?'VIP':'Premium')+'" aria-label="'+(k==='vip'?'VIP':'Premium')+'"><img class="vg-promo-img" src="assets/img/identity/'+(k==='vip'?'vip-frame.webp':'premium-frame.webp')+'" alt=""></span>';
+    const home=document.body.dataset.page==='home';
+    if(x.status!=='sold'&&x.is_premium&&(!x.premium_until||Date.parse(x.premium_until)>Date.now()))out+=home?promo('premium'):'<span class="badge premium"><i class="fa-solid fa-gem"></i> PREMIUM</span>';
+    else if(x.status!=='sold'&&x.is_vip&&(!x.vip_until||Date.parse(x.vip_until)>Date.now()))out+=home?promo('vip'):'<span class="badge vip"><i class="fa-solid fa-crown"></i> VIP</span>';
     if(x.is_verified)out+='<span class="badge verified"><i class="fa-solid fa-circle-check"></i> VERIFIED</span>';
     if(x.is_credit)out+='<span class="badge listing-icon-badge listing-credit-badge" title="Kredit" aria-label="Kredit"><i class="fa-solid fa-hand-holding-dollar"></i></span>';
     if(x.is_barter)out+='<span class="badge listing-icon-badge listing-barter-badge" title="Barter" aria-label="Barter"><i class="fa-solid fa-right-left"></i></span>';

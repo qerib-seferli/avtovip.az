@@ -3939,3 +3939,34 @@ body[data-page="public-user"] #publicProfile .public-trust-circle{flex:0 0 48px}
 body[data-page="public-user"] #publicProfile .public-trust-copy{min-width:0}
 html[data-theme="light"] body[data-page="public-user"] #publicProfile :is(.public-trust-copy strong,.public-trust-circle b,.profile-stats b,.public-name-label,.public-bio,.public-location){color:#20252c!important}
 html[data-theme="light"] body[data-page="public-user"] #publicProfile :is(.public-trust-copy>span,.profile-stats span){color:#4f5964!important}
+
+/* VG31 — VelozaGo vahid bildiriş və paket nişanları. */
+.vg-notice-dialog{box-sizing:border-box;width:min(390px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px 20px!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--surface,#181c24)!important;color:var(--text,#f0f2f5)!important;box-shadow:0 18px 60px #0007;text-align:center}
+.vg-notice-dialog::backdrop{background:rgba(0,0,0,.66)}
+.vg-notice-symbol{font-size:36px;color:#d31320;margin:0 0 12px}
+.vg-notice-success .vg-notice-symbol{color:#29bd82}
+.vg-notice-error .vg-notice-symbol{color:#f04455}
+.vg-notice-dialog h3{font-size:18px;line-height:1.3;margin:0 0 9px}
+.vg-notice-dialog p{font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;margin:0 0 20px}
+.vg-notice-actions{display:flex;align-items:center;justify-content:center;gap:9px}
+.vg-notice-actions .btn{min-width:106px;max-width:100%;flex:0 1 auto}
+.vg-notice-confirm .vg-notice-actions .btn{flex:1}
+.vg-promo-mark{display:inline-grid!important;place-items:center;flex:0 0 34px;width:34px;height:30px;overflow:hidden;isolation:isolate;border-radius:7px;background:rgba(16,19,25,.76);box-shadow:0 1px 6px #0006;line-height:1}
+.vg-promo-mark .vg-promo-img,.listing-card .listing-photo .vg-promo-mark .vg-promo-img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important;border:0!important;border-radius:0!important}
+.vg-promo-premium .vg-promo-img{transform:translateY(-9%) scale(1.47)}
+.vg-promo-vip .vg-promo-img{transform:scale(1.08)}
+body[data-page="home"] .listing-photo .card-badges{align-items:center;gap:4px}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon,
+body[data-page="profile"] #pfTrust .pf-trust-circle-wrap .vg-head-icon{position:static!important;inset:auto!important;width:clamp(52px,15vw,64px)!important;height:clamp(52px,15vw,64px)!important;flex:0 0 clamp(52px,15vw,64px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon[src$="premium-frame.webp"],
+body[data-page="profile"] #pfTrust .vg-head-icon[src$="premium-frame.webp"]{transform:translateY(-7%) scale(1.27)!important}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon[src$="vip-frame.webp"],
+body[data-page="profile"] #pfTrust .vg-head-icon[src$="vip-frame.webp"]{transform:scale(1.03)!important}
+body[data-page="public-user"] #publicListings .vg-public-sold-stamp{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+body[data-page="public-user"] #publicListings .vg-public-sold-stamp::before{content:"";position:absolute;width:72%;height:38%;max-height:58px;min-height:34px;box-sizing:border-box;border:3px solid rgba(235,28,45,.96);border-radius:10px;background:rgba(145,0,13,.16);box-shadow:inset 0 0 0 2px rgba(235,28,45,.35),0 4px 14px #0005;transform:rotate(-13deg)}
+body[data-page="public-user"] #publicListings .vg-public-sold-stamp::after{content:"";position:absolute;width:64%;height:27%;max-height:42px;min-height:24px;box-sizing:border-box;border:1px solid rgba(255,78,89,.72);border-radius:6px;transform:rotate(-13deg)}
+body[data-page="public-user"] #publicListings .vg-public-sold-stamp b{position:relative;z-index:2;color:#ff2638!important;font-size:clamp(9px,2.5vw,13px);font-weight:1000;line-height:1;letter-spacing:.14em;transform:rotate(-13deg);text-shadow:0 2px 4px #000b}
+@media(max-width:380px){
+ body[data-page="public-user"] #publicProfile .public-trust,body[data-page="profile"] #pfTrust .pf-trust-circle-wrap{gap:4px!important}
+ body[data-page="public-user"] #publicProfile .public-trust-copy,body[data-page="profile"] #pfTrust .pf-trust-copy{flex:0 1 auto!important}
+}

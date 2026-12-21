@@ -545,5 +545,37 @@ function loadBrandLogos() {
       ...ordered.slice(0,3).map(([,label,value])=>label+' '+value)].filter(Boolean);
   }
   const CATEGORY_CONDITIONS = new Set(['Lizinq','Sənədləri qaydasında','Qeydiyyat sənədi','Uçuşa yararlılıq sertifikatı','Texniki baxış','Servis tarixçəsi','Zəmanət','Gömrük sənədi']);
-  window.AvtoVIPInternational={CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,canonicalBrand,equivalentBrands,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||localLabel(value,lang),typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||localLabel(value,lang),GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
+  const COUNTRY_VIEW={AZ:[40.35,47.7,6],RU:[61.5,90,3],TR:[39,35,5],GE:[42.1,43.5,6],US:[39,-98,4],GB:[54.5,-3,5],DE:[51,10,5],FR:[46.4,2.3,5],IT:[42.5,12.5,5],ES:[40.2,-3.7,5],AE:[24.4,54.4,7],CN:[35,103,4],JP:[36.2,138.2,5],CA:[56,-106,3],KZ:[48,67,4],UZ:[41.4,64.6,5],UA:[49,31,5],PL:[52,19,6],NL:[52.2,5.3,7],BE:[50.8,4.6,7],AT:[47.6,14.1,7],CH:[46.8,8.2,7],SE:[62,15,4],NO:[64.5,12,4],FI:[64.5,26,5],DK:[56.1,9.5,7],CZ:[49.8,15.4,7],SK:[48.7,19.7,7],RO:[45.9,24.9,6],BG:[42.7,25.5,7],GR:[39.1,22.9,6],PT:[39.6,-8,6],BR:[-10,-52,4],MX:[23.7,-102,5],AR:[-34,-64,4],IN:[22.8,79,4],PK:[30.4,69.4,5],KR:[36.3,127.8,7]};
+const AZ_GEO={
+ 'abseron rayonu':[40.4700,49.6500],'agcabedi rayonu':[40.0500,47.4600],'agdam rayonu':[39.9900,46.9300],'agdas rayonu':[40.6500,47.4800],'agstafa rayonu':[41.1200,45.4500],'agsu rayonu':[40.5700,48.4000],'astara rayonu':[38.4600,48.8700],'babek rayonu':[39.1500,45.4500],'balaken rayonu':[41.7300,46.4100],'berde rayonu':[40.3700,47.1300],'beyleqan rayonu':[39.7700,47.6200],'bilesuvar rayonu':[39.4600,48.5500],'cebrayil rayonu':[39.4000,47.0300],'celilabad rayonu':[39.2100,48.5000],'daskesen rayonu':[40.5200,46.0800],'fuzuli rayonu':[39.6000,47.1500],'gedebey rayonu':[40.5700,45.8100],'goranboy rayonu':[40.6100,46.7900],'goycay rayonu':[40.6500,47.7400],'goygol rayonu':[40.5900,46.3200],'haciqabul rayonu':[40.0400,48.9400],'xacmaz rayonu':[41.4700,48.8100],'xizi rayonu':[40.9100,49.0700],'xocali rayonu':[39.9100,46.7900],'xocavend rayonu':[39.8000,47.1000],'imisli rayonu':[39.8700,48.0600],'ismayilli rayonu':[40.7900,48.1500],'kelbecer rayonu':[40.1000,46.0400],'kengerli rayonu':[39.4000,45.1600],'kurdemir rayonu':[40.3400,48.1600],'qax rayonu':[41.4200,46.9200],'qazax rayonu':[41.0900,45.3700],'qebele rayonu':[40.9800,47.8500],'qobustan rayonu':[40.5300,48.9300],'quba rayonu':[41.3600,48.5100],'qubadli rayonu':[39.3400,46.5800],'qusar rayonu':[41.4300,48.4300],'lacin rayonu':[39.6400,46.5500],'lenkeran rayonu':[38.7500,48.8500],'lerik rayonu':[38.7700,48.4100],'masalli rayonu':[39.0300,48.6700],'neftcala rayonu':[39.3700,49.2500],'oguz rayonu':[41.0700,47.4700],'ordubad rayonu':[38.9100,46.0200],'saatli rayonu':[39.9300,48.3700],'sabirabad rayonu':[40.0100,48.4800],'sederek rayonu':[39.7100,44.8800],'salyan rayonu':[39.6000,48.9800],'samux rayonu':[40.7600,46.4100],'siyezen rayonu':[41.0800,49.1100],'sabran rayonu':[41.2000,48.9900],'sahbuz rayonu':[39.4100,45.5700],'samaxi rayonu':[40.6300,48.6400],'semkir rayonu':[40.8300,46.0200],'serur rayonu':[39.5500,44.9800],'susa rayonu':[39.7600,46.7500],'terter rayonu':[40.3400,46.9300],'tovuz rayonu':[40.9900,45.6300],'ucar rayonu':[40.5200,47.6500],'yardimli rayonu':[38.9200,48.2400],'yevlax rayonu':[40.6100,47.1500],'zaqatala rayonu':[41.6300,46.6400],'zengilan rayonu':[39.0800,46.6500],'zerdab rayonu':[40.2200,47.7100],
+ 'baki seheri':[40.4093,49.8671],'gence seheri':[40.6828,46.3606],'lenkeran seheri':[38.7529,48.8475],'mingecevir seheri':[40.7703,47.0489],'naftalan seheri':[40.5067,46.8250],'naxcivan seheri':[39.2089,45.4122],'seki seheri':[41.1975,47.1571],'sirvan seheri':[39.9378,48.9290],'sumqayit seheri':[40.5897,49.6686],'yevlax seheri':[40.6172,47.1500]
+};
+
+  function geoKey(v){return String(v||'').normalize('NFKD').toLocaleLowerCase('az').replace(/[\u0300-\u036f]/g,'').replace(/ə/g,'e').replace(/ı/g,'i').replace(/[^\p{L}\p{N}]+/gu,'')}
+  function geoCoords(x){const a=x?.latitude??x?.lat,b=x?.longitude??x?.lng??x?.lon;if(a==null||b==null||String(a).trim()===''||String(b).trim()==='')return null;const lat=Number(a),lng=Number(b);return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?[lat,lng]:null}
+  async function profileLocation(country,city,state,lang='az'){
+    country=String(country||'').toUpperCase();const ck=geoKey(city),sk=geoKey(state),match=(x,k)=>!!k&&[x?.name,x?.native].some(v=>geoKey(v)===k);
+    const fallback=COUNTRY_VIEW[country]||[20,0,2.25];
+    if(country==='AZ'){
+      const direct={'xirdalan':[40.4481,49.755]}; // şəhər mərkəzi, GPS deyil
+      const entries=Object.entries(AZ_GEO);
+      const cityPoint=direct[ck]||entries.find(([name])=>geoKey(name)===ck+'seheri')?.[1]||entries.find(([name])=>geoKey(name)===ck+'rayonu')?.[1];
+      const statePoint=entries.find(([name])=>geoKey(name)===sk)?.[1];
+      if(cityPoint)return {pos:[...cityPoint,11],resolved:true};
+      if(statePoint)return {pos:[...statePoint,city?10:9],resolved:true};
+      return {pos:fallback,resolved:false};
+    }
+    try{
+      const h=await countryHierarchy(country,lang),states=h?.states||[];
+      let st=states.find(x=>match(x,sk));if(!st&&ck)st=states.find(x=>(x.cities||[]).some(c=>match(c,ck)));
+      let ct=ck?(st?.cities||states.flatMap(x=>x.cities||[])).find(x=>match(x,ck)):null;
+      const cp=geoCoords(ct),sp=geoCoords(st),hp=geoCoords(h?.country);
+      if(cp)return {pos:[...cp,11],resolved:true};
+      if(sp)return {pos:[...sp,8],resolved:true};
+      if(hp)return {pos:[...hp,5],resolved:false};
+    }catch(e){console.warn('[VelozaGo profile location]',e)}
+    return {pos:fallback,resolved:false};
+  }
+
+  window.AvtoVIPInternational={profileLocation,CATEGORY_CONDITIONS,listingCurrencies,identifierLabel,identifierLookupUrl,listingSpecs,specialistCardMeta,loadUnifiedCatalog,loadBrandLogos,canonicalBrand,equivalentBrands,SPEC_FIELDS,specLabel,specApplicable,CATEGORY_TYPES,CATEGORY_EXTRAS,featureLabel:(value,lang)=>FEATURE_LABELS[lang]?.[value]||localLabel(value,lang),typeLabel:(value,lang)=>extraTypeLabels[value]?.[lang]||CATEGORY_TYPE_LABELS[lang]?.[value]||localLabel(value,lang),GEO_BASE,VEHICLE_BASE,VEHICLE_INDEX_URL,LOCAL_VEHICLE_MAKES,LOCAL_VEHICLE_MODELS,BLOCKED_COUNTRIES,BLOCKED_CURRENCIES,countries,countryHierarchy,cities,makes,models,locale,collator,sortByName,countryName,formatMoney,currencyForCountry,slug};
 })();
