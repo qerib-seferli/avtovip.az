@@ -3107,3 +3107,12 @@ body[data-page="profile"] #pfOwnListings .pf-own-listing-card .vg-pin-overlay{
 }
 body[data-page="profile"] #pfOwnListings .pf-own-listing-card .vg-pin-overlay i{font-size:12px!important;line-height:1!important}
 body[data-page="profile"] #pfOwnListings .pf-own-listing-card:has(.vg-pin-overlay) .vg-listing-tags{right:31px!important;top:4px!important}
+
+/* VG30 — boş kart deyil, bütün panelin boş vəziyyəti. */
+body[data-page="profile"] :is(#pfOwnListings,#pfOwnFeed,#pfOwnReels,.pf-list,.pf-library-viewport,.pf-post-grid):has(>.pf-empty:only-child){
+  display:block!important;grid-template-columns:none!important;grid-auto-columns:auto!important;overflow-x:hidden!important;
+}
+body[data-page="profile"] :has(>.pf-empty:only-child)>.pf-empty{
+  display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;
+}
+body[data-page="profile"] .pf-empty>span{flex:0 1 auto!important;width:auto!important;max-width:none!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}

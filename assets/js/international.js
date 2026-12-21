@@ -505,9 +505,8 @@ function loadBrandLogos() {
     const code = String(identifier||'').trim();
     const kind = identifierKind(listing.vehicle_category,listing.vehicle_specs?.vehicle_type);
     if (kind==='vin' && /^[A-HJ-NPR-Z0-9]{17}$/i.test(code)) {
-      const url = new URL('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(code.toUpperCase()));
-      url.searchParams.set('format','json');
-      return url.href;
+      // VIN üçün Bid.Cars-ın öz axtarış səhifəsi; digər identifikatorlar dəyişmir.
+      return 'https://bid.cars/en/bidfax';
     }
     const context = {
       vin:'VIN decoder',pin:'equipment PIN serial number',

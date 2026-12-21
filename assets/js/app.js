@@ -984,8 +984,8 @@
 
   function listingBadges(x){
     let out='';
-    if(x.is_premium)out+='<span class="badge premium"><i class="fa-solid fa-gem"></i> PREMIUM</span>';
-    else if(x.is_vip)out+='<span class="badge vip"><i class="fa-solid fa-crown"></i> VIP</span>';
+    if(x.status!=='sold'&&x.is_premium&&(!x.premium_until||Date.parse(x.premium_until)>Date.now()))out+='<span class="badge premium"><i class="fa-solid fa-gem"></i> PREMIUM</span>';
+    else if(x.status!=='sold'&&x.is_vip&&(!x.vip_until||Date.parse(x.vip_until)>Date.now()))out+='<span class="badge vip"><i class="fa-solid fa-crown"></i> VIP</span>';
     if(x.is_verified)out+='<span class="badge verified"><i class="fa-solid fa-circle-check"></i> VERIFIED</span>';
     if(x.is_credit)out+='<span class="badge listing-icon-badge listing-credit-badge" title="Kredit" aria-label="Kredit"><i class="fa-solid fa-hand-holding-dollar"></i></span>';
     if(x.is_barter)out+='<span class="badge listing-icon-badge listing-barter-badge" title="Barter" aria-label="Barter"><i class="fa-solid fa-right-left"></i></span>';
@@ -1631,14 +1631,41 @@
     const identifier = specialist ? (x.vehicle_specs?.identifier || x.vin) : x.vin;
     const idLabel = intl.identifierLabel(x.vehicle_category,x.vehicle_specs?.vehicle_type,lang);
     const lookup = identifier ? intl.identifierLookupUrl(x,identifier) : '';
-    const vinApi = lookup.startsWith('https://vpic.nhtsa.dot.gov/api/');
+    const vinBid = lookup === 'https://bid.cars/en/bidfax';
     const copyLabel = ({az:'Kopyala',en:'Copy',ru:'Копировать',tr:'Kopyala',ka:'კოპირება'})[lang];
-    const identifierLink = identifier ? `<a class="gallery-vin-code" href="${esc(vinApi?'https://vpic.nhtsa.dot.gov/decoder/':lookup)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(idLabel+': '+identifier)}" title="${esc(idLabel+': '+identifier)}">${esc(identifier)}</a><button type="button" class="gallery-vin-copy" title="${esc(copyLabel)}" aria-label="${esc(copyLabel+' '+idLabel)}"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>` : '';
+    const identifierLink = identifier ? `<a class="gallery-vin-code" href="${esc(lookup)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(idLabel+': '+identifier)}" title="${esc((vinBid?'Bid.Cars · ':'')+idLabel+': '+identifier)}">${esc(identifier)}</a><button type="button" class="gallery-vin-copy" title="${esc(copyLabel)}" aria-label="${esc(copyLabel+' '+idLabel)}"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>${vinBid?'<a class="gallery-bidcars-direct" href="https://bid.cars/en/bidfax" target="_blank" rel="noopener noreferrer" title="Bid.Cars · BidFax" aria-label="Bid.Cars · BidFax"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>':''}` : '';
     const lowerActions='';
     root.innerHTML=`<div class="detail-layout"><div class="stack"><section class="panel gallery"><div class="gallery-main" id="galleryMain"><img id="mainPhoto" src="${esc(photos[0])}" alt="${esc(x.title||`${x.brand} ${x.model}`)}"><div class="gallery-vin"><span class="gallery-country-flag">${esc(flag||x.country_code||'')}</span>${identifierLink}</div><button type="button" class="gallery-fav ${isFav?'active':''}" id="detailPhotoFav" aria-label="Sevimlilər"><i class="fa-${isFav?'solid':'regular'} fa-heart"></i></button><button class="gallery-nav gallery-prev" type="button" aria-label="Əvvəlki şəkil"><i class="fa-solid fa-chevron-left"></i></button><button class="gallery-nav gallery-next" type="button" aria-label="Növbəti şəkil"><i class="fa-solid fa-chevron-right"></i></button><div class="gallery-photo-actions">${lowerActions}</div><div class="gallery-zoom-tools"><button type="button" data-gallery-zoom="out" aria-label="Kiçilt"><i class="fa-solid fa-minus"></i></button><button type="button" data-gallery-full aria-label="Tam ekran"><i class="fa-solid fa-expand"></i></button><button type="button" data-gallery-zoom="in" aria-label="Böyüt"><i class="fa-solid fa-plus"></i></button></div></div><div class="gallery-thumbs">${photos.map((p,i)=>`<button class="gallery-thumb ${i===0?'active':''}" data-photo="${esc(p)}" data-index="${i}"><img src="${esc(p)}" alt=""></button>`).join('')}</div></section>${x.video_url?`<section class="panel" style="padding:12px"><div class="section-head"><h3><i class="fa-solid fa-video" aria-hidden="true"></i> Video</h3></div><video controls playsinline preload="metadata" style="display:block;width:100%;max-height:65vh;background:#000;border-radius:10px" src="${esc(x.video_url)}" aria-label="Video"></video></section>`:''}
       <section class="panel detail-main"><div class="detail-title"><div><h1>${esc(x.brand)} ${esc(x.model)}</h1><div class="muted small">${esc([x.generation,x.trim].filter(Boolean).join(' • '))}${(x.generation||x.trim)?' • ':''}${x.year}${specialist&&!x.mileage?'':` • ${Number(x.mileage||0).toLocaleString(locale())} km`}</div><div class="detail-location-line">${esc(detailLocation)}</div></div><div class="card-badges" style="position:static;max-width:none">${listingBadges(x)}</div></div><div class="detail-price">${money(x.price,x.currency)}</div>${insight?`<div class="price-insight"><span class="badge ${priceClass}">${esc(priceLabel)}</span><span>Median: <strong>${money(insight.median,x.currency)}</strong> • ${insight.count} elan</span></div>`:''}<div class="divider"></div><div class="detail-actions detail-actions-compact"><button class="btn btn-outline" id="detailCompare"><i class="fa-solid fa-code-compare"></i>${t('compare')}</button><button class="btn btn-outline" id="detailShare"><i class="fa-solid fa-share-nodes"></i>${t('share')}</button></div><div class="divider"></div><div class="spec-grid">${detailSpecs.map(([a,b])=>`<div class="spec"><span>${esc(staticText(a))}</span><strong>${esc(staticText(b??'-'))}</strong></div>`).join('')}</div>${x.equipment?.length?`<div class="divider"></div><h3>Təchizat</h3><div class="equipment-list">${x.equipment.map(y=>`<span class="equipment-tag"><i class="fa-solid fa-circle-check"></i> ${esc(equipmentLabel(y))}</span>`).join('')}</div>`:''}</section></div>
-      <aside class="detail-sidebar stack"><section class="panel seller-card"><div class="row"><span class="seller-avatar-shell avatar-shell ${seller?.membership_tier||'free'}${avatarVerifiedClass(seller?.is_verified)}"><img class="seller-avatar" src="${esc(seller?.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${seller?.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown" aria-label="VIP"></i>':seller?.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem" aria-label="Premium"></i>':''}</span><div class="grow"><strong class="seller-name-line"><span class="seller-name-text">${esc(name)}</span>${seller?.is_verified?verifiedBadge():''}</strong><div class="muted small">${studioSeller?'VelozaGo vasitəsilə':seller?.role==='dealer'?'Diler':'Şəxsi satıcı'}</div>${studioSeller?`<div class="muted small">Elan sahibi: <strong>${esc(studioSeller)}</strong></div>`:''}<div class="detail-trust-inline"><span class="detail-trust-stars" aria-label="Etibar ulduzları">${Array.from({length:5},(_,i)=>`<i class="fa-solid fa-star ${i<Math.max(0,Math.min(5,Math.floor(Number(seller?.trust_score??50)/20)))?'earned':''}"></i>`).join('')}</span><div class="detail-trust-circle-wrap"><span class="detail-trust-circle" style="--score:${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))};--trust:${Number(seller?.trust_score??50)>=80?'#37d38a':Number(seller?.trust_score??50)>=60?'#e2b83c':Number(seller?.trust_score??50)>=40?'#ff9f43':'#ef4d56'}" aria-label="Etibar ${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%"><b>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%</b></span><span class="detail-trust-copy"><strong>Etibar</strong><small>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}/100</small></span></div></div></div></div><div class="contact-grid contact-grid-three">${phone?`<a class="btn contact-call" href="tel:${esc(phone)}"><i class="fa-solid fa-phone"></i>${t('call')}</a>`:''}${wa?`<a class="btn btn-whatsapp contact-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Salam. VelozaGo-da ${x.brand} ${x.model} (${x.year}) elanınızla maraqlanıram: ${location.href}`)}"><i class="fa-brands fa-whatsapp"></i>${t('whatsapp')}</a>`:''}${!seller?.can_dm?'':currentUser?.id===x.user_id?`<button class="btn btn-outline contact-message" disabled><i class="fa-regular fa-comment-dots"></i>Mesaj</button>`:`<a class="btn contact-message" href="mesajlar.html?with=${x.user_id}&listing=${x.id}"><i class="fa-regular fa-comment-dots"></i>Mesaj</a>`}</div><div class="seller-description"><h3>Açıqlama</h3><p ${x.description?'data-vg-copy':''}>${esc(x.description||'Açıqlama əlavə edilməyib.')}</p></div></section>${hist.length?`<section class="panel panel-pad sidebar-price-history"><div class="section-head"><h3>Qiymət tarixçəsi</h3></div><div class="price-history">${hist.map(h=>`<div class="price-row"><span>${dateText(h.created_at)}</span><span class="price-history-values">${h.old_price!=null?`<del style="color:inherit;opacity:.75">${money(h.old_price,h.from)}</del>${h.from!==h.currency?'→':+h.new_price<+h.old_price?'<b style="color:#16b570;font-size:1.25em">↓</b>':'<b style="color:#ef4444;font-size:1.25em">↑</b>'}`:''}<strong>${money(h.new_price,h.currency)}</strong></span></div>`).join('')}</div></section>`:''}<section class="panel panel-pad"><div class="section-head"><h3>Təhlükəsiz alış</h3></div><p class="muted small">${esc(purchaseAdvice(x.vehicle_category))}</p><button class="btn btn-outline btn-block" id="reportBtn"><i class="fa-regular fa-flag"></i>${t('report')}</button></section></aside></div>`;
+      <aside class="detail-sidebar stack"><section class="panel seller-card"><div class="row"><span class="seller-avatar-shell avatar-shell ${seller?.membership_tier||'free'}${avatarVerifiedClass(seller?.is_verified)}"><img class="seller-avatar" src="${esc(seller?.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${seller?.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown" aria-label="VIP"></i>':seller?.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem" aria-label="Premium"></i>':''}</span><div class="grow"><strong class="seller-name-line"><span class="seller-name-text">${esc(name)}</span>${seller?.is_verified?verifiedBadge():''}</strong><div class="muted small">${studioSeller?'VelozaGo vasitəsilə':seller?.role==='dealer'?'Diler':'Şəxsi satıcı'}</div>${studioSeller?`<div class="muted small">Elan sahibi: <strong>${esc(studioSeller)}</strong></div>`:''}<div class="detail-trust-inline"><span class="detail-trust-stars" aria-label="Etibar ulduzları">${Array.from({length:5},(_,i)=>`<i class="fa-solid ${Math.round(Number(seller?.trust_score??50)/10)/2-i===.5?'fa-star-half-stroke':'fa-star'} ${i<Math.max(0,Math.min(5,Math.round(Number(seller?.trust_score??50)/10)/2))?'earned':''}"></i>`).join('')}</span><div class="detail-trust-circle-wrap"><span class="detail-trust-circle" style="--score:${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))};--trust:${Number(seller?.trust_score??50)>=80?'#37d38a':Number(seller?.trust_score??50)>=60?'#e2b83c':Number(seller?.trust_score??50)>=40?'#ff9f43':'#ef4d56'}" aria-label="Etibar ${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%"><b>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%</b></span><span class="detail-trust-copy"><strong>Etibar</strong><small>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}/100</small></span></div></div></div></div><div class="contact-grid contact-grid-three">${phone?`<a class="btn contact-call" href="tel:${esc(phone)}"><i class="fa-solid fa-phone"></i>${t('call')}</a>`:''}${wa?`<a class="btn btn-whatsapp contact-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Salam. VelozaGo-da ${x.brand} ${x.model} (${x.year}) elanınızla maraqlanıram: ${location.href}`)}"><i class="fa-brands fa-whatsapp"></i>${t('whatsapp')}</a>`:''}${!seller?.can_dm?'':currentUser?.id===x.user_id?`<button class="btn btn-outline contact-message" disabled><i class="fa-regular fa-comment-dots"></i>Mesaj</button>`:`<a class="btn contact-message" href="mesajlar.html?with=${x.user_id}&listing=${x.id}"><i class="fa-regular fa-comment-dots"></i>Mesaj</a>`}</div><div class="seller-description"><h3>Açıqlama</h3><p ${x.description?'data-vg-copy':''}>${esc(x.description||'Açıqlama əlavə edilməyib.')}</p></div></section>${hist.length?`<section class="panel panel-pad sidebar-price-history"><div class="section-head"><h3>Qiymət tarixçəsi</h3></div><div class="price-history">${hist.map(h=>`<div class="price-row"><span>${dateText(h.created_at)}</span><span class="price-history-values">${h.old_price!=null?`<del style="color:inherit;opacity:.75">${money(h.old_price,h.from)}</del>${h.from!==h.currency?'→':+h.new_price<+h.old_price?'<b style="color:#16b570;font-size:1.25em">↓</b>':'<b style="color:#ef4444;font-size:1.25em">↑</b>'}`:''}<strong>${money(h.new_price,h.currency)}</strong></span></div>`).join('')}</div></section>`:''}<section class="panel panel-pad"><div class="section-head"><h3>Təhlükəsiz alış</h3></div><p class="muted small">${esc(purchaseAdvice(x.vehicle_category))}</p><button class="btn btn-outline btn-block" id="reportBtn"><i class="fa-regular fa-flag"></i>${t('report')}</button></section></aside></div>`;
     const gallery=$('#galleryMain'),mainPhoto=$('#mainPhoto'),thumbs=$$('.gallery-thumb');
+    if(vinBid) gallery.querySelector('.gallery-vin-code')?.addEventListener('click',async e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+      const code=String(identifier).trim().toUpperCase();
+      if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(code)) return;
+      // VIN-i müştərinin klikindən sonra yoxla; nəticə yoxdursa rəsmi BidFax açılır.
+      try { navigator.clipboard?.writeText(code)?.catch(()=>{}); } catch {}
+      const tab=window.open('about:blank','_blank');
+      if(!tab) return;
+      try { tab.opener=null; } catch { tab.close(); return; }
+      e.preventDefault();
+      let destination=lookup;
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),3500);
+      try {
+        const res=await fetch('https://bid.cars/app/search/en/vin-lot/'+encodeURIComponent(code)+'/false',{credentials:'omit',signal:controller.signal,headers:{Accept:'application/json'}});
+        if(res.ok){
+          const payload=await res.json();
+          if(typeof payload?.url==='string'){
+            const result=new URL(payload.url,'https://bid.cars');
+            if(result.origin==='https://bid.cars'&&result.pathname.startsWith('/en/lot/')) destination=result.href;
+          }
+        }
+      } catch {} finally {
+        clearTimeout(timer);
+        if(!tab.closed) tab.location.replace(destination);
+      }
+    });
     gallery.querySelector('.gallery-vin-copy')?.addEventListener('click',async()=>{
       try {
         await navigator.clipboard.writeText(identifier);
@@ -1653,11 +1680,6 @@
         selection.removeAllRanges();
       }
       toast(({az:'Kod kopyalandı.',en:'Code copied.',ru:'Код скопирован.',tr:'Kod kopyalandı.',ka:'კოდი დაკოპირდა.'})[lang],'success');
-    });
-    if(vinApi) gallery.querySelector('.gallery-vin-code').addEventListener('click',event=>{
-      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey) return;
-      event.preventDefault();
-      showVinResult(identifier,lookup,x.brand,x.year);
     });
     let galleryIndex=0,galleryScale=1,galleryX=0,galleryY=0,startX=0,startY=0,startDist=0,startScale=1,dragging=false,moved=false;
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1704,44 +1726,6 @@
       `Ödeme yapmadan önce ${subject} ve belgelerini yerinde kontrol edin. Şüpheli ilanları bize bildirin.`,
       `გადახდამდე ადგილზე შეამოწმეთ ${subject} და დოკუმენტები. შეგვატყობინეთ საეჭვო განცხადებების შესახებ.`
     ][index];
-  }
-
-  async function showVinResult(identifier,url,brand,year) {
-    const wording = {
-      az:['VIN yoxlaması','Bağla','Nəticə yüklənir…','Nəticə alınmadı. VIN-i rəsmi dekoderdə yoxlaya bilərsiniz.','Nəticə natamamdır və ya VIN-də uyğunsuzluq var.','Dekoderin marka və ya il məlumatı elandakı məlumatdan fərqlənir.','Marka','Model','Model ili','İstehsalçı','İstehsal ölkəsi'],
-      en:['VIN lookup','Close','Loading result…','No result available. You can check the VIN in the official decoder.','The result is partial or the VIN has an inconsistency.','The decoded make or year differs from the listing.','Make','Model','Model year','Manufacturer','Plant country'],
-      ru:['Проверка VIN','Закрыть','Загрузка результата…','Результат недоступен. Проверьте VIN в официальном декодере.','Результат неполный или в VIN есть несоответствие.','Марка или год выпуска отличаются от объявления.','Марка','Модель','Модельный год','Производитель','Страна производства'],
-      tr:['VIN sorgulama','Kapat','Sonuç yükleniyor…','Sonuç alınamadı. VIN’i resmî sorgulama sayfasından kontrol edebilirsiniz.','Sonuç eksik veya VIN’de tutarsızlık var.','Marka veya model yılı ilandaki bilgiden farklı.','Marka','Model','Model yılı','Üretici','Üretim ülkesi'],
-      ka:['VIN-ის შემოწმება','დახურვა','შედეგი იტვირთება…','შედეგი მიუწვდომელია. VIN შეგიძლიათ ოფიციალურ დეკოდერში შეამოწმოთ.','შედეგი არასრულია ან VIN-ში შეუსაბამობაა.','მარკა ან მოდელის წელი განცხადების მონაცემებისგან განსხვავდება.','მარკა','მოდელი','მოდელის წელი','მწარმოებელი','წარმოების ქვეყანა']
-    };
-    const [title,close,loading,unavailable,partial,mismatch,...labels] = wording[lang] || wording.en;
-    const dialog = document.createElement('dialog');
-    dialog.className = 'panel vin-result-dialog';
-    dialog.setAttribute('aria-label',title);
-    dialog.innerHTML = `<form method="dialog"><h3>${esc(title)}</h3><button class="btn btn-outline btn-sm" autofocus aria-label="${esc(close)}">×</button></form><p><strong>${esc(identifier)}</strong></p><p class="muted" role="status">${esc(loading)}</p><dl></dl><a href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noopener noreferrer">NHTSA VIN Decoder <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>`;
-    document.body.append(dialog);
-    const request = new AbortController();
-    const timeout = setTimeout(()=>request.abort(),10000);
-    dialog.addEventListener('close',()=>{request.abort();dialog.remove()},{once:true});
-    dialog.showModal();
-    const status = dialog.querySelector('[role="status"]');
-    try {
-      const response = await fetch(url,{signal:request.signal});
-      if(!response.ok) throw new Error('VIN lookup unavailable');
-      const result = (await response.json()).Results?.[0];
-      const fields = ['Make','Model','ModelYear','Manufacturer','PlantCountry'];
-      const details = fields.flatMap((key,i)=>result?.[key] ? [[labels[i],result[key]]] : []);
-      if(!details.length) throw new Error('VIN result empty');
-      dialog.querySelector('dl').innerHTML = details.map(([key,value])=>`<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join('');
-      const norm = value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'');
-      const differs = (result.Make && brand && norm(result.Make)!==norm(brand)) || (result.ModelYear && year && String(result.ModelYear)!==String(year));
-      status.textContent = [(!result.Make || !result.Model || result.ErrorCode!=='0') && partial,differs && mismatch].filter(Boolean).join(' ');
-      status.hidden = !status.textContent;
-    } catch {
-      status.textContent = unavailable;
-    } finally {
-      clearTimeout(timeout);
-    }
   }
 
   async function reportListing(id){

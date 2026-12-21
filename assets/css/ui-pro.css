@@ -3889,3 +3889,53 @@ body[data-page="public-user"] #publicListings .mini-listing-media>img{
 }
 body[data-page="public-user"] #publicListings .vg-pinned-icon{font-size:12px!important;line-height:1!important}
 body[data-page="public-user"] .public-avatar-check{display:none!important}
+
+/* VG30 — ictimai profil, satılmış elan, etibar nişanları. */
+body[data-page="public-user"] #publicProfile .public-profile-head{padding:14px!important;min-height:0!important}
+body[data-page="public-user"] #publicProfile .public-profile-head:is(.vip,.premium,.dealer){padding-top:23px!important}
+body[data-page="public-user"] #publicProfile .public-profile-main{align-items:start!important;min-width:0}
+body[data-page="public-user"] #publicProfile .public-avatar-btn{align-self:start!important;margin-top:13px}
+body[data-page="public-user"] #publicProfile .public-trust{flex-wrap:nowrap!important;gap:8px!important}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon{position:static!important;flex:0 0 45px;width:45px;height:40px;max-width:45px;margin-inline-start:4px;object-fit:contain}
+body[data-page="public-user"] #publicProfile .public-profile-head>.member-badge{top:8px!important;right:9px!important}
+body[data-page="public-user"] #publicProfile .public-profile-head:is(.vip,.premium,.dealer) .public-name-row{padding-inline-end:84px}
+body[data-page="public-user"] #publicProfile .public-bio-wrap>.public-bio{grid-column:1/-1;grid-row:1}
+body[data-page="public-user"] #publicProfile .public-bio-wrap>.vg-tr,
+body[data-page="public-user"] #publicProfile .public-bio-wrap>.public-bio-more{font-family:inherit!important;font-size:11px!important;font-weight:700!important;line-height:1.3!important;min-height:27px!important;display:inline-flex;align-items:center!important;padding:4px 6px!important;align-self:center!important}
+body[data-page="public-user"] #publicProfile .public-bio-wrap>.public-bio-more[hidden]{display:none!important}
+body[data-page="public-user"] #publicProfile[data-vg-tier] :is(.public-profile-head,.public-content-panel,.public-safe-buy,.mini-listing){box-shadow:0 0 8px color-mix(in srgb,var(--vg-tier-color,#999) 15%,transparent)!important}
+body[data-page="public-user"] #publicProfile .public-profile-map::after{background:linear-gradient(90deg,rgba(16,21,28,.67),rgba(16,21,28,.34) 56%,rgba(16,21,28,.12))!important}
+html[data-theme="light"] body[data-page="public-user"] #publicProfile .public-profile-map::after{background:linear-gradient(90deg,rgba(255,255,255,.70),rgba(255,255,255,.25))!important}
+.vg-sold-dialog{width:min(350px,calc(100% - 32px));padding:24px!important;border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--text)!important;text-align:center;border-radius:16px!important;box-shadow:0 14px 44px #0005}
+.vg-sold-dialog::backdrop{background:#0009}.vg-sold-dialog .vg-sold-icon{color:#35c88b;font-size:34px;margin-bottom:9px}
+.vg-sold-dialog h3{font-size:18px;margin:3px 0 8px}.vg-sold-dialog p{font-size:14px;line-height:1.45;margin:0 0 18px}.vg-sold-dialog form{display:flex;justify-content:center}.vg-sold-dialog form .btn{min-width:110px}
+@media(max-width:700px){
+ body[data-page="public-user"] #publicProfile .public-profile-head:is(.vip,.premium,.dealer){padding-top:32px!important}
+ body[data-page="public-user"] #publicProfile .public-profile-head:is(.vip,.premium,.dealer) .public-name-row{padding-inline-end:0}
+ body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon{flex-basis:34px;width:34px;height:34px;max-width:34px;margin-inline-start:0}
+ body[data-page="public-user"] #publicProfile .public-profile-map::after{background:linear-gradient(180deg,rgba(16,21,28,.50),rgba(16,21,28,.60))!important}
+ html[data-theme="light"] body[data-page="public-user"] #publicProfile .public-profile-map::after{background:rgba(255,255,255,.59)!important}
+}
+/* VG30 — detal səhifəsində nişanlar bir sətirdə, öz rəngində. */
+body[data-page="detail"] .detail-title{display:flex!important;align-items:flex-start!important;gap:10px!important;flex-wrap:wrap!important}
+body[data-page="detail"] .detail-title>div:first-child{flex:1 1 230px;min-width:0}
+body[data-page="detail"] .detail-title>.card-badges{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;gap:5px!important;flex:0 0 auto!important;margin-inline-start:auto;max-width:100%!important}
+body[data-page="detail"] .detail-title>.card-badges>.badge{display:inline-flex!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;height:28px!important;min-height:28px!important;line-height:1!important}
+body[data-page="detail"] .detail-title>.card-badges>.badge.vip{background:#e2af31!important;color:#19150c!important}
+body[data-page="detail"] .detail-title>.card-badges>.badge.premium{background:#e5d4ab!important;color:#211e18!important}
+body[data-page="detail"] .detail-title>.card-badges>.listing-icon-badge{width:28px!important;min-width:28px!important;padding:0!important;border-radius:50%!important;font-size:12px!important}
+@media(max-width:480px){body[data-page="detail"] .detail-title>div:first-child{flex-basis:100%}body[data-page="detail"] .detail-title>.card-badges{justify-content:flex-start!important;margin-inline-start:0}}
+/* iOS WebKit: bir video səthi, animasiya və gizli dekoder yoxdur. */
+.av-reel-viewer.av-ios-reel.open>.av-reel-stage,
+.av-reel-viewer.av-ios-reel .av-reel-media,
+.av-reel-viewer.av-ios-reel .av-reel-media>video{
+ transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;animation:none!important;transition:none!important;opacity:1!important;
+}
+.av-reel-viewer.av-ios-reel .av-reel-media>video{position:absolute!important;inset:0!important;display:block!important;visibility:visible!important;width:100%!important;height:100%!important;z-index:0!important}
+.av-reel-viewer.av-ios-reel .av-reel-preview-frame{display:none!important}
+
+body[data-page="detail"] .gallery-vin .gallery-bidcars-direct{display:inline-flex!important;align-items:center;justify-content:center;width:25px;height:25px;color:inherit;text-decoration:none;flex:0 0 25px}
+body[data-page="public-user"] #publicProfile .public-trust-circle{flex:0 0 48px}
+body[data-page="public-user"] #publicProfile .public-trust-copy{min-width:0}
+html[data-theme="light"] body[data-page="public-user"] #publicProfile :is(.public-trust-copy strong,.public-trust-circle b,.profile-stats b,.public-name-label,.public-bio,.public-location){color:#20252c!important}
+html[data-theme="light"] body[data-page="public-user"] #publicProfile :is(.public-trust-copy>span,.profile-stats span){color:#4f5964!important}

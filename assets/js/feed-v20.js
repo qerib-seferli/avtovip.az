@@ -328,7 +328,7 @@ function setupGridPlayback(root,cards){
      if(!groups.has(top))groups.set(top,{top,ratio,list:[]});
      groups.get(top).list.push(v)
    }
-   const chosen=[...groups.values()].sort((a,b)=>b.ratio-a.ratio||a.top-b.top)[0]?.list.slice(0,3)||[];
+   const chosen=[...groups.values()].sort((a,b)=>b.ratio-a.ratio||a.top-b.top)[0]?.list.slice(0,iosReelPlayback?1:3)||[];
    for(const v of visible.keys()){
     if(!chosen.includes(v))pause(v);
     else if(v.paused){v.muted=true;v.play().catch(()=>{})}
@@ -477,6 +477,7 @@ function buildReelStage(index){
  return stage;
 }
 
+const iosReelPlayback=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const activeReelStage = modal => modal.querySelector('.av-reel-stage:not(.av-reel-neighbor):not(.av-reel-outgoing):not(.av-reel-pending)');
 function paintReelPreview(stage,video){
  if(!video||video.readyState<2||!video.videoWidth||!video.videoHeight)return false;
@@ -506,6 +507,7 @@ function revealReelPlayback(stage,video){
  else present();
 }
 function preloadAdjacentReels(modal,index){
+ if(iosReelPlayback)return;
  for(const node of modal.querySelectorAll('.av-reel-neighbor')){
   if(Math.abs(Number(node.dataset.reelIndex)-index)!==1)node.remove();
  }
@@ -548,6 +550,7 @@ function bindReelSwipe(modal){
   start.vertical=true;
   start.dy=dy;
   event.preventDefault();
+  if(iosReelPlayback)return;
   const active=activeReelStage(modal);
   const neighbor=modal.querySelector(`.av-reel-neighbor[data-reel-index="${activeModalIndex+(dy<0?1:-1)}"]`);
   if(!active||!neighbor){clearReelDrag(modal);return}
@@ -591,7 +594,22 @@ async function showViewer(index,direction='next'){
  const previous=activeReelStage(modal);
  const v=stage.querySelector('video');
  hardenVideo(v);
- if(previous){
+ if(iosReelPlayback){
+  modal.classList.add('av-ios-reel');
+  // Safari-də arxa plandakı grid dekoderlərini burax.
+  document.querySelectorAll('.av-reel-tile video[src]').forEach(tile=>{
+   tile.dataset.iosReelSrc=tile.getAttribute('src');tile.pause();tile.removeAttribute('src');tile.load();
+  });
+  for(const old of modal.querySelectorAll('.av-reel-stage')){
+   if(old===stage)continue;const oldVideo=old.querySelector('video');
+   if(oldVideo){oldVideo.pause();oldVideo.removeAttribute('src');oldVideo.load()}
+   old.remove();
+  }
+  stage.classList.remove('av-reel-neighbor','av-reel-pending','av-reel-dragging');
+  stage.style.removeProperty('transform');stage.inert=false;stage.querySelector('.av-reel-preview-frame')?.remove();
+  if(!stage.isConnected)modal.append(stage);
+  v.preload='auto';v.playsInline=true;
+ }else if(previous){
   const token=String(performance.now());
   modal.dataset.reelTransition=token;
   const fromIncoming=stage.style.transform;
@@ -635,8 +653,7 @@ async function showViewer(index,direction='next'){
  modal.classList.add('open');
  document.documentElement.classList.add('modal-open');
  pauseAll(v);revealReelPlayback(stage,v);v.muted=!soundEnabled;const reelStage=stage;const syncReelAspect=()=>{const w=Number(v?.videoWidth||0),h=Number(v?.videoHeight||0);if(reelStage&&w&&h)reelStage.classList.toggle('av-reel-landscape',w>h)};if(v?.readyState>=1)syncReelAspect();else v?.addEventListener('loadedmetadata',syncReelAspect,{once:true});const viewerProgress=stage.querySelector('.av-reel-progress');bindSeek(v,viewerProgress);bindSmoothProgress(v,viewerProgress);v.addEventListener('play',()=>{delete v.dataset.manualPaused;stage.querySelector('.av-reel-play-state')?.classList.remove('show')});v.addEventListener('pause',()=>{const state=stage.querySelector('.av-reel-play-state');if(v.dataset.manualPaused==='1')state?.classList.add('show');else state?.classList.remove('show')});v.addEventListener('ended',()=>{v.currentTime=0;v.play().catch(()=>{})});// iOS can reject an audible play() after a swipe. Retry muted and once media is ready.
- const isIOSReel=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(isIOSReel){
+ if(iosReelPlayback){
    let pending=false;
    const attempt=()=>{
      if(!v.isConnected||modal.querySelector('.av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video')!==v||v.dataset.manualPaused==='1'||document.hidden)return;
@@ -653,7 +670,7 @@ async function showViewer(index,direction='next'){
    attempt();
  }else v.play().catch(()=>{stage.querySelector('.av-reel-play-state')?.classList.remove('show')})}
 function toggleViewerPlayback(){const v=$('#avReelViewer .av-reel-stage:not(.av-reel-outgoing):not(.av-reel-pending):not(.av-reel-neighbor) video'),state=$('#avReelViewer .av-reel-play-state');if(!v)return;if(v.paused){delete v.dataset.manualPaused;state?.classList.remove('show');v.muted=!soundEnabled;v.play().catch(()=>{})}else{v.dataset.manualPaused='1';v.pause();state?.classList.add('show')}}
-function closeViewer(fromHistory=false){const modal=$('#avReelViewer');if(!modal?.classList.contains('open'))return;pauseAll();delete modal.dataset.reelTransition;modal.classList.remove('open');modal.innerHTML='';document.dispatchEvent(new Event('av-grid-resume'));document.documentElement.classList.remove('modal-open');if(!fromHistory&&viewerHistoryPushed){viewerHistoryPushed=false;history.back()}else viewerHistoryPushed=false}
+function closeViewer(fromHistory=false){const modal=$('#avReelViewer');if(!modal?.classList.contains('open'))return;pauseAll();delete modal.dataset.reelTransition;modal.classList.remove('open');if(iosReelPlayback)modal.querySelectorAll('video').forEach(v=>{v.removeAttribute('src');v.load()});modal.innerHTML='';if(iosReelPlayback)document.querySelectorAll('.av-reel-tile video[data-ios-reel-src]').forEach(tile=>{tile.preload='none';tile.src=tile.dataset.iosReelSrc;delete tile.dataset.iosReelSrc});document.dispatchEvent(new Event('av-grid-resume'));document.documentElement.classList.remove('modal-open');if(!fromHistory&&viewerHistoryPushed){viewerHistoryPushed=false;history.back()}else viewerHistoryPushed=false}
 async function viewerClick(e){const p=posts[activeModalIndex];if(!p)return;if(e.target.closest('[data-view-close]')){closeViewer();return}if(e.target.closest('[data-view-download]')){e.preventDefault();e.stopPropagation();await downloadMedia(p,'reel');return}if(e.target.closest('.av-reel-sound')){setSound(!soundEnabled);return}const hash=e.target.closest('[data-hashtag]');if(hash){location.href=hashtagHref(hash.dataset.hashtag);return}if(e.target.closest('.avRef'))return;const more=e.target.closest('.av-reel-caption')?.querySelector('[data-caption-more]');if(more){const cap=more.closest('.av-reel-caption');cap.classList.toggle('expanded');const open=cap.classList.contains('expanded');more.setAttribute('aria-expanded',String(open));more.textContent=captionLabel(open);return}const like=e.target.closest('[data-post-like]');if(like){await toggleLike(p.id,like);return}const follow=e.target.closest('[data-post-follow]');if(follow){await toggleFollow(follow.dataset.postFollow);return}const save=e.target.closest('[data-post-save]');if(save){await toggleSave(p.id,save);return}if(e.target.closest('[data-post-share]')){await sharePost(p);const n=e.target.closest('[data-post-share]').querySelector('b');if(n)n.textContent=sharesCount.get(p.id)||0;return}if(e.target.closest('[data-post-comments]'))return openPostComments(p.id)}
 
 function postNotice(message,type='info',scope=''){

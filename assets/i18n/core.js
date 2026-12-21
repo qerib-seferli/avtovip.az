@@ -688,7 +688,7 @@ window.VG = (() => {
   function attach(el){
     if(!el.isConnected||el.closest('[contenteditable=true],.bubble')||!el.textContent.trim()||el.matches('.is-empty')||seen.get(el)?.isConnected)return;
     if(el.matches('.story-caption,.pf-story-caption')||el.closest('.pf-story-caption,.story-caption'))return;
-    const comment=el.matches('.story-comment p,.av-post-comment p');
+    const comment=el.matches('.story-comment p,.av-post-comment p,.seller-description p[data-vg-copy],.public-bio');
     const button=document.createElement('button'),box=document.createElement('span');
     button.type='button';button.className='vg-tr';button.dataset.noStaticI18n='';
     box.className='vg-result';box.hidden=true;box.dir='auto';box.dataset.noStaticI18n='';box.setAttribute('aria-live','polite');
