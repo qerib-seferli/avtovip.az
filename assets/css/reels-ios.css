@@ -1,0 +1,27 @@
+/* VG33 — iOS Reels; Android/Lent görünüşünə tətbiq olunmur. */
+.av-ios-grid-tile.av-ios-poster-ready::before{display:none}
+.av-ios-grid-tile img.av-ios-grid-frame[hidden]{display:none!important}
+.av-ios-grid-tile img.av-ios-grid-frame{display:block;object-fit:cover}
+.av-ios-grid-tile video.av-ios-thumb-active{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:1}
+.av-reel-viewer.av-ios-reel.open>.av-ios-video-plane{inset:0;margin:auto;width:100%;height:100%;max-width:470px;max-height:860px;overflow:hidden}
+.av-reel-viewer.av-ios-reel .av-ios-video-plane video{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;z-index:0;opacity:1!important;transform:none!important;filter:none!important}
+.av-reel-viewer.av-ios-reel .av-ios-video-plane video.av-ios-active{z-index:1}
+.av-reel-viewer.av-ios-reel.open>.av-reel-stage{z-index:3}
+.av-ios-view-cover{position:absolute;inset:0;z-index:0;pointer-events:none;background:#000;overflow:hidden}
+.av-ios-view-cover[hidden]{display:none!important}
+.av-ios-view-cover>img,.av-ios-view-cover>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.av-reel-viewer.av-ios-reel .av-ios-swipe-frames{z-index:4;max-width:470px;max-height:860px;margin:auto;width:100%;height:100%;background:#000}
+.av-ios-swipe-frames>:is(canvas,img,div){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none;will-change:transform}
+.av-reel-viewer.av-ios-reel .av-ios-reel-status.vg-ios-wait{width:27px;height:27px;border-radius:50%;border:2px solid #ffffff45;border-top-color:#fff;background:transparent;padding:0;animation:vg-ios-spin .75s linear infinite}
+@keyframes vg-ios-spin{to{rotate:360deg}}
+@media(max-width:800px){
+ .av-reel-viewer.av-ios-reel.open>.av-ios-video-plane,.av-reel-viewer.av-ios-reel .av-ios-swipe-frames{max-width:none;max-height:none}
+ .av-reel-viewer.av-ios-reel .av-ios-video-plane video{object-fit:cover}
+ .av-reel-viewer.av-ios-reel .av-ios-video-plane video.av-ios-video-landscape{object-fit:contain}
+ .av-ios-view-cover>img,.av-ios-view-cover>canvas,.av-ios-swipe-frames>:is(canvas,img){object-fit:cover}
+ .av-reel-viewer.av-ios-reel.av-ios-landscape .av-ios-view-cover>:is(img,canvas){object-fit:contain}
+ .av-ios-swipe-frames>.av-ios-swipe-landscape{object-fit:contain}
+}
+@media(prefers-reduced-motion:reduce){.av-ios-swipe-frames>*{transition-duration:1ms!important}}
+.av-reel-viewer.av-ios-reel.av-ios-landscape .av-ios-view-cover>img{object-fit:contain!important}
+.av-reel-viewer.av-ios-reel .av-ios-video-plane video.av-ios-active{visibility:visible}

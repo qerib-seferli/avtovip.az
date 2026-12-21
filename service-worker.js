@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg32-static-1';
+const CACHE = 'avtovip-shell-vg33-static-1';
 const STATIC = [
   "./assets/i18n/core.js?av=vg30",
   "./assets/i18n/ui.css?v=24",
@@ -38,7 +38,9 @@ const STATIC = [
   "./assets/img/loading/world.webp",
   "./assets/js/app.js?av=vg31",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
-  "./assets/js/feed-v20.js?av=vg32",
+  "./assets/js/feed-v20.js?av=vg33",
+  "./assets/js/reel-posters.js?av=vg33",
+  "./assets/css/reels-ios.css?av=vg33",
   "./assets/js/international.js?av=vg31",
   "./assets/js/patch11.js?av=vg28",
   "./assets/js/places/place-add.js?av=vg25",
