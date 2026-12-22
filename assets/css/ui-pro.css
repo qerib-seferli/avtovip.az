@@ -4035,25 +4035,42 @@ html body[data-page="feed"] .av-feed-caption-text>span.vg-result{
 }
 body[data-page="feed"] .vg-feed-comment-side{display:none}
 
-/* Yalnız kompüter brauzeri: media tam görünür, hər paylaşımın şərhləri sağdadır.
+/* Yalnız kompüter brauzeri: geniş lent, kənarları dolu media və sağda şərhlər.
    Mobil və quraşdırılmış PWA əvvəlki görünüşdə qalır. */
 @media(min-width:901px) and (hover:hover) and (pointer:fine) and (display-mode:browser){
- body[data-page="feed"] main .container{max-width:1280px!important}
- body[data-page="feed"] #socialFeed.av-feed-list{max-width:1240px;margin-inline:auto;width:100%}
+ html body[data-page="feed"] main.page>.container{max-width:none!important;width:calc(100% - 40px)!important;margin-inline:20px!important}
+ body[data-page="feed"] #socialFeed.av-feed-list{max-width:none;margin-inline:auto;width:100%}
  body[data-page="feed"] .av-feed-card{
-  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(280px,32%,390px);
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(280px,34%,500px);
   grid-template-rows:auto auto auto 1fr;min-height:300px;align-items:start;
  }
  body[data-page="feed"] .av-feed-card>header{grid-column:1;grid-row:1;min-width:0}
  body[data-page="feed"] .av-feed-card>.av-feed-media{
   grid-column:1;grid-row:2;min-width:0;height:var(--av-feed-media-h,min(52dvh,500px))!important;
-  min-height:180px!important;max-height:min(58dvh,560px)!important;
+  min-height:180px!important;max-height:min(66dvh,640px)!important;
   background:#080a0d!important;
  }
  body[data-page="feed"] .av-feed-card .av-feed-slide{background:#080a0d!important}
  body[data-page="feed"] .av-feed-card .av-feed-slide .av-media-main,
  body[data-page="feed"] .av-feed-card .av-feed-slide>.av-feed-video{
-  object-fit:contain!important;object-position:center!important;
+  object-fit:cover!important;object-position:center!important;
+ }
+ /* Çox fərqli media nisbətlərində ciddi kəsilmə əvəzinə öz medyasından yumşaq fon. */
+ body[data-page="feed"] .av-feed-card .av-feed-slide.vg-feed-soft-fill>.av-media-backdrop{
+  display:block!important;filter:blur(16px) brightness(.83) saturate(.85)!important;
+  opacity:1!important;transform:scale(1.10)!important;
+ }
+ body[data-page="feed"] .av-feed-card .av-feed-slide.vg-feed-soft-fill>:is(.av-media-main,.av-feed-video){
+  object-fit:contain!important;background:transparent!important;position:relative!important;z-index:1!important;
+ }
+ /* Lentə məxsus, hər iki temada brend rəngli sürüşdürmə zolaqları. */
+ :is(html:has(body[data-page="feed"]),body[data-page="feed"],body[data-page="feed"] :is(.av-post-comments-list,.av-emoji-scroll,.av-comment-dialog-card textarea)){
+  scrollbar-width:thin;scrollbar-color:var(--brand,#bd0d1c) var(--surface-2,#20242c);
+ }
+ @supports not (scrollbar-color: red blue){
+  :is(html:has(body[data-page="feed"]),body[data-page="feed"],body[data-page="feed"] :is(.av-post-comments-list,.av-emoji-scroll,.av-comment-dialog-card textarea))::-webkit-scrollbar{width:8px;height:8px}
+  :is(html:has(body[data-page="feed"]),body[data-page="feed"],body[data-page="feed"] :is(.av-post-comments-list,.av-emoji-scroll,.av-comment-dialog-card textarea))::-webkit-scrollbar-track{background:var(--surface-2,#20242c)}
+  :is(html:has(body[data-page="feed"]),body[data-page="feed"],body[data-page="feed"] :is(.av-post-comments-list,.av-emoji-scroll,.av-comment-dialog-card textarea))::-webkit-scrollbar-thumb{background:var(--brand,#bd0d1c);border-radius:8px}
  }
  body[data-page="feed"] .av-feed-card>.av-feed-actions{grid-column:1;grid-row:3;min-width:0;flex-wrap:wrap}
  body[data-page="feed"] .av-feed-card>.av-feed-caption{grid-column:1;grid-row:4;min-width:0}
@@ -4080,4 +4097,22 @@ body[data-page="feed"] .vg-feed-comment-side{display:none}
  }
  body[data-page="feed"] .vg-feed-inline-comments .av-emoji-scroll{min-height:28px;height:auto;flex:1 1 auto;overflow:auto}
  body[data-page="feed"] .vg-feed-inline-comments .av-comment-dialog{z-index:120}
+}
+
+
+/* VG37 – şəxsi profildə animasiyalı VIP/Premium nişanı etibar mətnindən aralı. */
+body[data-page="profile"] #pfTrust .pf-trust-circle-wrap .vg-head-icon{
+ margin-inline-start:clamp(24px,3vw,48px)!important;
+}
+body[data-page="profile"] #pfTrust:has(.vg-head-icon) .pf-trust-copy{flex:0 1 auto;min-width:min-content!important}
+body[data-page="profile"] #pfTrust:has(.vg-head-icon) .pf-trust-copy strong{white-space:normal!important;overflow-wrap:anywhere}
+@media(max-width:900px){
+ body[data-page="profile"] #pfTrust:has(.vg-head-icon){margin-inline-end:-36px}
+ body[data-page="profile"] #pfTrust:has(.vg-head-icon) .pf-trust-copy{min-width:0!important}
+ body[data-page="profile"] #pfTrust:has(.vg-head-icon) .pf-trust-stars{flex-wrap:wrap}
+ body[data-page="profile"] #pfTrust .pf-trust-circle-wrap .vg-head-icon{
+  width:clamp(38px,11vw,52px)!important;height:clamp(38px,11vw,52px)!important;
+  flex:0 0 clamp(38px,11vw,52px)!important;margin-inline-start:16px!important;
+ }
+ body[data-page="profile"] #pfTrust .vg-head-icon[src$="premium-frame.gif"]{transform:translateY(-7%) scale(1.08)!important}
 }
