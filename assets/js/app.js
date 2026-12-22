@@ -473,7 +473,7 @@
   };
   const avatarVerifiedClass=isVerified=>isVerified?' is-verified':'';
   const tierIcon=tier=>String(tier||'').toLowerCase()==='vip'?'<i class="fa-solid fa-crown avatar-crown" aria-label="VIP"></i>':String(tier||'').toLowerCase()==='premium'?'<i class="fa-solid fa-gem avatar-gem" aria-label="Premium"></i>':'';
-  window.AvtoVIPIdentity = Object.assign({}, window.AvtoVIPIdentity, { verifiedBadge, avatarVerifiedClass, tierIcon, badgeAssets: IDENTITY_BADGE_ASSETS });
+  window.AvtoVIPIdentity = Object.assign({}, window.AvtoVIPIdentity, { verifiedBadge, avatarVerifiedClass, tierIcon, listingPromotion, badgeAssets: IDENTITY_BADGE_ASSETS });
 
   const BRANDS = [
     ['Audi','audi_logo.png'],['BMW','bmw_logo.png'],['BYD','byd_logo.png'],['Changan','changan_logo.png'],
@@ -982,12 +982,19 @@
     const eq=$('#equipmentGrid',root); renderEquipment(eq,'equipment');
   }
 
-  function listingBadges(x){
+  // Elanın aktiv paketini orijinal animasiyalı nişanla göstər.
+  function listingPromotion(x){
+    if(String(x.status||'').toLowerCase()==='sold')return '';
+    const active=k=>x['is_'+k]&&(!x[k+'_until']||Date.parse(x[k+'_until'])>Date.now());
+    const k=active('premium')?'premium':active('vip')?'vip':'';
+    if(!k)return '';
+    const label=k==='vip'?'VIP':'Premium';
+    return '<span class="vg-promo-mark vg-promo-'+k+'" role="img" title="'+label+'" aria-label="'+label+'"><img class="vg-promo-img" loading="lazy" decoding="async" src="assets/img/identity/'+k+'-frame.gif" alt=""></span>';
+  }
+  function listingBadges(x,card=false){
     let out='';
-    const promo=k=>'<span class="vg-promo-mark vg-promo-'+k+'" role="img" title="'+(k==='vip'?'VIP':'Premium')+'" aria-label="'+(k==='vip'?'VIP':'Premium')+'"><img class="vg-promo-img" src="assets/img/identity/'+(k==='vip'?'vip-frame.webp':'premium-frame.webp')+'" alt=""></span>';
-    const home=document.body.dataset.page==='home';
-    if(x.status!=='sold'&&x.is_premium&&(!x.premium_until||Date.parse(x.premium_until)>Date.now()))out+=home?promo('premium'):'<span class="badge premium"><i class="fa-solid fa-gem"></i> PREMIUM</span>';
-    else if(x.status!=='sold'&&x.is_vip&&(!x.vip_until||Date.parse(x.vip_until)>Date.now()))out+=home?promo('vip'):'<span class="badge vip"><i class="fa-solid fa-crown"></i> VIP</span>';
+    if(!card&&x.status!=='sold'&&x.is_premium&&(!x.premium_until||Date.parse(x.premium_until)>Date.now()))out+='<span class="badge premium"><i class="fa-solid fa-gem"></i> PREMIUM</span>';
+    else if(!card&&x.status!=='sold'&&x.is_vip&&(!x.vip_until||Date.parse(x.vip_until)>Date.now()))out+='<span class="badge vip"><i class="fa-solid fa-crown"></i> VIP</span>';
     if(x.is_verified)out+='<span class="badge verified"><i class="fa-solid fa-circle-check"></i> VERIFIED</span>';
     if(x.is_credit)out+='<span class="badge listing-icon-badge listing-credit-badge" title="Kredit" aria-label="Kredit"><i class="fa-solid fa-hand-holding-dollar"></i></span>';
     if(x.is_barter)out+='<span class="badge listing-icon-badge listing-barter-badge" title="Barter" aria-label="Barter"><i class="fa-solid fa-right-left"></i></span>';
@@ -1014,7 +1021,7 @@
     ].filter(Boolean);
     const variant=[x.generation,x.trim].filter(Boolean).join(' • ');
     return `<article class="listing-card" data-listing="${x.id}">
-      <a class="listing-photo" href="elan.html?id=${x.id}"><img loading="lazy" src="${esc(img)}" alt="${esc(x.title||`${x.brand} ${x.model}`)}"><div class="card-badges">${listingBadges(x)}</div></a>
+      <a class="listing-photo" href="elan.html?id=${x.id}"><img loading="lazy" src="${esc(img)}" alt="${esc(x.title||`${x.brand} ${x.model}`)}"><div class="card-badges">${listingBadges(x,true)}</div>${listingPromotion(x)}</a>
       <button class="fav-btn ${fav?'active':''}" data-fav="${x.id}" title="${t('favorites')}"><i class="fa-${fav?'solid':'regular'} fa-heart"></i></button>
       <div class="listing-body">
         <div class="listing-price-row"><div class="listing-price">${money(x.price,x.currency)}</div>${x.is_new?`<span class="listing-condition">${esc(staticText('Yeni'))}</span>`:''}</div>

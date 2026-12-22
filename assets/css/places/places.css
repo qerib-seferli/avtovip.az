@@ -319,3 +319,42 @@ body[data-page="places"] .vg-place-comments .av-feed-emoji-panel .av-emoji-scrol
 body[data-page="places"] .vg-place-comments .av-post-comments-card:has(>.av-feed-emoji-panel:not([hidden])) .av-post-comments-list{min-height:0;flex:1 1 auto}
 body[data-page="places"] .vg-place-comments .av-post-comments-card>header,
 body[data-page="places"] .vg-place-comments .av-post-comments-form{flex:0 0 auto}
+
+/* VG36 — açıq temaya toxunmadan tünd xəritə panellərinin balanslı şəffaflığı. */
+html:not([data-theme="light"]) body[data-page="places"]{
+ --vg-place-panel:rgba(24,29,37,.84);
+ --vg-place-header:rgba(33,40,50,.32);
+ --vg-place-control:rgba(35,42,53,.86);
+ --vg-place-border:#56606e;
+ --vg-place-hover:rgba(70,80,94,.82);
+}
+html:not([data-theme="light"]) body[data-page="places"] :is(.av-place-info-card,.vg-place-comments .av-post-comments-card){
+ background:rgba(29,35,44,.96)!important;
+}
+html:not([data-theme="light"]) body[data-page="places"] .place-marker .pm-logo,
+html:not([data-theme="light"]) body[data-page="places"] .place-marker::after{
+ background:#29323e!important;
+}
+body[data-page="places"] .vg-place-sheet-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+body[data-page="places"] #savedPlacesToggleMobile{display:none}
+@media(min-width:901px){
+ body[data-page="places"] .places-top{
+  left:14px!important;right:278px!important;width:auto!important;top:14px!important;
+ }
+ body[data-page="places"] .places-map-fab,
+ body[data-page="places"].places-clean-map .places-map-fab{
+  right:14px!important;top:14px!important;display:flex!important;flex-direction:row;gap:8px!important;
+ }
+ body[data-page="places"] .places-map-fab button{width:40px!important;height:40px!important}
+ body[data-page="places"] .places-chips{right:14px!important}
+}
+@media(max-width:900px){
+ body[data-page="places"] #savedPlacesToggle{display:none!important}
+ body[data-page="places"] #savedPlacesToggleMobile{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;padding:0;
+  border:1px solid var(--vg-place-border);border-radius:8px;
+  background:var(--vg-place-control);color:var(--vg-place-text);font-size:13px;cursor:pointer;
+ }
+ body[data-page="places"] .places-sheet-head>div:first-child{min-width:0}
+ body[data-page="places"] #recentPlacesToggle{padding-inline:6px}
+}

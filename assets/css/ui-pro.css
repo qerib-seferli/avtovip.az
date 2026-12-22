@@ -3958,10 +3958,10 @@ html[data-theme="light"] body[data-page="public-user"] #publicProfile :is(.publi
 body[data-page="home"] .listing-photo .card-badges{align-items:center;gap:4px}
 body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon,
 body[data-page="profile"] #pfTrust .pf-trust-circle-wrap .vg-head-icon{position:static!important;inset:auto!important;width:clamp(52px,15vw,64px)!important;height:clamp(52px,15vw,64px)!important;flex:0 0 clamp(52px,15vw,64px)!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important}
-body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon[src$="premium-frame.webp"],
-body[data-page="profile"] #pfTrust .vg-head-icon[src$="premium-frame.webp"]{transform:translateY(-7%) scale(1.27)!important}
-body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon[src$="vip-frame.webp"],
-body[data-page="profile"] #pfTrust .vg-head-icon[src$="vip-frame.webp"]{transform:scale(1.03)!important}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon[src$="premium-frame.gif"],
+body[data-page="profile"] #pfTrust .vg-head-icon[src$="premium-frame.gif"]{transform:translateY(-7%) scale(1.27)!important}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon[src$="vip-frame.gif"],
+body[data-page="profile"] #pfTrust .vg-head-icon[src$="vip-frame.gif"]{transform:scale(1.03)!important}
 body[data-page="public-user"] #publicListings .vg-public-sold-stamp{position:absolute;inset:0;z-index:8;display:grid;place-items:center;pointer-events:none;overflow:hidden}
 body[data-page="public-user"] #publicListings .vg-public-sold-stamp::before{content:"";position:absolute;width:72%;height:38%;max-height:58px;min-height:34px;box-sizing:border-box;border:3px solid rgba(235,28,45,.96);border-radius:10px;background:rgba(145,0,13,.16);box-shadow:inset 0 0 0 2px rgba(235,28,45,.35),0 4px 14px #0005;transform:rotate(-13deg)}
 body[data-page="public-user"] #publicListings .vg-public-sold-stamp::after{content:"";position:absolute;width:64%;height:27%;max-height:42px;min-height:24px;box-sizing:border-box;border:1px solid rgba(255,78,89,.72);border-radius:6px;transform:rotate(-13deg)}
@@ -3997,3 +3997,87 @@ body[data-page="public-user"] #publicListings .vg-public-sold-stamp b{position:r
 body[data-page="public-user"] #publicListings .vg-listing-tags>.vg-pinned-icon{align-self:flex-start;margin-top:4px;flex-shrink:0}
 
 body[data-page="public-user"] #publicListings .vg-listing-tags:has(.vg-promo-mark):has(.vg-pinned-icon){display:flex;align-items:flex-start;flex-flow:row nowrap;gap:4px}
+
+/* VG36 — kompakt, fonsuz animasiyalı elan nişanları; profil göstəricisinə məsafə. */
+:is(.listing-photo,.pf-thumb,.mini-listing-media,.explore-media)>.vg-promo-mark{
+ position:absolute!important;inset:auto!important;left:8px!important;bottom:7px!important;
+ z-index:6!important;width:36px!important;height:28px!important;
+ padding:0!important;margin:0!important;pointer-events:none;background:transparent!important;
+ border:0!important;box-shadow:none!important;filter:none!important;overflow:visible!important;
+}
+:is(.listing-photo,.pf-thumb,.mini-listing-media,.explore-media)>.vg-promo-mark>.vg-promo-img{
+ width:100%!important;height:100%!important;object-fit:contain!important;aspect-ratio:auto!important;
+ transform:none!important;object-position:center!important;background:transparent!important;border:0!important;
+ box-shadow:none!important;filter:none!important;
+}
+:is(.listing-photo,.pf-thumb,.mini-listing-media,.explore-media)>.vg-promo-vip>.vg-promo-img{transform:scale(1.12)!important}
+body[data-page="explore"] .explore-media>.vg-promo-mark{top:8px!important;bottom:auto!important}
+body[data-page="explore"] .explore-media>.vg-promo-mark>.vg-promo-img{object-fit:contain!important}
+body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon,
+body[data-page="profile"] #pfTrust .pf-trust-circle-wrap .vg-head-icon{
+ margin-inline-start:clamp(10px,1.7vw,24px)!important;
+ filter:none!important
+}
+@media(max-width:800px){
+ :is(.listing-photo,.pf-thumb,.mini-listing-media,.explore-media)>.vg-promo-mark{width:31px!important;height:25px!important;left:6px!important;bottom:6px!important}
+ body[data-page="explore"] .explore-media>.vg-promo-mark{top:6px!important;bottom:auto!important}
+}
+@media(max-width:380px){
+ body[data-page="public-user"] #publicProfile .public-trust .vg-head-icon,
+ body[data-page="profile"] #pfTrust .pf-trust-circle-wrap .vg-head-icon{
+  width:44px!important;height:44px!important;flex:0 0 44px!important;margin-inline-start:8px!important;
+ }
+}
+
+/* Lent: tərcümə orijinal mətnlə eyni şrift və boşluqda. */
+html body[data-page="feed"] .av-feed-caption-text>span.vg-result{
+ font:inherit!important;padding:0!important;line-height:inherit!important;
+}
+body[data-page="feed"] .vg-feed-comment-side{display:none}
+
+/* Yalnız kompüter brauzeri: media tam görünür, hər paylaşımın şərhləri sağdadır.
+   Mobil və quraşdırılmış PWA əvvəlki görünüşdə qalır. */
+@media(min-width:901px) and (hover:hover) and (pointer:fine) and (display-mode:browser){
+ body[data-page="feed"] main .container{max-width:1280px!important}
+ body[data-page="feed"] #socialFeed.av-feed-list{max-width:1240px;margin-inline:auto;width:100%}
+ body[data-page="feed"] .av-feed-card{
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(280px,32%,390px);
+  grid-template-rows:auto auto auto 1fr;min-height:300px;align-items:start;
+ }
+ body[data-page="feed"] .av-feed-card>header{grid-column:1;grid-row:1;min-width:0}
+ body[data-page="feed"] .av-feed-card>.av-feed-media{
+  grid-column:1;grid-row:2;min-width:0;height:var(--av-feed-media-h,min(52dvh,500px))!important;
+  min-height:180px!important;max-height:min(58dvh,560px)!important;
+  background:#080a0d!important;
+ }
+ body[data-page="feed"] .av-feed-card .av-feed-slide{background:#080a0d!important}
+ body[data-page="feed"] .av-feed-card .av-feed-slide .av-media-main,
+ body[data-page="feed"] .av-feed-card .av-feed-slide>.av-feed-video{
+  object-fit:contain!important;object-position:center!important;
+ }
+ body[data-page="feed"] .av-feed-card>.av-feed-actions{grid-column:1;grid-row:3;min-width:0;flex-wrap:wrap}
+ body[data-page="feed"] .av-feed-card>.av-feed-caption{grid-column:1;grid-row:4;min-width:0}
+ body[data-page="feed"] .av-feed-card>.vg-feed-comment-side{
+  display:block;grid-column:2;grid-row:1/5;align-self:stretch;position:relative;
+  min-width:0;min-height:0;border-inline-start:1px solid var(--line);overflow:hidden;
+ }
+ body[data-page="feed"] .vg-feed-inline-comments{position:absolute;inset:0;min-height:0}
+ body[data-page="feed"] .vg-feed-inline-comments>.av-post-comments-card{
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  border:0!important;border-radius:0!important;display:grid!important;
+  grid-template-rows:auto minmax(0,1fr) auto auto!important;
+ }
+ body[data-page="feed"] .vg-feed-inline-comments .av-post-comments-list{
+  min-height:0!important;overflow:auto!important;scrollbar-width:thin;overscroll-behavior:contain;
+ }
+ body[data-page="feed"] .vg-feed-inline-comments .av-post-comment strong{flex-wrap:wrap}
+ body[data-page="feed"] .vg-feed-inline-comments .av-post-comment time{flex-shrink:0}
+ body[data-page="feed"] .vg-feed-inline-comments .av-post-comments-form input{min-width:0}
+ body[data-page="feed"] .vg-feed-inline-comments .av-feed-emoji-panel:not([hidden]){
+  position:relative!important;inset:auto!important;display:flex!important;flex-direction:column;
+  min-height:0;width:calc(100% - 20px)!important;max-width:calc(100% - 20px)!important;
+  max-height:min(220px,36dvh);margin:0 10px;overflow:hidden;box-sizing:border-box;
+ }
+ body[data-page="feed"] .vg-feed-inline-comments .av-emoji-scroll{min-height:28px;height:auto;flex:1 1 auto;overflow:auto}
+ body[data-page="feed"] .vg-feed-inline-comments .av-comment-dialog{z-index:120}
+}
