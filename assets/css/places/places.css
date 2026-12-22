@@ -242,3 +242,58 @@ body[data-page="places"] #placesStatus.vg-osm-status{display:block!important;pad
 
 /* VG32 — kataloq məkanlarının kateqoriya nişanları */
 .place-category-logo{display:grid!important;place-items:center;flex-shrink:0;font-size:18px;color:var(--text);background:var(--surface-2);border:1px solid var(--line)}
+
+/* VG34 — yalnız Məkanlar səhifəsi: aydın tema, sürüşdürülən siyahı və detal. */
+body[data-page="places"]{--vg-place-panel:#191e27;--vg-place-header:#232a35;--vg-place-text:#f0f3f8;--vg-place-muted:#b3bdcb;--vg-place-border:#3a4554;--vg-place-control:#242b35;--vg-place-hover:#303846;--vg-place-accent:#ff4558;--pl-glass:var(--vg-place-panel)}
+html[data-theme="light"] body[data-page="places"]{--vg-place-panel:#fff;--vg-place-header:#f2f4f7;--vg-place-text:#171c25;--vg-place-muted:#526070;--vg-place-border:#d6dce5;--vg-place-control:#f5f6f8;--vg-place-hover:#e8edf3;--vg-place-accent:#b30d23}
+body[data-page="places"] :is(.places-search,.places-sheet,.route-panel,.saved-places-panel,.av-place-info-card,.vg-place-comments .av-post-comments-card){background:var(--vg-place-panel)!important;color:var(--vg-place-text)!important;border-color:var(--vg-place-border)!important;backdrop-filter:none!important;box-shadow:0 8px 26px #0002}
+body[data-page="places"] :is(.places-sheet-head,.saved-places-panel>header){background:var(--vg-place-header)!important;color:var(--vg-place-text)!important;border-bottom:1px solid var(--vg-place-border)}
+body[data-page="places"] :is(.place-row,.saved-place-row){color:var(--vg-place-text);border-bottom:1px solid var(--vg-place-border);gap:9px}
+body[data-page="places"] :is(.place-row,.saved-place-row):last-child{border-bottom:0}
+body[data-page="places"] :is(.place-row,.saved-place-row):hover{background:var(--vg-place-hover)}
+body[data-page="places"] :is(.place-row small,.saved-place-row small,.place-detail-meta,.vg-place-location,.vg-place-desc-preview,.places-empty,.route-panel .muted,.av-place-info-fields small){color:var(--vg-place-muted)!important}
+body[data-page="places"] .place-row>div.vg-place-row-copy{min-width:0;flex:1}
+body[data-page="places"] .vg-place-row-copy strong,body[data-page="places"] .vg-place-row-copy small{display:block;white-space:normal;overflow-wrap:anywhere}
+body[data-page="places"] .vg-place-location{display:block;font-size:11px;line-height:1.4;margin:2px 0}
+body[data-page="places"] .vg-place-location i{color:var(--vg-place-accent);font-size:10px}
+body[data-page="places"] :is(.places-chip,.places-map-fab button,.place-category-logo,.saved-places-panel header button,.vg-place-saved-tabs button,.vg-place-info-button,.av-place-info-close){color:var(--vg-place-text)!important;background:var(--vg-place-control)!important;border:1px solid var(--vg-place-border)!important}
+body[data-page="places"] .places-chip.active,body[data-page="places"] .vg-place-saved-tabs button[aria-pressed="true"]{color:#fff!important;background:#b41024!important;border-color:#e6374c!important}
+body[data-page="places"] .places-search input{color:var(--vg-place-text)!important}
+body[data-page="places"] .places-search input::placeholder{color:var(--vg-place-muted)!important;opacity:1}
+body[data-page="places"] .places-search>i{color:var(--vg-place-muted)!important}
+body[data-page="places"] .route-panel .btn-outline,body[data-page="places"] .av-route-alternatives button:not([aria-pressed="true"]){background:var(--vg-place-control)!important;color:var(--vg-place-text)!important;border-color:var(--vg-place-border)!important}
+body[data-page="places"] .place-marker .pm-logo{background:var(--vg-place-control)!important;color:var(--vg-place-text)!important}
+body[data-page="places"] .place-marker::after{background:var(--vg-place-control)!important}
+body[data-page="places"] #placesList,body[data-page="places"] #savedPlacesList,body[data-page="places"] #vgRecentList{min-height:0;flex:1 1 auto;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:#b6192c transparent}
+body[data-page="places"] .places-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:7px}
+body[data-page="places"] #recentPlacesToggle{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--vg-place-border);background:var(--vg-place-panel);color:var(--vg-place-text);border-radius:8px;padding:7px;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer}
+body[data-page="places"] #recentPlacesToggle i{color:var(--vg-place-accent)}
+body[data-page="places"] .vg-place-saved-tabs{display:flex;gap:6px;flex:0 0 auto;padding:8px 0}
+body[data-page="places"] .vg-place-saved-tabs button{flex:1 1 0;min-width:0;font-weight:700;font-size:11px;border-radius:9px;padding:8px 3px;cursor:pointer}
+body[data-page="places"] .vg-recent-row>div{flex:1;min-width:0}
+body[data-page="places"] .vg-recent-row .unsave{color:var(--vg-place-muted)!important;background:var(--vg-place-control)!important}
+body[data-page="places"] .vg-place-desc-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:7px 0;font-size:12px}
+body[data-page="places"] .vg-place-info-button{display:inline-flex;align-items:center;gap:6px;border-radius:8px;font-size:11px;font-weight:700;padding:6px 9px;margin:5px 0;cursor:pointer}
+body[data-page="places"] .vg-place-info-logo{width:62px;height:62px;border-radius:15px;object-fit:contain!important;flex-shrink:0}
+body[data-page="places"] .av-place-info-card .av-place-info-photos{touch-action:pan-x;overscroll-behavior-x:contain}
+body[data-page="places"] .av-place-info-photos button{width:150px;height:190px;background:var(--vg-place-control);border:1px solid var(--vg-place-border);border-radius:10px;overflow:hidden;display:grid;place-items:center}
+body[data-page="places"] .av-place-info-photos img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain!important}
+body[data-page="places"] .vg-place-full-description{color:var(--vg-place-text);line-height:1.55}
+body[data-page="places"] .vg-place-comments{z-index:100060!important}
+body[data-page="places"] .vg-place-comments .av-post-comments-card{width:min(540px,100%);max-height:min(85dvh,660px);display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+body[data-page="places"] .vg-place-comments .av-post-comments-list{min-height:90px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;flex:1 1 auto}
+body[data-page="places"] .vg-place-comments .vg-place-comment-avatar img{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block}
+body[data-page="places"] .vg-place-comments .vg-comment-verified{color:#189de0;margin-inline:3px}
+body[data-page="places"] .vg-place-comments .av-post-comments-form input{min-width:0;color:var(--vg-place-text);background:var(--vg-place-control);border-color:var(--vg-place-border)}
+body[data-page="places"] .vg-place-comments .vg-place-edit-line:not([hidden]){display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--vg-place-muted)}
+body[data-page="places"] .vg-place-comments .vg-place-edit-line button{border:0;background:none;color:var(--vg-place-accent);cursor:pointer}
+body[data-page="places"] #vgRecentList[hidden],body[data-page="places"] #savedPlacesList[hidden]{display:none!important}
+@media(max-width:900px){
+ body[data-page="places"].places-searching #placesSheet:not([hidden]){display:flex!important;flex-direction:column;overflow:hidden!important;height:auto!important;max-height:none!important;top:62px!important;bottom:8px!important;touch-action:pan-y!important}
+ body[data-page="places"].places-searching #placesSheet[hidden]{display:none!important}
+ body[data-page="places"] .vg-place-comments{align-items:end!important;padding-bottom:var(--av-kb,0px)!important}
+ body[data-page="places"] .vg-place-comments .av-post-comments-card{max-height:min(80dvh,calc(100dvh - var(--av-kb,0px) - 20px));width:100%;border-radius:18px 18px 0 0}
+}
+body[data-page="places"] .vg-place-comments .av-post-comments-form{grid-template-columns:40px minmax(0,1fr) 44px!important}
+body[data-page="places"] .vg-place-comments .av-post-comment time{flex-shrink:0}
+body[data-page="places"] .vg-place-comments .av-post-comment strong{flex-wrap:wrap}

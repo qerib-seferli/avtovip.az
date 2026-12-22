@@ -549,7 +549,7 @@ function iosWarm(modal,index,step=1){
 function iosImage(index,video=null){
  const post=posts[index],url=mediaFor(post||{}).find(x=>x.video)?.url;
  const poster=post&&window.VGReelPosters?.get(post.id,url);
- if(video&&video.dataset.reelIndex===String(index)&&(!video.paused||!poster)){const c=window.VGReelPosters?.frame(video,480);if(c)return c}
+ if(video&&video.dataset.reelIndex===String(index)&&(!video.paused||!poster||video.classList.contains('av-ios-active'))){const c=window.VGReelPosters?.frame(video,480);if(c)return c}
  if(poster){const img=document.createElement('img');img.src=poster;return img}
  const tile=$('#socialFeed')?.querySelector(`[data-reel-index="${index}"] .av-ios-grid-frame:not([hidden])`);
  if(tile?.tagName==='CANVAS'){const c=document.createElement('canvas');c.width=tile.width;c.height=tile.height;c.getContext('2d').drawImage(tile,0,0);return c}
@@ -559,7 +559,7 @@ function iosImage(index,video=null){
 function showIOSViewer(modal,index,direction){
  const stage=buildReelStage(index,true),media=mediaFor(posts[index]||{}).find(x=>x.video);
  if(!stage||!media)return;
- const wasOpen=modal.classList.contains('open');
+ const wasOpen=modal.classList.contains('open');modal.__iosWarmStep=direction==='prev'?-1:1;
  if(!modal.dataset.iosAnimating)clearReelDrag(modal);
  document.dispatchEvent(new Event('av-grid-suspend'));clearTimeout(iosWarmTimer);iosPlaybackCleanup?.();
  modal.classList.add('open','av-ios-reel');document.documentElement.classList.add('modal-open');
@@ -569,8 +569,8 @@ function showIOSViewer(modal,index,direction){
  for(const slot of slots){if(slot!==v){slot.pause();slot.muted=true}slot.classList.toggle('av-ios-active',slot===v)}
  if(v!==old&&v.currentTime>.12&&v.dataset.reelIndex===String(index))try{v.currentTime=0}catch{}
  iosPrepare(v,index);delete v.dataset.manualPaused;delete v.dataset.resumeAfterComments;
- modal.querySelectorAll('.av-reel-stage').forEach(old=>old.remove());modal.append(stage);activeModalIndex=index;
- const cover=document.createElement('div');cover.className='av-ios-view-cover';cover.append(iosImage(index));stage.querySelector('.av-reel-media').prepend(cover);
+ modal.querySelectorAll(':scope > .av-reel-stage').forEach(old=>old.remove());modal.append(stage);activeModalIndex=index;
+ const cover=document.createElement('div');cover.className='av-ios-view-cover';if(!modal.dataset.iosAnimating)modal.classList.remove('av-ios-landscape');cover.append(modal.__iosIncomingCover||iosImage(index));delete modal.__iosIncomingCover;stage.querySelector('.av-reel-media').prepend(cover);
  const status=document.createElement('button');status.type='button';status.className='av-ios-reel-status vg-ios-wait';status.disabled=true;status.hidden=true;status.setAttribute('aria-label','Video yüklənir');stage.querySelector('.av-reel-media').append(status);
  let active=true,frameId=null,watchdog=0,retried=false,hasFrame=false,lastFrame=performance.now(),lastTime=0,waitTimer=0;
  const cleanups=[];const on=(el,type,fn)=>{el.addEventListener(type,fn);cleanups.push(()=>el.removeEventListener(type,fn))};
@@ -578,7 +578,8 @@ function showIOSViewer(modal,index,direction){
  const showRetry=()=>{if(!active)return;status.hidden=false;status.disabled=false;status.classList.remove('vg-ios-wait');status.textContent='Videonu yenidən aç'};
  const attempt=()=>{if(!active||v.dataset.manualPaused==='1')return;v.play().catch(()=>{if(!active)return;if(!v.muted){v.muted=true;syncIcon();v.play().catch(()=>{if(active)showRetry()})}else showRetry()})};
  const wait=()=>{clearTimeout(waitTimer);waitTimer=setTimeout(()=>{if(active&&!hasFrame){status.hidden=false;status.disabled=true;status.textContent='';status.classList.add('vg-ios-wait')}},420)};
- const markFrame=()=>{if(!active||v.paused||v.seeking||v.readyState<2)return;lastFrame=performance.now();if(hasFrame)return;hasFrame=true;cover.hidden=true;status.hidden=true;clearTimeout(waitTimer);clearTimeout(iosWarmTimer);iosWarmTimer=setTimeout(()=>{if(!modal.dataset.iosDragging&&!modal.dataset.iosAnimating)iosWarm(modal,index,1)},320)};
+ const reveal=()=>{if(active&&hasFrame){cover.hidden=true;status.hidden=true}};modal.__iosReveal=reveal;
+ const markFrame=()=>{if(!active||v.paused||v.seeking||v.readyState<2)return;lastFrame=performance.now();if(hasFrame)return;hasFrame=true;if(!modal.dataset.iosAnimating)reveal();clearTimeout(waitTimer);clearTimeout(iosWarmTimer);iosWarmTimer=setTimeout(()=>{if(!modal.dataset.iosDragging&&!modal.dataset.iosAnimating)iosWarm(modal,index,modal.__iosWarmStep||1)},320)};
  const monitor=()=>{if(!active)return;markFrame();frameId=v.requestVideoFrameCallback(monitor)};
  const startMonitor=()=>{if(typeof v.requestVideoFrameCallback==='function'&&frameId==null)frameId=v.requestVideoFrameCallback(monitor);else if(typeof v.requestVideoFrameCallback!=='function'&&v.readyState>=2&&v.videoWidth)requestAnimationFrame(()=>requestAnimationFrame(markFrame))};
  const aspect=()=>{if(v.videoWidth&&v.videoHeight){const landscape=v.videoWidth>v.videoHeight;modal.classList.toggle('av-ios-landscape',landscape);stage.classList.toggle('av-reel-landscape',landscape);v.classList.toggle('av-ios-video-landscape',landscape)}};
@@ -592,13 +593,13 @@ function showIOSViewer(modal,index,direction){
  const paint=()=>{if(fill&&Number.isFinite(v.duration)&&v.duration>0)fill.style.transform='scaleX('+Math.max(0,Math.min(1,v.currentTime/v.duration))+')'};
  on(v,'timeupdate',()=>{paint();if(typeof v.requestVideoFrameCallback!=='function'&&v.readyState>=2&&v.videoWidth)markFrame()});on(v,'seeking',paint);on(v,'loadedmetadata',paint);bindSeek(v,progress);
  watchdog=setInterval(()=>{if(!active||document.hidden||v.dataset.manualPaused==='1'||v.dataset.resumeAfterComments==='1')return;const now=performance.now(),advanced=Math.abs(v.currentTime-lastTime)>.1;lastTime=v.currentTime;if((!hasFrame||(!v.paused&&(advanced||v.readyState<3)))&&now-lastFrame>10000){if(!retried){retried=true;resetSource()}else{showRetry();v.pause()}}},1500);
- iosPlaybackCleanup=()=>{active=false;clearTimeout(waitTimer);clearInterval(watchdog);if(frameId!=null)v.cancelVideoFrameCallback?.(frameId);cleanups.forEach(fn=>fn());iosPlaybackCleanup=null};
+ iosPlaybackCleanup=()=>{active=false;if(modal.__iosReveal===reveal)delete modal.__iosReveal;clearTimeout(waitTimer);clearInterval(watchdog);if(frameId!=null)v.cancelVideoFrameCallback?.(frameId);cleanups.forEach(fn=>fn());iosPlaybackCleanup=null};
  v.muted=!soundEnabled;syncIcon();wait();startMonitor();attempt();
  if(index>=posts.length-4)loadNextReels?.();
  // Hazırkı video açılarkən növbəti mənbə yalnız bir ehtiyat səthdə hazırlanır.
- iosWarmTimer=setTimeout(()=>{if(!modal.dataset.iosDragging&&!modal.dataset.iosAnimating)iosWarm(modal,index,1)},500);
+ iosWarmTimer=setTimeout(()=>{if(!modal.dataset.iosDragging&&!modal.dataset.iosAnimating)iosWarm(modal,index,modal.__iosWarmStep||1)},500);
 }
-const activeReelStage = modal => modal.querySelector('.av-reel-stage:not(.av-reel-neighbor):not(.av-reel-outgoing):not(.av-reel-pending)');
+const activeReelStage = modal => modal.querySelector(':scope > .av-reel-stage:not(.av-reel-neighbor):not(.av-reel-outgoing):not(.av-reel-pending)');
 function paintReelPreview(stage,video){
  if(!video||video.readyState<2||!video.videoWidth||!video.videoHeight)return false;
  const media=stage.querySelector('.av-reel-media');
@@ -650,6 +651,39 @@ function preloadAdjacentReels(modal,index){
   if(!stage.querySelector('.av-reel-preview-frame'))paintReelPreview(stage,video);
  }
 }
+// iOS: hər iki kadr və bütün idarəetmə elementləri birlikdə hərəkət edir.
+function iosCloneFrame(node){
+ if(node?.tagName==='CANVAS'){const c=document.createElement('canvas');c.width=node.width;c.height=node.height;c.getContext('2d').drawImage(node,0,0);return c}
+ return node?.cloneNode(true)||document.createElement('div')
+}
+function iosSwipeCard(modal,index,video,current=false){
+ const card=document.createElement('div');card.className='vg-ios-swipe-card';card.inert=true;card.setAttribute('aria-hidden','true');
+ const currentStage=modal.querySelector(':scope > .av-reel-stage');
+ const existing=current?currentStage?.querySelector('.av-ios-view-cover:not([hidden]) > *'):null;
+ const visual=existing?iosCloneFrame(existing):iosImage(index,video);
+ visual.className='vg-ios-swipe-image';
+ const fit=()=>{const w=video?.dataset.reelIndex===String(index)?video.videoWidth:0,h=video?.dataset.reelIndex===String(index)?video.videoHeight:0;card.classList.toggle('vg-ios-swipe-landscape',(w&&h?w>h:(visual.naturalWidth||visual.width)>(visual.naturalHeight||visual.height)))};
+ fit();if(visual.tagName==='IMG')visual.addEventListener('load',fit,{once:true});
+ card.append(visual);
+ const ui=current&&currentStage?currentStage.cloneNode(true):buildReelStage(index,true);
+ if(ui){ui.classList.add('vg-ios-swipe-ui');ui.querySelectorAll('video,.av-ios-view-cover,.av-ios-reel-status').forEach(n=>n.remove());ui.querySelector('.av-reel-play-state')?.classList.remove('show');card.append(ui)}
+ return card
+}
+function iosPositionFrames(frames,offset){const height=frames.__height||frames.clientHeight,step=Number(frames.dataset.step);for(const [i,node] of [...frames.children].entries())node.style.transform='translate3d(0,'+(offset+i*step*height)+'px,0)'}
+function iosEndSwipe(modal,frames,commit,target,dy){
+ if(!frames?.isConnected)return;const step=Number(frames.dataset.step),height=frames.clientHeight;
+ modal.dataset.iosAnimating='1';iosPositionFrames(frames,Math.max(-height,Math.min(height,dy)));
+ // Capture the final incoming visual before changing the decoder and keep it until a real frame.
+ if(commit){const image=frames.lastElementChild.querySelector('.vg-ios-swipe-image');modal.__iosIncomingCover=iosCloneFrame(image);modal.__iosIncomingCover.className='';modal.classList.toggle('av-ios-landscape',frames.lastElementChild.classList.contains('vg-ios-swipe-landscape'));}
+ frames.getBoundingClientRect();
+ const duration=Math.max(125,Math.min(245,Math.round(220*Math.abs((commit?-step*height:0)-dy)/Math.max(1,height)+95)));
+ let finished=false,timer=0;const finish=()=>{if(finished)return;finished=true;clearTimeout(timer);if(!frames.isConnected)return;frames.remove();delete modal.dataset.iosAnimating;modal.__iosReveal?.();if(modal.classList.contains('open'))iosWarm(modal,activeModalIndex,modal.__iosWarmStep||1)};
+ frames.firstElementChild.addEventListener('transitionend',e=>{if(e.target===frames.firstElementChild&&e.propertyName==='transform')finish()});
+ for(const node of frames.children)node.style.transition='transform '+duration+'ms cubic-bezier(.2,.72,.25,1)';
+ iosPositionFrames(frames,commit?-step*height:0);
+ if(commit)showViewer(target,step===1?'next':'prev');
+ timer=setTimeout(finish,duration+70)
+}
 function clearReelDrag(modal){
  modal.querySelectorAll('.av-reel-overlay').forEach(o=>o.style.removeProperty('translate'));
  modal.querySelector('.av-ios-swipe-frames')?.remove();
@@ -674,16 +708,16 @@ function bindReelSwipe(modal){
   event.preventDefault();
   if(iosReelPlayback){
    const step=dy<0?1:-1,next=activeModalIndex+step;
-   if(!posts[next]){if(step===1)loadNextReels?.();return}
-   modal.dataset.iosDragging='1';
-   let frames=modal.querySelector('.av-ios-swipe-frames');
+   if(!posts[next]){if(step===1)loadNextReels?.();if(start.raf)cancelAnimationFrame(start.raf);start.raf=0;modal.querySelector('.av-ios-swipe-frames')?.remove();return}
+   modal.dataset.iosDragging='1';let frames=modal.querySelector('.av-ios-swipe-frames');
    if(!frames||Number(frames.dataset.step)!==step){
-    frames?.remove();clearTimeout(iosWarmTimer);iosWarm(modal,activeModalIndex,step);
+    if(start.raf)cancelAnimationFrame(start.raf);start.raf=0;frames?.remove();clearTimeout(iosWarmTimer);iosWarm(modal,activeModalIndex,step);
     frames=document.createElement('div');frames.className='av-ios-swipe-frames';frames.dataset.step=step;
-    const current=iosImage(activeModalIndex,viewerVideo()),incoming=iosImage(next,iosSlots(modal).find(v=>!v.classList.contains('av-ios-active')));
-    current.className='av-ios-swipe-current';incoming.className='av-ios-swipe-incoming';for(const node of [current,incoming]){const fit=()=>{if((node.naturalWidth||node.width)>(node.naturalHeight||node.height))node.classList.add('av-ios-swipe-landscape')};fit();if(node.tagName==='IMG')node.addEventListener('load',fit,{once:true})}frames.append(current,incoming);modal.append(frames);
+    frames.append(iosSwipeCard(modal,activeModalIndex,viewerVideo(),true),iosSwipeCard(modal,next,iosSlots(modal).find(v=>!v.classList.contains('av-ios-active'))));modal.append(frames);frames.__height=frames.clientHeight;
+    iosPositionFrames(frames,0);
    }
-   const height=frames.clientHeight,offset=Math.max(-height,Math.min(height,dy));frames.firstElementChild.style.transform='translateY('+offset+'px)';frames.lastElementChild.style.transform='translateY('+(offset+step*height)+'px)';
+   const gesture=start;gesture.offset=Math.max(-frames.__height,Math.min(frames.__height,dy));
+   if(!gesture.raf)gesture.raf=requestAnimationFrame(()=>{gesture.raf=0;if(frames.isConnected&&start===gesture)iosPositionFrames(frames,gesture.offset)});
    return;
   }
   const active=activeReelStage(modal);
@@ -705,14 +739,11 @@ function bindReelSwipe(modal){
   if(!gesture)return;
   if(iosReelPlayback){
    delete modal.dataset.iosDragging;
+   if(gesture.raf)cancelAnimationFrame(gesture.raf);
    const dy=gesture.dy,step=dy<0?1:-1,target=activeModalIndex+step,frames=modal.querySelector('.av-ios-swipe-frames');
-   const commit=Math.abs(dy)>Math.min(100,modal.clientHeight*.14)||Math.abs(dy)>32&&Math.abs(dy)/Math.max(1,performance.now()-gesture.t)>.28;
-   if(!frames){if(commit)showViewer(target,step===1?'next':'prev');return}
-   const move=commit&&!!posts[target],height=frames.clientHeight;
-   modal.dataset.iosAnimating='1';
-   for(const [i,node] of [...frames.children].entries()){node.style.transition='transform 175ms cubic-bezier(.18,.76,.24,1)';node.style.transform='translateY('+((move?-step*height:0)+i*step*height)+'px)'}
-   if(move)showViewer(target,step===1?'next':'prev');
-   setTimeout(()=>{if(!frames.isConnected)return;frames.remove();delete modal.dataset.iosAnimating;if(modal.classList.contains('open'))iosWarm(modal,activeModalIndex,1)},190);
+   const commit=Math.abs(dy)>Math.min(95,modal.clientHeight*.13)||Math.abs(dy)>28&&Math.abs(dy)/Math.max(1,performance.now()-gesture.t)>.25;
+   if(!frames){if(commit&&posts[target])showViewer(target,step===1?'next':'prev');return}
+   iosEndSwipe(modal,frames,commit&&!!posts[target]&&Number(frames.dataset.step)===step,target,gesture.offset??dy);
    return;
   }
   if(Math.abs(gesture.dy)>42){
@@ -722,7 +753,7 @@ function bindReelSwipe(modal){
 
   }
  },{passive:true});
- modal.addEventListener('touchcancel',()=>{start=null;delete modal.dataset.iosDragging;clearReelDrag(modal);if(iosReelPlayback)iosWarm(modal,activeModalIndex,1)});
+ modal.addEventListener('touchcancel',()=>{const gesture=start;start=null;delete modal.dataset.iosDragging;if(gesture?.raf)cancelAnimationFrame(gesture.raf);const frames=modal.querySelector('.av-ios-swipe-frames');if(iosReelPlayback&&frames)iosEndSwipe(modal,frames,false,activeModalIndex,gesture?.offset||0);else clearReelDrag(modal)});
 }
 
 async function showViewer(index,direction='next'){
@@ -788,7 +819,7 @@ async function showViewer(index,direction='next'){
  pauseAll(v);revealReelPlayback(stage,v);v.muted=!soundEnabled;const reelStage=stage;const syncReelAspect=()=>{const w=Number(v?.videoWidth||0),h=Number(v?.videoHeight||0);if(reelStage&&w&&h)reelStage.classList.toggle('av-reel-landscape',w>h)};if(v?.readyState>=1)syncReelAspect();else v?.addEventListener('loadedmetadata',syncReelAspect,{once:true});const viewerProgress=stage.querySelector('.av-reel-progress');bindSeek(v,viewerProgress);bindSmoothProgress(v,viewerProgress);v.addEventListener('play',()=>{delete v.dataset.manualPaused;stage.querySelector('.av-reel-play-state')?.classList.remove('show')});v.addEventListener('pause',()=>{const state=stage.querySelector('.av-reel-play-state');if(v.dataset.manualPaused==='1')state?.classList.add('show');else state?.classList.remove('show')});v.addEventListener('ended',()=>{v.currentTime=0;v.play().catch(()=>{})});// iOS can reject an audible play() after a swipe. Retry muted and once media is ready.
  v.play().catch(()=>{stage.querySelector('.av-reel-play-state')?.classList.remove('show')})}
 function toggleViewerPlayback(){const v=viewerVideo(),state=$('#avReelViewer .av-reel-play-state');if(!v)return;if(v.paused){delete v.dataset.manualPaused;state?.classList.remove('show');v.muted=!soundEnabled;v.play().catch(()=>{})}else{v.dataset.manualPaused='1';v.pause();state?.classList.add('show')}}
-function closeViewer(fromHistory=false){const modal=$('#avReelViewer');if(!modal?.classList.contains('open'))return;pauseAll();delete modal.dataset.reelTransition;delete modal.dataset.iosDragging;delete modal.dataset.iosAnimating;clearTimeout(iosWarmTimer);modal.classList.remove('open');iosPlaybackCleanup?.();if(iosReelPlayback)modal.querySelectorAll('video').forEach(v=>{v.removeAttribute('src');v.load()});modal.innerHTML='';document.dispatchEvent(new Event('av-grid-resume'));document.documentElement.classList.remove('modal-open');if(!fromHistory&&viewerHistoryPushed){viewerHistoryPushed=false;history.back()}else viewerHistoryPushed=false}
+function closeViewer(fromHistory=false){const modal=$('#avReelViewer');if(!modal?.classList.contains('open'))return;pauseAll();delete modal.dataset.reelTransition;delete modal.dataset.iosDragging;delete modal.dataset.iosAnimating;delete modal.__iosIncomingCover;clearTimeout(iosWarmTimer);modal.classList.remove('open');iosPlaybackCleanup?.();if(iosReelPlayback)modal.querySelectorAll('video').forEach(v=>{v.removeAttribute('src');v.load()});modal.innerHTML='';document.dispatchEvent(new Event('av-grid-resume'));document.documentElement.classList.remove('modal-open');if(!fromHistory&&viewerHistoryPushed){viewerHistoryPushed=false;history.back()}else viewerHistoryPushed=false}
 async function viewerClick(e){const p=posts[activeModalIndex];if(!p)return;if(e.target.closest('[data-view-close]')){closeViewer();return}if(e.target.closest('[data-view-download]')){e.preventDefault();e.stopPropagation();await downloadMedia(p,'reel');return}if(e.target.closest('.av-reel-sound')){const video=viewerVideo();setSound(video?video.muted:!soundEnabled);if(video?.paused&&video.dataset.manualPaused!=='1')video.play().catch(()=>{});return}const hash=e.target.closest('[data-hashtag]');if(hash){location.href=hashtagHref(hash.dataset.hashtag);return}if(e.target.closest('.avRef'))return;const more=e.target.closest('.av-reel-caption')?.querySelector('[data-caption-more]');if(more){const cap=more.closest('.av-reel-caption');cap.classList.toggle('expanded');const open=cap.classList.contains('expanded');more.setAttribute('aria-expanded',String(open));more.textContent=captionLabel(open);return}const like=e.target.closest('[data-post-like]');if(like){await toggleLike(p.id,like);return}const follow=e.target.closest('[data-post-follow]');if(follow){await toggleFollow(follow.dataset.postFollow);return}const save=e.target.closest('[data-post-save]');if(save){await toggleSave(p.id,save);return}if(e.target.closest('[data-post-share]')){await sharePost(p);const n=e.target.closest('[data-post-share]').querySelector('b');if(n)n.textContent=sharesCount.get(p.id)||0;return}if(e.target.closest('[data-post-comments]'))return openPostComments(p.id)}
 
 function postNotice(message,type='info',scope=''){
