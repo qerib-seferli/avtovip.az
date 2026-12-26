@@ -29,6 +29,11 @@
       <div><strong>Tərcümə üçün hansı faylları göndərim?</strong>
       <p>Əvvəlcə az.json faylını, sonra aşağıdan istədiyiniz dilin tam faylını endirin. Hər ikisini birlikdə göndərin. Məsələn, Koreya dili üçün az.json və ko.json lazımdır.</p></div>
       <div class="lget"></div>
+      <details class="lnew"><summary>Son yeniləmədə toplanan mətnlər</summary><div class="lnew-body"></div></details>
+      <details class="ldraft"><summary>Əskik dillər üçün tərcümə layihəsi</summary>
+      <p>Mövcud VelozaGo tərcümə xidmətindən seçdiyiniz dil üçün ən çox 5 sorğu göndərilir. Nəticə yalnız brauzerdə layihə kimi hazırlanır; saytın dil faylı avtomatik dəyişmir. Xidmətin limiti və tərcümənin keyfiyyəti nəzərə alınmalıdır.</p>
+      <div class="lget"><select aria-label="Tərcümə dili" data-draft-lang></select><button type="button" class="btn btn-outline" data-draft-run>Əskikləri tərcümə et</button><button type="button" class="btn btn-outline" data-draft-save disabled>JSON layihəsini endir</button></div>
+      <p data-draft-status role="status"></p></details>
       <details><summary>Göstəricilər və fayllar nə üçündür?</summary>
       <p><b>Mövcud</b> — Azərbaycan dili lüğətindəki mətnlərdən neçəsinin qarşılığı var. Faiz yalnız doluluğu göstərir. Tərcümənin mənasını ayrıca yoxlayın.</p>
       <p><b>Çatışmır</b> — faylda olmayan və ya boş qalan mətnlər. <b>Dəyişən xətası</b> — məsələn, “Şəkil {0}” mətnindəki {0} tərcümədə itib və ya dəyişib.</p>
@@ -45,17 +50,60 @@
     </div><details class="lplan"><summary></summary><p></p></details>`;
     const q=s=>root.querySelector(s),retry=q('.ltop button'),input=q('[type=file]'),changes=q('.ldiff');
     retry.onclick=()=>{done=false;window.loadLanguages()};
-    q('details button').onclick=()=>{input.value='';input.click()};
+    input.nextElementSibling.onclick=()=>{input.value='';input.click()};
     try{
-      const [az,list]=await Promise.all([read('az'),read('published')]);
+      const [az,list,release]=await Promise.all([read('az'),read('published'),read('az-vg38-changes').catch(()=>null)]);
       const keys=Object.keys(az),N=keys.length,queue=list.slice(),rows=[];
       download(q('.lget'),'az.json',az,'↓  az.json');
-      const search=q('[type=search]'),filter=q('select');
+      if(release){const recent=Object.fromEntries(Object.keys(release).filter(k=>Object.hasOwn(az,k)).map(k=>[k,az[k]]));const block=q('.lnew-body');q('.lnew summary').textContent='Son yeniləmə (VG38) · '+Object.keys(recent).length+' yeni mətn';download(block,'az-vg38-changes.json',recent,'Yeni mətnləri endir');const listEl=add(block,'ul','');listEl.style.cssText='max-height:210px;overflow:auto;padding-inline-start:20px';Object.keys(recent).forEach(k=>add(listEl,'li',k))}else q('.lnew-body').textContent='Son yeniləmə siyahısı oxunmadı.';
+      const search=q('[type=search]'),filter=q('.ltools select');
       const names=new Intl.DisplayNames('az',{type:'language'});
       const name=c=>({ko:'Koreya',zh:'Çin',prs:'Dəri',bal:'Bəluc', 'zh-Hans':'Çin (sadələşdirilmiş)','zh-Hant':'Çin (ənənəvi)'})[c]||names.of(c);
       const pending=['zh-Hans','zh-Hant','ja','hi','mr','te','pa','jv','bal','prs','yo','am','wo','mg'].filter(k=>!list.includes(k));
       q('.lplan summary').textContent='Aktivləşdirilməyən dillər ('+pending.length+')';
-      q('.lplan p').textContent=pending.map(k=>name(k)+' ('+k+')').join(' · ');
+      q('.lplan p').textContent=pending.map(k=>name(k)+' ('+k+')').join(' · ');q('.lplan').hidden=!pending.length;
+      // Mövcud autentifikasiyalı tərcümə xidmətindən yalnız administratorun klikindən sonra istifadə.
+      const target=q('[data-draft-lang]'),run=q('[data-draft-run]'),save=q('[data-draft-save]'),status=q('[data-draft-status]'),drafts=new Map();
+      target.replaceChildren(...list.filter(c=>c!=='az').map(c=>new Option(name(c)+' ('+c+')',c)));
+      function draftState(){const d=drafts.get(target.value);save.disabled=!d;status.textContent=d?'Layihədə '+Object.keys(d).length+' mətn var. Yüklədiyiniz layihəni yoxlamadan yayımlamayın.':''}
+      target.onchange=draftState;
+      save.onclick=()=>{const d=drafts.get(target.value);if(!d)return;const a=document.createElement('a');a.download=target.value+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)+'\n'],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+      run.onclick=async()=>{
+        const code=target.value;if(!code||!confirm('Mövcud tərcümə xidmətinə ən çox 5 sorğu göndərilsin? Bu sorğular xidmət limitindən istifadə edə bilər.'))return;
+        run.disabled=target.disabled=save.disabled=true;let added=0;
+        try{
+          let d=drafts.get(code); if(!d){d={...await read(code)};drafts.set(code,d)}
+          const session=(await window.avtoDb.client.auth.getSession()).data.session;if(!session)throw Error('Əvvəlcə hesabınıza daxil olun.');
+          const missing=keys.filter(k=>typeof d[k]!=='string'||!d[k].trim()||tokens(d[k])!==tokens(az[k]));
+          if(!missing.length){status.textContent='Bu layihədə əskik mətn yoxdur.';return}
+          let pos=0;
+          for(let request=0;request<5&&pos<missing.length;request++){
+            const batch=[];let length=0;
+            while(pos<missing.length&&batch.length<70){
+              const key=missing[pos],text=az[key].replace(/\s+/g,' ').trim(),line='⟦'+String(batch.length).padStart(5,'0')+'⟧ '+text;
+              if(batch.length&&length+line.length>2800)break;
+              if(line.length>3800){pos++;continue}
+              batch.push({key,line});length+=line.length+1;pos++;
+            }
+            if(!batch.length)continue;
+            status.textContent='Sorğu '+(request+1)+' / 5 · '+added+' mətn hazırdır…';
+            const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
+            try{
+              const res=await fetch('/vg-i18n/text?lang='+encodeURIComponent(code),{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({text:batch.map(x=>x.line).join('\n')}),signal:controller.signal});
+              if(!res.ok)throw Error('Tərcümə xidməti: HTTP '+res.status);
+              const result=(await res.json()).translation;if(typeof result!=='string')throw Error('Tərcümə cavabı oxunmadı.');
+              const parts=[...result.matchAll(/⟦(\d{5})⟧\s*([\s\S]*?)(?=⟦\d{5}⟧|$)/g)];
+              const ids=parts.map(m=>Number(m[1]));if(parts.length!==batch.length||new Set(ids).size!==batch.length||ids.some((id,i)=>id!==i))throw Error('Tərcümə xidməti mətn ayırıcılarını qoruyub saxlamadı. JSON faylı dəyişdirilmədi.');
+              for(const [index,m] of parts.entries()){
+                const key=batch[index].key,value=m[2].trim();if(!value||value===az[key]||tokens(value)!==tokens(az[key]))continue;
+                d[key]=value;added++;
+              }
+            }finally{clearTimeout(timer)}
+          }
+          status.textContent=added+' mətn layihəyə əlavə edildi. Hələ '+keys.filter(k=>typeof d[k]!=='string'||!d[k].trim()||tokens(d[k])!==tokens(az[k])).length+' mətn yoxlanmalı və ya tərcümə edilməlidir.';
+        }catch(err){status.textContent=(err.message||'Xidmət əlçatan deyil.')+' · Bu dəfə əlavə edilən: '+added}
+        finally{run.disabled=target.disabled=false;save.disabled=!drafts.has(code)}
+      };
       const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ı','i').replaceAll('ə','e');
       function render(){
         const only=filter.selectedIndex,term=normalize(search.value.trim());
@@ -104,7 +152,7 @@
           if(!old||typeof old!=='object'||Array.isArray(old)||!keys.some(k=>Object.hasOwn(old,k))||Object.values(old).some(v=>typeof v!=='string'))throw Error();
           const diff=keys.filter(k=>old[k]!==az[k]);
           add(changes,'span',diff.length+' yeni və ya dəyişmiş mətn · '+Object.keys(old).filter(k=>!(k in az)).length+' silinmiş açar ');
-          if(diff.length)download(changes,'az-changes.json',Object.fromEntries(diff.map(k=>[k,az[k]])))
+          if(diff.length)download(changes,'az-changes.json',Object.fromEntries(diff.map(k=>[k,az[k]])));else add(changes,'p','Seçilən fayl cari az.json ilə eynidir. Son yeniləmədə əlavə olunan açarlar yuxarıdakı bölmədədir.')
         }catch{changes.textContent='JSON faylını yoxlayın.'}
       };
       await Promise.all(Array.from({length:4},check));done=true;

@@ -673,5 +673,7 @@
   "Paid services": "QSql",
   "Listings, Feed, Reels and Stories are free to post. Check the displayed price, currency and duration before ordering a service such as VIP, Premium, verification or a place subscription. Keep the transaction date and reference for payment or refund requests. Applicable mandatory consumer rights remain in effect.": "Listings, Feeds, Reels da Stories suna kyauta don wallafa. Binciki farashin da aka nuna, kudi da tsawon lokacin kafin ka umarci sabis kamar VIP, Premium, tabbatarwa ko biyan kuɗi na wuri. Ka kiyaye ranar ciniki da alaƙa don biyan kuɗi ko neman dawo da kuɗi. Hakkin masu amfani da doka suna nan a cikin aiki.",
   "Reports and moderation": "QDialogButtonBox",
-  "Use the report feature where available on suspicious listings or content. Use the available blocking feature to stop unwanted contact. Rule violations may be reviewed and may lead to restrictions on content visibility or account use.": "Yi amfani da fasalin rahoto idan akwai kan jerin abubuwan da ake shakka ko abun ciki. Yi amfani da fasalin hanawa mai samuwa don hana tuntuɓar da ba a so. Za'a iya duba laifi na doka kuma zai iya haifar da ƙuntatawa kan gani na abun ciki ko amfani da lissafi."
+  "Use the report feature where available on suspicious listings or content. Use the available blocking feature to stop unwanted contact. Rule violations may be reviewed and may lead to restrictions on content visibility or account use.": "Yi amfani da fasalin rahoto idan akwai kan jerin abubuwan da ake shakka ko abun ciki. Yi amfani da fasalin hanawa mai samuwa don hana tuntuɓar da ba a so. Za'a iya duba laifi na doka kuma zai iya haifar da ƙuntatawa kan gani na abun ciki ko amfani da lissafi.",
+  "Saxla": "@ action",
+  "Elan satılıb": "QShortcut"
 }

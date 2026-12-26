@@ -1640,40 +1640,41 @@
     const identifier = specialist ? (x.vehicle_specs?.identifier || x.vin) : x.vin;
     const idLabel = intl.identifierLabel(x.vehicle_category,x.vehicle_specs?.vehicle_type,lang);
     const lookup = identifier ? intl.identifierLookupUrl(x,identifier) : '';
-    const vinBid = lookup === 'https://bid.cars/en/bidfax';
-    const copyLabel = ({az:'Kopyala',en:'Copy',ru:'Копировать',tr:'Kopyala',ka:'კოპირება'})[lang];
-    const identifierLink = identifier ? `<a class="gallery-vin-code" href="${esc(lookup)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(idLabel+': '+identifier)}" title="${esc((vinBid?'Bid.Cars · ':'')+idLabel+': '+identifier)}">${esc(identifier)}</a><button type="button" class="gallery-vin-copy" title="${esc(copyLabel)}" aria-label="${esc(copyLabel+' '+idLabel)}"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>${vinBid?'<a class="gallery-bidcars-direct" href="https://bid.cars/en/bidfax" target="_blank" rel="noopener noreferrer" title="Bid.Cars · BidFax" aria-label="Bid.Cars · BidFax"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>':''}` : '';
+    const vinCode = /VIN/i.test(idLabel) || ['car','motorcycle','commercial'].includes(x.vehicle_category||'car') || x.vehicle_category==='caravan' && x.vehicle_specs?.vehicle_type!=='Digər';
+    const copyLabel = VG.t('Kopyala');
+    const identifierLink = identifier ? `<a class="gallery-vin-code" href="${esc(vinCode?'#vin-info':lookup)}" ${vinCode?'':'target="_blank" rel="noopener noreferrer"'} aria-label="${esc(idLabel+': '+identifier)}" title="${esc(idLabel+': '+identifier)}">${esc(identifier)}</a><button type="button" class="gallery-vin-copy" title="${esc(copyLabel)}" aria-label="${esc(copyLabel+' '+idLabel)}"><i class="fa-regular fa-copy" aria-hidden="true"></i></button>` : '';
     const lowerActions='';
     root.innerHTML=`<div class="detail-layout"><div class="stack"><section class="panel gallery"><div class="gallery-main" id="galleryMain"><img id="mainPhoto" src="${esc(photos[0])}" alt="${esc(x.title||`${x.brand} ${x.model}`)}"><div class="gallery-vin"><span class="gallery-country-flag">${esc(flag||x.country_code||'')}</span>${identifierLink}</div><button type="button" class="gallery-fav ${isFav?'active':''}" id="detailPhotoFav" aria-label="Sevimlilər"><i class="fa-${isFav?'solid':'regular'} fa-heart"></i></button><button class="gallery-nav gallery-prev" type="button" aria-label="Əvvəlki şəkil"><i class="fa-solid fa-chevron-left"></i></button><button class="gallery-nav gallery-next" type="button" aria-label="Növbəti şəkil"><i class="fa-solid fa-chevron-right"></i></button><div class="gallery-photo-actions">${lowerActions}</div><div class="gallery-zoom-tools"><button type="button" data-gallery-zoom="out" aria-label="Kiçilt"><i class="fa-solid fa-minus"></i></button><button type="button" data-gallery-full aria-label="Tam ekran"><i class="fa-solid fa-expand"></i></button><button type="button" data-gallery-zoom="in" aria-label="Böyüt"><i class="fa-solid fa-plus"></i></button></div></div><div class="gallery-thumbs">${photos.map((p,i)=>`<button class="gallery-thumb ${i===0?'active':''}" data-photo="${esc(p)}" data-index="${i}"><img src="${esc(p)}" alt=""></button>`).join('')}</div></section>${x.video_url?`<section class="panel" style="padding:12px"><div class="section-head"><h3><i class="fa-solid fa-video" aria-hidden="true"></i> Video</h3></div><video controls playsinline preload="metadata" style="display:block;width:100%;max-height:65vh;background:#000;border-radius:10px" src="${esc(x.video_url)}" aria-label="Video"></video></section>`:''}
       <section class="panel detail-main"><div class="detail-title"><div><h1>${esc(x.brand)} ${esc(x.model)}</h1><div class="muted small">${esc([x.generation,x.trim].filter(Boolean).join(' • '))}${(x.generation||x.trim)?' • ':''}${x.year}${specialist&&!x.mileage?'':` • ${Number(x.mileage||0).toLocaleString(locale())} km`}</div><div class="detail-location-line">${esc(detailLocation)}</div></div><div class="card-badges" style="position:static;max-width:none">${listingBadges(x)}</div></div><div class="detail-price">${money(x.price,x.currency)}</div>${insight?`<div class="price-insight"><span class="badge ${priceClass}">${esc(priceLabel)}</span><span>Median: <strong>${money(insight.median,x.currency)}</strong> • ${insight.count} elan</span></div>`:''}<div class="divider"></div><div class="detail-actions detail-actions-compact"><button class="btn btn-outline" id="detailCompare"><i class="fa-solid fa-code-compare"></i>${t('compare')}</button><button class="btn btn-outline" id="detailShare"><i class="fa-solid fa-share-nodes"></i>${t('share')}</button></div><div class="divider"></div><div class="spec-grid">${detailSpecs.map(([a,b])=>`<div class="spec"><span>${esc(staticText(a))}</span><strong>${esc(staticText(b??'-'))}</strong></div>`).join('')}</div>${x.equipment?.length?`<div class="divider"></div><h3>Təchizat</h3><div class="equipment-list">${x.equipment.map(y=>`<span class="equipment-tag"><i class="fa-solid fa-circle-check"></i> ${esc(equipmentLabel(y))}</span>`).join('')}</div>`:''}</section></div>
       <aside class="detail-sidebar stack"><section class="panel seller-card"><div class="row"><span class="seller-avatar-shell avatar-shell ${seller?.membership_tier||'free'}${avatarVerifiedClass(seller?.is_verified)}"><img class="seller-avatar" src="${esc(seller?.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${seller?.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown" aria-label="VIP"></i>':seller?.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem" aria-label="Premium"></i>':''}</span><div class="grow"><strong class="seller-name-line"><span class="seller-name-text">${esc(name)}</span>${seller?.is_verified?verifiedBadge():''}</strong><div class="muted small">${studioSeller?'VelozaGo vasitəsilə':seller?.role==='dealer'?'Diler':'Şəxsi satıcı'}</div>${studioSeller?`<div class="muted small">Elan sahibi: <strong>${esc(studioSeller)}</strong></div>`:''}<div class="detail-trust-inline"><span class="detail-trust-stars" aria-label="Etibar ulduzları">${Array.from({length:5},(_,i)=>`<i class="fa-solid ${Math.round(Number(seller?.trust_score??50)/10)/2-i===.5?'fa-star-half-stroke':'fa-star'} ${i<Math.max(0,Math.min(5,Math.round(Number(seller?.trust_score??50)/10)/2))?'earned':''}"></i>`).join('')}</span><div class="detail-trust-circle-wrap"><span class="detail-trust-circle" style="--score:${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))};--trust:${Number(seller?.trust_score??50)>=80?'#37d38a':Number(seller?.trust_score??50)>=60?'#e2b83c':Number(seller?.trust_score??50)>=40?'#ff9f43':'#ef4d56'}" aria-label="Etibar ${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%"><b>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}%</b></span><span class="detail-trust-copy"><strong>Etibar</strong><small>${Math.max(0,Math.min(100,Math.round(Number(seller?.trust_score??50))))}/100</small></span></div></div></div></div><div class="contact-grid contact-grid-three">${phone?`<a class="btn contact-call" href="tel:${esc(phone)}"><i class="fa-solid fa-phone"></i>${t('call')}</a>`:''}${wa?`<a class="btn btn-whatsapp contact-whatsapp" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(`Salam. VelozaGo-da ${x.brand} ${x.model} (${x.year}) elanınızla maraqlanıram: ${location.href}`)}"><i class="fa-brands fa-whatsapp"></i>${t('whatsapp')}</a>`:''}${!seller?.can_dm?'':currentUser?.id===x.user_id?`<button class="btn btn-outline contact-message" disabled><i class="fa-regular fa-comment-dots"></i>Mesaj</button>`:`<a class="btn contact-message" href="mesajlar.html?with=${x.user_id}&listing=${x.id}"><i class="fa-regular fa-comment-dots"></i>Mesaj</a>`}</div><div class="seller-description"><h3>Açıqlama</h3><p ${x.description?'data-vg-copy':''}>${esc(x.description||'Açıqlama əlavə edilməyib.')}</p></div></section>${hist.length?`<section class="panel panel-pad sidebar-price-history"><div class="section-head"><h3>Qiymət tarixçəsi</h3></div><div class="price-history">${hist.map(h=>`<div class="price-row"><span>${dateText(h.created_at)}</span><span class="price-history-values">${h.old_price!=null?`<del style="color:inherit;opacity:.75">${money(h.old_price,h.from)}</del>${h.from!==h.currency?'→':+h.new_price<+h.old_price?'<b style="color:#16b570;font-size:1.25em">↓</b>':'<b style="color:#ef4444;font-size:1.25em">↑</b>'}`:''}<strong>${money(h.new_price,h.currency)}</strong></span></div>`).join('')}</div></section>`:''}<section class="panel panel-pad"><div class="section-head"><h3>Təhlükəsiz alış</h3></div><p class="muted small">${esc(purchaseAdvice(x.vehicle_category))}</p><button class="btn btn-outline btn-block" id="reportBtn"><i class="fa-regular fa-flag"></i>${t('report')}</button></section></aside></div>`;
     const gallery=$('#galleryMain'),mainPhoto=$('#mainPhoto'),thumbs=$$('.gallery-thumb');
-    if(vinBid) gallery.querySelector('.gallery-vin-code')?.addEventListener('click',async e=>{
-      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
-      const code=String(identifier).trim().toUpperCase();
-      if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(code)) return;
-      // VIN-i müştərinin klikindən sonra yoxla; nəticə yoxdursa rəsmi BidFax açılır.
-      try { navigator.clipboard?.writeText(code)?.catch(()=>{}); } catch {}
-      const tab=window.open('about:blank','_blank');
-      if(!tab) return;
-      try { tab.opener=null; } catch { tab.close(); return; }
+    if(vinCode) gallery.querySelector('.gallery-vin-code')?.addEventListener('click',e=>{
       e.preventDefault();
-      let destination=lookup;
-      const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),3500);
-      try {
-        const res=await fetch('https://bid.cars/app/search/en/vin-lot/'+encodeURIComponent(code)+'/false',{credentials:'omit',signal:controller.signal,headers:{Accept:'application/json'}});
-        if(res.ok){
-          const payload=await res.json();
-          if(typeof payload?.url==='string'){
-            const result=new URL(payload.url,'https://bid.cars');
-            if(result.origin==='https://bid.cars'&&result.pathname.startsWith('/en/lot/')) destination=result.href;
-          }
-        }
-      } catch {} finally {
-        clearTimeout(timer);
-        if(!tab.closed) tab.location.replace(destination);
-      }
+      document.querySelector('#vgVinDialog')?.remove();
+      const code=String(identifier).trim().toUpperCase();
+      const valid=/^[A-HJ-NPR-Z0-9]{17}$/.test(code) && !/X{4,}|0{6,}$/.test(code);
+      const dialog=document.createElement('dialog');dialog.id='vgVinDialog';dialog.className='vg-vin-dialog';
+      const label=key=>esc(VG.t(key));
+      dialog.innerHTML=`<header><h3>${label('VIN məlumatı')}</h3><button type="button" data-close aria-label="${label('Bağla')}">×</button></header><code>${esc(code)}</code><p>${label(valid?'VIN formatı uyğundur. Bu, avtomobilin təsdiqlənməsi deyil.':'VIN natamam, maskalanmış və ya səhv formatda ola bilər. Tam VIN kodunu satıcıdan istəyin.')}</p><p class="vg-vin-note">${label('VIN axtarışı qəza, yürüş və ya sahiblik tarixçəsini təsdiqləmir.')}</p>${valid?`<button type="button" class="btn btn-primary" data-lookup>${label('NHTSA bazasında yoxla')}</button><a href="https://vpic.nhtsa.dot.gov/decoder/" target="_blank" rel="noopener noreferrer">${label('Rəsmi VIN yoxlama səhifəsi')}</a>`:''}<div data-result aria-live="polite"></div>`;
+      document.body.append(dialog);
+      let controller;
+      dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+      dialog.addEventListener('close',()=>{controller?.abort();dialog.remove();gallery.querySelector('.gallery-vin-code')?.focus()},{once:true});
+      dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close()}});
+      dialog.querySelector('[data-lookup]')?.addEventListener('click',async ev=>{
+        const btn=ev.currentTarget,result=dialog.querySelector('[data-result]');btn.disabled=true;
+        result.textContent=VG.t('Yüklənir...');
+        controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
+        try{
+          const url='https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/'+encodeURIComponent(code)+'?format=json';
+          const res=await fetch(url,{signal:controller.signal,credentials:'omit'});if(!res.ok)throw Error('HTTP');
+          const r=(await res.json())?.Results?.[0];
+          if(!r||!r.Make||!r.Model||!r.ModelYear||String(r.ErrorCode)!=='0') {result.textContent=VG.t('Tam təsdiqlənmiş VIN nəticəsi tapılmadı. Rəsmi səhifədə yoxlayın.');return}
+          result.innerHTML=`<strong>NHTSA vPIC</strong><dl>${[['Marka',r.Make],['Model',r.Model],['İl',r.ModelYear],['Ban',r.BodyClass],['Yanacaq',r.FuelTypePrimary]].filter(pair=>pair[1]).map(([k,v])=>`<dt>${label(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+        }catch{result.textContent=VG.t('VIN xidməti əlçatan deyil. Rəsmi səhifədən istifadə edin.')}
+        finally{clearTimeout(timer);btn.disabled=false}
+      });
+      dialog.showModal();
     });
     gallery.querySelector('.gallery-vin-copy')?.addEventListener('click',async()=>{
       try {
@@ -1688,10 +1689,13 @@
         if(!document.execCommand?.('copy')) return;
         selection.removeAllRanges();
       }
-      toast(({az:'Kod kopyalandı.',en:'Code copied.',ru:'Код скопирован.',tr:'Kod kopyalandı.',ka:'კოდი დაკოპირდა.'})[lang],'success');
+      toast(VG.t('Kod kopyalandı.'),'success');
     });
     let galleryIndex=0,galleryScale=1,galleryX=0,galleryY=0,startX=0,startY=0,startDist=0,startScale=1,dragging=false,moved=false;
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const fitGallery=()=>{if(mainPhoto.naturalWidth&&mainPhoto.naturalHeight)gallery.style.setProperty('--vg-photo-ratio',mainPhoto.naturalWidth/mainPhoto.naturalHeight)};
+    mainPhoto.addEventListener('load',fitGallery);if(mainPhoto.complete)fitGallery();
+
     const applyGalleryTransform=()=>{mainPhoto.style.transform=`translate3d(${galleryX}px,${galleryY}px,0) scale(${galleryScale})`;mainPhoto.classList.toggle('is-zoomed',galleryScale>1.01)};
     const resetGalleryZoom=()=>{galleryScale=1;galleryX=galleryY=0;applyGalleryTransform()};
     const showGallery=(idx)=>{galleryIndex=(idx+photos.length)%photos.length;mainPhoto.src=photos[galleryIndex];resetGalleryZoom();thumbs.forEach((z,i)=>z.classList.toggle('active',i===galleryIndex));thumbs[galleryIndex]?.scrollIntoView?.({behavior:'smooth',block:'nearest',inline:'center'})};
@@ -1699,7 +1703,36 @@
     const shareListing=async()=>{try{if(navigator.share)await navigator.share({title:`${x.brand} ${x.model}`,url:location.href});else{await navigator.clipboard.writeText(location.href);toast('Link kopyalandı.','success')}}catch{}};
     const syncDetailFavorite=()=>{const active=$('#detailPhotoFav')?.classList.contains('active');const heart=$('#detailPhotoFav');if(heart){heart.classList.toggle('active',!!active);heart.innerHTML=`<i class="fa-${active?'solid':'regular'} fa-heart"></i>`}};
     const toggleDetailFavorite=async e=>{const primary=$('#detailPhotoFav');await toggleFavorite(x.id,primary);syncDetailFavorite()};
-    const openFullscreen=()=>{let light=$('#galleryLightbox');if(light)light.remove();light=document.createElement('div');light.id='galleryLightbox';light.className='gallery-lightbox';light.innerHTML=`<button type="button" class="gallery-lightbox-close" aria-label="Bağla"><i class="fa-solid fa-xmark"></i></button><button type="button" class="gallery-lightbox-nav prev" aria-label="Əvvəlki"><i class="fa-solid fa-chevron-left"></i></button><img src="${esc(photos[galleryIndex])}" alt="${esc(x.brand+' '+x.model)}"><button type="button" class="gallery-lightbox-nav next" aria-label="Növbəti"><i class="fa-solid fa-chevron-right"></i></button>`;document.body.append(light);document.documentElement.classList.add('gallery-lightbox-open');const li=light.querySelector('img');const show=(step)=>{galleryIndex=(galleryIndex+step+photos.length)%photos.length;li.src=photos[galleryIndex];showGallery(galleryIndex)};light.querySelector('.prev').onclick=()=>show(-1);light.querySelector('.next').onclick=()=>show(1);light.querySelector('.gallery-lightbox-close').onclick=()=>{light.remove();document.documentElement.classList.remove('gallery-lightbox-open')};light.addEventListener('click',e=>{if(e.target===light){light.remove();document.documentElement.classList.remove('gallery-lightbox-open')}})};
+    const openFullscreen=()=>{
+      if($('#galleryLightbox'))return;
+      const light=document.createElement('div');light.id='galleryLightbox';light.className='gallery-lightbox';light.setAttribute('role','dialog');light.setAttribute('aria-modal','true');light.setAttribute('aria-label',VG.t('Tam ekran'));
+      light.innerHTML=`<button type="button" class="gallery-lightbox-close" aria-label="${esc(VG.t('Bağla'))}"><i class="fa-solid fa-xmark"></i></button><button type="button" class="gallery-lightbox-nav prev" aria-label="${esc(VG.t('Əvvəlki'))}"><i class="fa-solid fa-chevron-left"></i></button><img draggable="false" src="${esc(photos[galleryIndex])}" alt="${esc(x.brand+' '+x.model)}"><button type="button" class="gallery-lightbox-nav next" aria-label="${esc(VG.t('Növbəti'))}"><i class="fa-solid fa-chevron-right"></i></button>`;
+      document.body.append(light);document.documentElement.classList.add('gallery-lightbox-open');
+      const li=light.querySelector('img'),closeBtn=light.querySelector('.gallery-lightbox-close');
+      let scale=1,px=0,py=0,pinch=0,originScale=1,midX=0,midY=0,down=null,wasPinch=false;
+      function apply(){
+        const w=light.clientWidth,h=light.clientHeight,r=li.naturalWidth/Math.max(1,li.naturalHeight)||1;
+        const iw=Math.min(w,h*r),ih=Math.min(h,w/r);
+        px=clamp(px,-Math.max(0,(iw*scale-w)/2),Math.max(0,(iw*scale-w)/2));
+        py=clamp(py,-Math.max(0,(ih*scale-h)/2),Math.max(0,(ih*scale-h)/2));
+        li.style.setProperty('--vg-light-transform',`translate3d(${px}px,${py}px,0) scale(${scale})`);
+      }
+      const reset=()=>{scale=1;px=py=0;apply()};
+      const show=step=>{showGallery(galleryIndex+step);li.src=photos[galleryIndex];reset()};
+      const close=()=>{light.remove();document.documentElement.classList.remove('gallery-lightbox-open');window.removeEventListener('resize',apply);document.removeEventListener('keydown',key);gallery.querySelector('[data-gallery-full]')?.focus()};
+      const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')show(-1);else if(e.key==='ArrowRight')show(1)};
+      window.addEventListener('resize',apply);document.addEventListener('keydown',key);li.addEventListener('load',reset);
+      light.querySelector('.prev').onclick=()=>show(-1);light.querySelector('.next').onclick=()=>show(1);closeBtn.onclick=close;closeBtn.focus();
+      light.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;scale=scale>1?1:2;px=py=0;apply()});
+      light.addEventListener('touchstart',e=>{if(e.target.closest('button'))return;const t=e.touches;
+        if(t.length===2){wasPinch=true;pinch=Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);originScale=scale;midX=(t[0].clientX+t[1].clientX)/2;midY=(t[0].clientY+t[1].clientY)/2;down=null}
+        else if(t.length===1){wasPinch=false;down={x:t[0].clientX,y:t[0].clientY,px,py}}},{passive:true});
+      light.addEventListener('touchmove',e=>{const t=e.touches;if(t.length===2&&pinch){e.preventDefault();const nx=(t[0].clientX+t[1].clientX)/2,ny=(t[0].clientY+t[1].clientY)/2;const ns=clamp(originScale*Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)/pinch,1,5);const rect=light.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;px=nx-cx-(midX-cx-px)*ns/scale;py=ny-cy-(midY-cy-py)*ns/scale;scale=ns;midX=nx;midY=ny;apply()}
+        else if(t.length===1&&down&&scale>1){e.preventDefault();px=down.px+t[0].clientX-down.x;py=down.py+t[0].clientY-down.y;apply()}},{passive:false});
+      light.addEventListener('touchend',e=>{if(e.touches.length===1&&wasPinch){const t=e.touches[0];down={x:t.clientX,y:t.clientY,px,py};pinch=0;return}if(!e.touches.length){const t=e.changedTouches[0];if(down&&!wasPinch&&scale===1&&t&&Math.abs(t.clientX-down.x)>45&&Math.abs(t.clientX-down.x)>Math.abs(t.clientY-down.y))show(t.clientX<down.x?1:-1);down=null;pinch=0;wasPinch=false}},{passive:true});
+      light.addEventListener('touchcancel',()=>{down=null;pinch=0;wasPinch=false});
+      light.addEventListener('wheel',e=>{e.preventDefault();scale=clamp(scale+(e.deltaY<0?.25:-.25),1,5);apply()},{passive:false});
+    };
     thumbs.forEach((b,i)=>b.onclick=()=>showGallery(i));
     gallery?.querySelector('.gallery-prev')?.addEventListener('click',e=>{e.stopPropagation();showGallery(galleryIndex-1)});
     gallery?.querySelector('.gallery-next')?.addEventListener('click',e=>{e.stopPropagation();showGallery(galleryIndex+1)});

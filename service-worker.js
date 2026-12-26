@@ -1,6 +1,7 @@
-const CACHE = 'avtovip-shell-vg37-static-1';
+const CACHE = 'avtovip-shell-vg38-static-1';
+const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
-  "./assets/i18n/core.js?av=vg30",
+  "./assets/i18n/core.js?av=vg38",
   "./assets/i18n/ui.css?v=24",
   "./assets/img/flags/az.svg",
   "./assets/img/flags/en.svg",
@@ -10,20 +11,20 @@ const STATIC = [
   "./assets/img/flags/countries.svg",
   "./assets/img/flags/ar.svg",
 
-  "./assets/i18n/az.json?v=25",
-  "./assets/i18n/en.json?v=25",
-  "./assets/i18n/ru.json?v=25",
-  "./assets/i18n/tr.json?v=25",
-  "./assets/i18n/ka.json?v=25",
-  "./assets/i18n/ar.json?v=25",
+  "./assets/i18n/az.json?v=38",
+  "./assets/i18n/en.json?v=38",
+  "./assets/i18n/ru.json?v=38",
+  "./assets/i18n/tr.json?v=38",
+  "./assets/i18n/ka.json?v=38",
+  "./assets/i18n/ar.json?v=38",
 
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=vg28",
   "./admin/js/admin.js?av=vg28",
-  "./admin/js/languages.js?av=vg25",
+  "./admin/js/languages.js?av=vg38",
   "./assets/css/app.css?av=3b6ed49f2a29",
   "./assets/css/chat-emoji.css?av=214056f56358",
-  "./assets/css/detail-final-v124.css?av=c6e8f0bcabd1",
+  "./assets/css/detail-final-v124.css?av=vg38",
   "./assets/css/patch11.css?av=03817c3c1c54",
   "./assets/css/places/places.css?av=vg37",
   "./assets/css/profile-final.css?av=vg31",
@@ -37,7 +38,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg36",
+  "./assets/js/app.js?av=vg38",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=vg37",
   "./assets/js/reel-posters.js?av=vg33",
@@ -45,15 +46,15 @@ const STATIC = [
   "./assets/js/international.js?av=vg31",
   "./assets/js/patch11.js?av=vg28",
   "./assets/js/places/place-add.js?av=vg25",
-  "./assets/js/places/place-i18n.js?av=b653a4a80b4a",
+  "./assets/js/places/place-i18n.js?av=vg38",
   "./assets/js/places/places.js?av=vg37",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=vg31",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg36",
+  "./assets/js/social.js?av=vg38",
   "./assets/js/supabase.js?av=vg32",
   "./assets/js/ui-pro.js?av=vg31",
-  "./assets/js/vehicle-categories.js?av=vg24",
+  "./assets/js/vehicle-categories.js?av=vg38",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./assets/js/plans.js?av=vg36",
   "./assets/img/identity/vip-frame.webp",
@@ -93,6 +94,8 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE);
     // Fetch all release assets together. An incomplete release leaves the active Worker intact.
     await cache.addAll([...staticUrls].map(url => new Request(url, {cache:'reload'})));
+    const art=await caches.open(CATALOG_CACHE);
+    await Promise.allSettled(["assets/img/vehicle-categories/agriculture.webp", "assets/img/vehicle-categories/aircraft.webp", "assets/img/vehicle-categories/car.webp", "assets/img/vehicle-categories/caravan-other.webp", "assets/img/vehicle-categories/commercial.webp", "assets/img/vehicle-categories/construction.webp", "assets/img/vehicle-categories/motorcycle.webp", "assets/img/vehicle-categories/watercraft.webp"].map(path=>art.add(new URL(path,scope).href)));
     await self.skipWaiting();
   })());
 });
@@ -100,7 +103,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
-      if (name !== CACHE && name.startsWith('avtovip-')) await caches.delete(name);
+      if (name !== CACHE && name !== CATALOG_CACHE && name.startsWith('avtovip-')) await caches.delete(name);
     }
     await self.clients.claim();
   })());
@@ -130,6 +133,9 @@ self.addEventListener('fetch', event => {
   if (!url.href.startsWith(scope)) return;
   if(/^\/assets\/i18n\/[a-zA-Z-]+\.json$/.test(url.pathname)){
     event.respondWith(networkFirst(request,request));return
+  }
+  if(/^\/assets\/img\/(?:vehicle-categories|brand-logos)\//.test(url.pathname)){
+    event.respondWith(catalogArt(request));return
   }
   if(url.pathname.startsWith('/assets/img/flags/')){
     event.respondWith(asset(request));return
@@ -163,3 +169,5 @@ async function asset(request,refresh=false){
    return res
  }catch(e){if(hit)return hit;throw e}
 }
+
+async function catalogArt(request){const cache=await caches.open(CATALOG_CACHE);const hit=await cache.match(request);if(hit)return hit;const res=await fetch(request);if(res.ok&&!res.redirected)await cache.put(request,res.clone()).catch(()=>{});return res}

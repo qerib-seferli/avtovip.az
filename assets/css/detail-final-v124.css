@@ -35,3 +35,12 @@ body[data-page="detail"] #reportBtn{background:transparent!important;color:var(-
  body[data-page="detail"] .contact-grid.contact-grid-three{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
  body[data-page="detail"] .contact-grid.contact-grid-three .btn{height:40px!important;font-size:10px!important;padding:0 5px!important}
 }
+
+/* VG38: natural image proportions, no cropping; fullscreen uses the entire viewport. */
+body[data-page="detail"] .gallery-main{aspect-ratio:var(--vg-photo-ratio,16/9)!important;height:auto!important;min-height:0!important;max-height:76dvh!important;background:var(--surface-2,#15191f)!important}
+body[data-page="detail"] .gallery-main #mainPhoto{object-fit:contain!important;object-position:center!important}
+body[data-page="detail"] .gallery-lightbox{touch-action:none!important;background:#000!important;overscroll-behavior:contain}
+body[data-page="detail"] .gallery-lightbox>img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;margin:0!important;inset:0!important;object-fit:contain!important;transform:var(--vg-light-transform,none)!important;touch-action:none!important;user-select:none;-webkit-user-drag:none}
+@media(max-width:900px){body[data-page="detail"] .gallery-main{max-height:64dvh!important;min-height:0!important}}
+.vg-vin-dialog{border:1px solid var(--line,#41454d);border-radius:16px;color:var(--text,#f4f4f5);background:var(--surface,#171b22);width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:20px;box-shadow:0 16px 60px #0006}
+.vg-vin-dialog::backdrop{background:#0009}.vg-vin-dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.vg-vin-dialog h3{margin:0;font-size:18px}.vg-vin-dialog [data-close]{font-size:26px;border:0;background:transparent;color:inherit;cursor:pointer}.vg-vin-dialog code{display:block;padding:12px;border-radius:8px;background:var(--surface-2,#292d35);overflow-wrap:anywhere;font-weight:700}.vg-vin-dialog p{margin:12px 0;line-height:1.5}.vg-vin-dialog .vg-vin-note{font-size:13px;opacity:.8}.vg-vin-dialog a{display:block;margin:12px 0;text-decoration:underline}.vg-vin-dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}.vg-vin-dialog dd{margin:0;overflow-wrap:anywhere}
