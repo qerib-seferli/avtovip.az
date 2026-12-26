@@ -1,7 +1,7 @@
 /* VelozaGo Studio — Kataloq idxalı. Digər Studio tablarından təcrid olunub. */
 (() => {
 'use strict';
-const VERSION='7.0';
+const VERSION='7.1';
 const CATEGORIES={car:'Avtomobil',motorcycle:'Motosiklet',watercraft:'Su nəqliyyatı',aircraft:'Hava nəqliyyatı',agriculture:'Kənd təsərrüfatı',construction:'İnşaat texnikası',commercial:'Kommersiya',caravan:'Karavan və digər'};
 const LOCALES={AZ:['az','AZN'],RU:['ru','RUB'],TR:['tr','TRY'],US:['en','USD'],DE:['de','EUR'],SE:['sv','SEK'],AE:['ar','AED'],UA:['uk','UAH'],GB:['en','GBP'],GE:['ka','GEL'],FR:['fr','EUR'],IT:['it','EUR'],ES:['es','EUR'],KZ:['kk','KZT'],CA:['en','CAD'],AU:['en','AUD']};
 const TIERS={free:'Standart',vip:'VIP',premium:'Premium',dealer:'Diler'};
@@ -90,7 +90,7 @@ function mount(host,catalog,{db,sb,me,confirm,lock,onChanged}){
  '<div id="vgcAccountInfo" class="vgc-info" aria-live="polite">Hesablar yüklənir…</div>'+
  '<div class="vgc-subhead"><h3>Elan paketi</h3><span class="muted">1–50 elan · 3–15 şəkil / elan</span></div>'+
  '<div class="vgc-uploadgrid"><label class="vgc-upload"><i class="fa-solid fa-file-code"></i><span><strong>JSON paketi</strong><small id="vgcFileLabel">Fayl seçin · 2 MB</small></span><input id="vgcFile" type="file" accept=".json,application/json" aria-label="JSON paketi"></label><label class="vgc-upload"><i class="fa-solid fa-images"></i><span><strong>Satılan nəqliyyatın şəkilləri</strong><small id="vgcImagesLabel">Şəkilləri seçin · 10 MB / fayl</small></span><input id="vgcImages" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Şəkilləri seçin"></label></div>'+
- '<div class="vg-row">'+btn('vgcTemplate','JSON nümunəsi')+btn('vgcPlan','50 model · axtarış planı')+btn('vgcCheck','Yoxla və önizlə')+'</div>'+
+ '<div class="vg-row">'+btn('vgcTemplate','JSON nümunəsi')+btn('vgcPlan','50 model · axtarış planı')+btn('vgcCheck','Yoxla və önizlə')+btn('vgcLocalTest','Şəkillərə önizlə')+btn('vgcR2Test','R2 media sınağı')+'</div>'+
  '<p class="vg-note">Model planı satış elanı deyil və bazaya yazılmır. İctimai idxal yalnız həqiqətən satışda olan nəqliyyatın sahibi və foto hüquqları təsdiqləndikdə edilir. Yayım hesabları bölməsində hesabı əvvəlcədən icazəli və aktiv edin.</p>'+
  '<div id="vgcResult" aria-live="polite"></div>'+
  '<label class="vg-row"><input id="vgcConfirm" type="checkbox"> Paketdəki bütün satış təkliflərinin aktivliyini, həqiqi satıcı razılığını, foto və əlaqə məlumatlarının düzgünlüyünü təsdiqləyirəm.</label>'+
@@ -128,7 +128,7 @@ function mount(host,catalog,{db,sb,me,confirm,lock,onChanged}){
    }catch(e){if(!connected())return;accounts=[];refreshCountries();$('vgcAccountInfo').textContent='Hesabları oxumaq mümkün olmadı: '+e.message+' · 01_catalog_v7.sql quraşdırmasını yoxlayın.'}
    finally{if(connected())$('vgcReload').disabled=loading}
  }
- function busyUI(flag){loading=flag;for(const id of ['vgcCountry','vgcOwner','vgcCity','vgcCategory','vgcBrand','vgcModel','vgcCount','vgcFile','vgcImages','vgcCheck','vgcPlan','vgcTemplate','vgcConfirm','vgcReload'])$(id).disabled=flag;$('vgcPublish').disabled=flag||!ready.length||!$('vgcConfirm').checked}
+ function busyUI(flag){loading=flag;for(const id of ['vgcCountry','vgcOwner','vgcCity','vgcCategory','vgcBrand','vgcModel','vgcCount','vgcFile','vgcImages','vgcCheck','vgcPlan','vgcTemplate','vgcLocalTest','vgcR2Test','vgcConfirm','vgcReload'])$(id).disabled=flag;$('vgcPublish').disabled=flag||!ready.length||!$('vgcConfirm').checked}
  $('vgcCountry').onchange=()=>{refreshCities();invalidate()};
  $('vgcCity').onchange=()=>{refreshOwners();invalidate()};
  $('vgcOwner').onchange=()=>{ownerInfo();invalidate()};
@@ -152,6 +152,80 @@ function mount(host,catalog,{db,sb,me,confirm,lock,onChanged}){
    $('vgcResult').innerHTML='<div class="vgc-info"><strong>'+shown.length+' kataloq modeli · yalnız axtarış planı</strong><p>Satış elanı deyil. Qiymət, satıcı, satış təklifi və şəkil uydurulmur.</p><a href="../scripts/catalog/vg-search-links.csv?av=vgc7" download>50 modelin axtarış CSV-si</a></div><div class="vgc-preview">'+shown.map(r=>'<article><strong>'+esc(r.brand+' '+r.model)+'</strong><small>'+esc(CATEGORIES[r.vehicle_category])+'</small><div class="vg-row">'+searchLinks(r).map(([n,u])=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'+esc(n)+'</a>').join('')+'</div></article>').join('')+'</div>';
    if(!shown.length)$('vgcResult').textContent='Bu filtrdə ilkin plana daxil edilmiş model yoxdur.';
   }catch(e){if(connected())$('vgcResult').textContent=e.message}finally{if(connected())busyUI(false)}
+ };
+ // Şəxsi media sınağı: yayım, commit və elan limiti dəyişiklikləri yoxdur.
+ async function testPhotos(){
+   const files=new Map();
+   for(const f of $('vgcImages').files){
+     if(files.has(f.name))throw Error('Təkrar fayl adı: '+f.name);
+     if(!['image/jpeg','image/png','image/webp'].includes(f.type)||!f.size||f.size>10*1024*1024)throw Error('Şəkil formatı və ya ölçüsü yanlışdır: '+f.name);
+     files.set(f.name,f);
+   }
+   if(files.size<1||files.size>15)throw Error('Media sınağına 1–15 şəkil seçin.');
+   const f=$('vgcFile').files[0];
+   let ordered=[...files.values()],title='Şəkillər';
+   if(f){
+     if(f.size>2*1024*1024)throw Error('JSON həddi 2 MB.');
+     const rows=JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+     if(!Array.isArray(rows)||rows.length!==1||!rows[0]||!Array.isArray(rows[0].images))throw Error('Media sınağında bir modelin JSON paketi tələb olunur.');
+     const row=rows[0],names=row.images;
+     if(!supported(catalog,row))throw Error('Model kataloqda yoxdur.');
+     if(names.length!==files.size||new Set(names).size!==names.length||names.some(n=>!files.has(n)))throw Error('JSON-dakı şəkil adları seçilmiş fayllarla eyni olmalıdır.');
+     ordered=names.map(n=>files.get(n)); title=row.brand+' '+row.model;
+   }
+   const pics=[];
+   for(const f of ordered){
+     const u=URL.createObjectURL(f);thumbs.push(u);
+     const dimensions=await imageDimensions(u);
+     pics.push({file:f,url:u,...dimensions});
+   }
+   return {title,pics};
+ }
+ function imageDimensions(url){
+   return new Promise((resolve,reject)=>{
+     const img=new Image();let done=false;
+     const finish=(error)=>{if(done)return;done=true;clearTimeout(timer);img.onload=img.onerror=null;if(error)reject(error);else if(!img.naturalWidth||!img.naturalHeight)reject(Error('Şəkil oxunmadı.'));else resolve({width:img.naturalWidth,height:img.naturalHeight});};
+     const timer=setTimeout(()=>finish(Error('Şəkil açılmadı: vaxt həddi.')),20000);
+     img.onload=()=>finish();img.onerror=()=>finish(Error('Şəkil oxunmadı.'));img.src=url;
+   });
+ }
+ function showTest(result){
+   $('vgcResult').innerHTML='<div class="vgc-info"><strong>'+esc(result.title)+' · '+result.pics.length+' şəkil</strong><p>Yerli media önizləməsi. Elan yaradılmayıb.</p></div><div class="vgc-preview">'+result.pics.map(p=>'<article><img src="'+esc(p.url)+'" alt=""><strong>'+esc(p.file.name)+'</strong><small>'+p.width+' × '+p.height+' · '+(p.file.size/1024/1024).toFixed(2)+' MB</small></article>').join('')+'</div>';
+ }
+ $('vgcLocalTest').onclick=async()=>{
+   if(loading)return;invalidate('Şəkillər yoxlanılır…');$('vgcProgress').textContent='';busyUI(true);
+   try{const result=await testPhotos();if(connected())showTest(result)}
+   catch(e){if(connected()){$('vgcResult').textContent=e.message;revoke()}}
+   finally{if(connected())busyUI(false)}
+ };
+ $('vgcR2Test').onclick=async()=>{
+   if(loading)return;invalidate('Şəkillər yoxlanılır…');$('vgcProgress').textContent='';busyUI(true);
+   try{
+     const result=await testPhotos();if(!connected())return;showTest(result);
+     if(!await confirm(result.pics.length+' şəkil müvəqqəti R2-yə göndəriləcək, açılması yoxlanılacaq və yeni media silinəcək. İctimai elan yaradılmayacaq. Şəkilləri istifadə etmək hüququnun olduğunu təsdiqləyirsən?'))return;
+     await lock(async()=>{
+       const paths=[];let loaded=0,attempted=0,failure=null,cleanupError=null;
+       try{
+         for(const p of result.pics){
+           $('vgcProgress').textContent='R2: '+(attempted+1)+' / '+result.pics.length+' · '+p.file.name;
+           const prepared=await db.prepareImage(p.file,{maxWidth:1800,maxHeight:1800,quality:.90,maxBytes:4000000});
+           attempted++;
+           const up=await db.upload('elan-images',me.id,prepared,'listings');
+           const mid=up?.mediaId||String(up?.path||'').replace(/^r2:/,'');
+           if(UUID.test(mid)&&up?.path==='r2:'+mid)paths.push(up.path);
+           if(!UUID.test(mid)||up?.path!=='r2:'+mid||up?.url!==R2+mid)throw Error('Worker media cavabı yanlışdır.');
+           await imageDimensions(up.url);loaded++;
+         }
+       }catch(e){failure=e}
+       finally{
+         if(paths.length){try{const res=await db.removePaths('elan-images',paths);if(!res||res.error)throw res?.error||Error('Təmizləmə cavabı yoxdur.')}catch(e){cleanupError=e}}
+       }
+       const status='R2-də '+loaded+'/'+result.pics.length+' şəkil açıldı. '+(cleanupError?'Müvəqqəti media təmizlənməsi təsdiqlənmədi: '+cleanupError.message+' · '+paths.join(', '):paths.length?'Müəyyən edilmiş '+paths.length+' müvəqqəti media silmə çağırışından keçdi.':'Müvəqqəti media qeydi alınmadı.')+(attempted>paths.length?' Naməlum yükləmə nəticəsi: R2-ni yoxlayın.':'')+' Elan yaradılmayıb.';
+       if(connected())$('vgcProgress').textContent=status+(failure?' Xəta: '+failure.message:'');
+       if(failure||cleanupError)throw Error(status+(failure?' '+failure.message:''));
+     });
+   }catch(e){if(connected())$('vgcProgress').textContent=e.message}
+   finally{if(connected()){busyUI(false);$('vgcConfirm').checked=false;$('vgcPublish').disabled=true}}
  };
  $('vgcCheck').onclick=async()=>{
   if(loading)return;invalidate('Yoxlanılır…');busyUI(true);const myRev=rev;
