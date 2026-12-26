@@ -1,0 +1,302 @@
+[
+  {
+    "vehicle_category": "car",
+    "brand": "Mercedes Benz",
+    "model": "E-Class",
+    "query": "Mercedes Benz E-Class car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Mercedes Benz",
+    "model": "C-Class",
+    "query": "Mercedes Benz C-Class car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Mercedes Benz",
+    "model": "GLC",
+    "query": "Mercedes Benz GLC car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "BMW",
+    "model": "320i",
+    "query": "BMW 320i car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "BMW",
+    "model": "5 Series",
+    "query": "BMW 5 Series car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "BMW",
+    "model": "X5",
+    "query": "BMW X5 car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "query": "Toyota Corolla car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Toyota",
+    "model": "Camry",
+    "query": "Toyota Camry car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Toyota",
+    "model": "RAV4",
+    "query": "Toyota RAV4 car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Toyota",
+    "model": "Land Cruiser",
+    "query": "Toyota Land Cruiser car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Audi",
+    "model": "A4",
+    "query": "Audi A4 car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Audi",
+    "model": "A6",
+    "query": "Audi A6 car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Audi",
+    "model": "Q5",
+    "query": "Audi Q5 car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Hyundai",
+    "model": "Tucson",
+    "query": "Hyundai Tucson car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Hyundai",
+    "model": "Elantra",
+    "query": "Hyundai Elantra car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "KIA",
+    "model": "Sportage",
+    "query": "KIA Sportage car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "KIA",
+    "model": "Sorento",
+    "query": "KIA Sorento car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Lexus",
+    "model": "RX",
+    "query": "Lexus RX car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Lexus",
+    "model": "ES",
+    "query": "Lexus ES car"
+  },
+  {
+    "vehicle_category": "car",
+    "brand": "Porsche",
+    "model": "Cayenne",
+    "query": "Porsche Cayenne car"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Yamaha",
+    "model": "MT-07",
+    "query": "Yamaha MT-07 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Yamaha",
+    "model": "MT-09",
+    "query": "Yamaha MT-09 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Yamaha",
+    "model": "YZF-R1",
+    "query": "Yamaha YZF-R1 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Honda",
+    "model": "CBR600RR",
+    "query": "Honda CBR600RR motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Honda",
+    "model": "Africa Twin",
+    "query": "Honda Africa Twin motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Kawasaki",
+    "model": "Ninja 650",
+    "query": "Kawasaki Ninja 650 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Kawasaki",
+    "model": "Z900",
+    "query": "Kawasaki Z900 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Suzuki",
+    "model": "GSX-R750",
+    "query": "Suzuki GSX-R750 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Suzuki",
+    "model": "V-Strom 650",
+    "query": "Suzuki V-Strom 650 motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "BMW Motorrad",
+    "model": "R 1250 GS",
+    "query": "BMW Motorrad R 1250 GS motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "Ducati",
+    "model": "Monster",
+    "query": "Ducati Monster motorcycle"
+  },
+  {
+    "vehicle_category": "motorcycle",
+    "brand": "KTM",
+    "model": "390 Duke",
+    "query": "KTM 390 Duke motorcycle"
+  },
+  {
+    "vehicle_category": "watercraft",
+    "brand": "Yamaha WaveRunner",
+    "model": "VX",
+    "query": "Yamaha WaveRunner VX boat jet ski"
+  },
+  {
+    "vehicle_category": "watercraft",
+    "brand": "Sea-Doo",
+    "model": "Spark",
+    "query": "Sea-Doo Spark boat jet ski"
+  },
+  {
+    "vehicle_category": "watercraft",
+    "brand": "Bayliner",
+    "model": "VR5",
+    "query": "Bayliner VR5 boat jet ski"
+  },
+  {
+    "vehicle_category": "aircraft",
+    "brand": "Cessna",
+    "model": "172 Skyhawk",
+    "query": "Cessna 172 Skyhawk aircraft"
+  },
+  {
+    "vehicle_category": "aircraft",
+    "brand": "Piper",
+    "model": "PA-28 Cherokee",
+    "query": "Piper PA-28 Cherokee aircraft"
+  },
+  {
+    "vehicle_category": "aircraft",
+    "brand": "Robinson Helicopter",
+    "model": "R44",
+    "query": "Robinson Helicopter R44 aircraft"
+  },
+  {
+    "vehicle_category": "agriculture",
+    "brand": "John Deere",
+    "model": "6R",
+    "query": "John Deere 6R tractor"
+  },
+  {
+    "vehicle_category": "agriculture",
+    "brand": "New Holland",
+    "model": "T7",
+    "query": "New Holland T7 tractor"
+  },
+  {
+    "vehicle_category": "agriculture",
+    "brand": "Massey Ferguson",
+    "model": "MF 5711",
+    "query": "Massey Ferguson MF 5711 tractor"
+  },
+  {
+    "vehicle_category": "construction",
+    "brand": "Caterpillar",
+    "model": "320",
+    "query": "Caterpillar 320 construction excavator"
+  },
+  {
+    "vehicle_category": "construction",
+    "brand": "JCB",
+    "model": "3CX",
+    "query": "JCB 3CX construction excavator"
+  },
+  {
+    "vehicle_category": "construction",
+    "brand": "Komatsu",
+    "model": "PC200",
+    "query": "Komatsu PC200 construction excavator"
+  },
+  {
+    "vehicle_category": "commercial",
+    "brand": "Mercedes-Benz",
+    "model": "Actros",
+    "query": "Mercedes-Benz Actros truck"
+  },
+  {
+    "vehicle_category": "commercial",
+    "brand": "MAN",
+    "model": "TGX",
+    "query": "MAN TGX truck"
+  },
+  {
+    "vehicle_category": "commercial",
+    "brand": "Scania",
+    "model": "R",
+    "query": "Scania R truck"
+  },
+  {
+    "vehicle_category": "caravan",
+    "brand": "Hymer",
+    "model": "ML-T",
+    "query": "Hymer ML-T caravan motorhome"
+  },
+  {
+    "vehicle_category": "caravan",
+    "brand": "Hobby",
+    "model": "De Luxe",
+    "query": "Hobby De Luxe caravan motorhome"
+  },
+  {
+    "vehicle_category": "caravan",
+    "brand": "Knaus",
+    "model": "Sport",
+    "query": "Knaus Sport caravan motorhome"
+  }
+]
