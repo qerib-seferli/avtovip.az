@@ -8,7 +8,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const check=r=>{if(r.error)throw new Error(r.error.message);return r.data};
 const date=v=>v?new Date(v).toLocaleString('az-AZ',{timeZone:'Asia/Baku'}):'—';
 const kinds={feed:'Lent',reel:'Reels',story:'Hekayə',listing:'Elan'};
-const tabs=[['compose','Paylaşım'],['jobs','Yayım planları'],['publishers','Yayım hesabları'],['listings','Razılıqlı elanlar'],['catalog','Kataloq idxalı']];
+const tabs=[['compose','Paylaşım'],['jobs','Yayım planları'],['publishers','Yayım hesabları'],['listings','Razılıqlı elanlar']];
 let initialized=false,busy=false,tab='compose',me=null,version=0,page=0,search='',accountPage=0;
 const tabState=new Map(),rendered=new Set(),resultCache=new Map();let composePublishers=[],publishersDirty=false;
 const take=rows=>Object.assign((rows||[]).slice(0,50),{hasNext:(rows||[]).length>50});
@@ -67,14 +67,13 @@ async function render({reuse=false,force=false,filterOnly=false}={}){
   const [marks,count]=await Promise.all([ids.length?sb.from('vg_studio_publishers').select('*').in('user_id',ids).then(check):[],sb.from('vg_studio_publishers').select('user_id',{count:'exact',head:true}).eq('enabled',true)]);
   if(count.error)throw Error(count.error.message);await fillCounts(users);return {users,marks,count:count.count};
  },
- catalog:async()=>{const r=await fetch('../assets/data/avtovip-unified-catalog.json');if(!r.ok)throw Error('Kataloq yüklənmədi');return r.json()},
  listings:async()=>{const rows=check(await sb.from('vg_studio_consent').select('listing_id,seller_name,consent_at,source_url,evidence,created_at').order('created_at',{ascending:false}).order('listing_id',{ascending:false}).range(page*50,page*50+50));const titles=rows.length?check(await sb.rpc('vg_admin_listing_titles',{p_ids:rows.map(r=>r.listing_id)})):[];const map=new Map((titles||[]).map(t=>[t.id,[t.brand,t.model].filter(Boolean).join(' ')]));return rows.map(r=>({...r,title:map.get(r.listing_id)}))}
  }[tab])();
  if(token!==version){if(p!==pane())p.removeAttribute('aria-busy');return}
  resultCache.set(cacheKey,data);if(resultCache.size>18)resultCache.delete(resultCache.keys().next().value);
  if(tab==='jobs')data=[take(data[0]),data[1]];if(tab==='listings')data=take(data);
  if(tab==='publishers'&&filterOnly&&p.querySelector('#vgAccountResults')){accountResults(data);p.removeAttribute('aria-busy');return}
- ({compose:composeUI,jobs:jobsUI,publishers:publishersUI,listings:listingsUI,catalog:catalogUI}[tab])(data);rendered.add(tab);p.removeAttribute('aria-busy');
+ ({compose:composeUI,jobs:jobsUI,publishers:publishersUI,listings:listingsUI}[tab])(data);rendered.add(tab);p.removeAttribute('aria-busy');
  }catch(e){p.removeAttribute('aria-busy');if(token!==version)return;rendered.delete(tab);p.innerHTML='<div class="panel vg-panel">Studio SQL quraşdırmasını və admin icazəsini yoxlayın.</div>';status(e.message,true)}
 }
 async function run(fn,{refresh=true}={}){
@@ -235,13 +234,6 @@ function accountResults({users,marks,count}){
  });
  pane().querySelectorAll('[data-publisher]').forEach(b=>b.onclick=async()=>{const enabled=b.dataset.next==='true';if(!await confirmAction(enabled?'Bu icazəli hesab Studio-dan paylaşım üçün aktiv edilsin?':'Bu hesab növbəli yayımdan çıxarılsın? Mövcud kontent saxlanılır.'))return;run(async()=>check(await sb.rpc('vg_studio_publisher_set',{p_user_id:b.dataset.publisher,p_enabled:enabled})))});
  wirePages();
-}
-function catalogUI(catalog){
- if(!window.avStudioCatalog)throw Error('Kataloq modulu yüklənmədi. Səhifəni yeniləyin.');
- window.avStudioCatalog.mount(pane(),catalog,{db,sb,me,confirm:confirmAction,
-   lock:fn=>run(fn,{refresh:false}),
-   onChanged:()=>{resultCache.clear();rendered.delete('listings');rendered.delete('publishers');publishersDirty=true;}
- });
 }
 function listingsUI(rows){
  pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Sahibinin razılığı ilə yerləşdirilən elanlar</h3>'+button('Yeni razılıqlı elan','id="vgNewListing"')+'</div><p class="vg-note">Mövcud 8 kateqoriya və bütün texniki sahələrdən istifadə edilir. Razılıq qeydi yalnız adminə görünür.</p><div id="vgListingFrame" hidden></div><div class="vg-list">'+(rows.map(l=>'<div class="vg-record"><div><strong>'+esc(l.title||'Elan')+'</strong><p>'+esc(l.seller_name)+'</p><p>Razılıq: '+esc(date(l.consent_at))+'</p><details><summary>Razılıq qeydi</summary><p>'+esc(l.evidence)+'</p><p>'+esc(l.source_url)+'</p></details></div><div class="vg-record-actions"><a class="btn btn-outline btn-sm" href="../elan.html?id='+encodeURIComponent(l.listing_id)+'" target="_blank" rel="noopener">Elana bax</a>'+button('Redaktə et','data-listing-edit="'+esc(l.listing_id)+'"')+button('Sil','data-listing-delete="'+esc(l.listing_id)+'"')+'</div></div>').join('')||'Elan yoxdur.')+'</div>'+paging(rows)+'</section>';
