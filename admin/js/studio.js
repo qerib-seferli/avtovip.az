@@ -8,7 +8,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const check=r=>{if(r.error)throw new Error(r.error.message);return r.data};
 const date=v=>v?new Date(v).toLocaleString('az-AZ',{timeZone:'Asia/Baku'}):'—';
 const kinds={feed:'Lent',reel:'Reels',story:'Hekayə',listing:'Elan'};
-const tabs=[['compose','Paylaşım'],['jobs','Yayım planları'],['publishers','Yayım hesabları'],['listings','Razılıqlı elanlar']];
+const tabs=[['compose','Paylaşım'],['jobs','Yayım planları'],['publishers','Yayım hesabları'],['listings','Razılıqlı elanlar'],['catalog','Kataloq idxalı']];
 let initialized=false,busy=false,tab='compose',me=null,version=0,page=0,search='',accountPage=0;
 const tabState=new Map(),rendered=new Set(),resultCache=new Map();let composePublishers=[],publishersDirty=false;
 const take=rows=>Object.assign((rows||[]).slice(0,50),{hasNext:(rows||[]).length>50});
@@ -67,13 +67,14 @@ async function render({reuse=false,force=false,filterOnly=false}={}){
   const [marks,count]=await Promise.all([ids.length?sb.from('vg_studio_publishers').select('*').in('user_id',ids).then(check):[],sb.from('vg_studio_publishers').select('user_id',{count:'exact',head:true}).eq('enabled',true)]);
   if(count.error)throw Error(count.error.message);await fillCounts(users);return {users,marks,count:count.count};
  },
+ catalog:async()=>{const r=await fetch('../assets/data/avtovip-unified-catalog.json');if(!r.ok)throw Error('Kataloq yüklənmədi');return r.json()},
  listings:async()=>{const rows=check(await sb.from('vg_studio_consent').select('listing_id,seller_name,consent_at,source_url,evidence,created_at').order('created_at',{ascending:false}).order('listing_id',{ascending:false}).range(page*50,page*50+50));const titles=rows.length?check(await sb.rpc('vg_admin_listing_titles',{p_ids:rows.map(r=>r.listing_id)})):[];const map=new Map((titles||[]).map(t=>[t.id,[t.brand,t.model].filter(Boolean).join(' ')]));return rows.map(r=>({...r,title:map.get(r.listing_id)}))}
  }[tab])();
  if(token!==version){if(p!==pane())p.removeAttribute('aria-busy');return}
  resultCache.set(cacheKey,data);if(resultCache.size>18)resultCache.delete(resultCache.keys().next().value);
  if(tab==='jobs')data=[take(data[0]),data[1]];if(tab==='listings')data=take(data);
  if(tab==='publishers'&&filterOnly&&p.querySelector('#vgAccountResults')){accountResults(data);p.removeAttribute('aria-busy');return}
- ({compose:composeUI,jobs:jobsUI,publishers:publishersUI,listings:listingsUI}[tab])(data);rendered.add(tab);p.removeAttribute('aria-busy');
+ ({compose:composeUI,jobs:jobsUI,publishers:publishersUI,listings:listingsUI,catalog:catalogUI}[tab])(data);rendered.add(tab);p.removeAttribute('aria-busy');
  }catch(e){p.removeAttribute('aria-busy');if(token!==version)return;rendered.delete(tab);p.innerHTML='<div class="panel vg-panel">Studio SQL quraşdırmasını və admin icazəsini yoxlayın.</div>';status(e.message,true)}
 }
 async function run(fn,{refresh=true}={}){
@@ -234,6 +235,45 @@ function accountResults({users,marks,count}){
  });
  pane().querySelectorAll('[data-publisher]').forEach(b=>b.onclick=async()=>{const enabled=b.dataset.next==='true';if(!await confirmAction(enabled?'Bu icazəli hesab Studio-dan paylaşım üçün aktiv edilsin?':'Bu hesab növbəli yayımdan çıxarılsın? Mövcud kontent saxlanılır.'))return;run(async()=>check(await sb.rpc('vg_studio_publisher_set',{p_user_id:b.dataset.publisher,p_enabled:enabled})))});
  wirePages();
+}
+function catalogUI(catalog){
+ const categories={car:'Avtomobil',motorcycle:'Motosiklet',watercraft:'Su nəqliyyatı',aircraft:'Hava nəqliyyatı',agriculture:'Kənd təsərrüfatı',construction:'İnşaat texnikası',commercial:'Kommersiya',caravan:'Karavan və digər'};
+ const locales={AZ:['az','AZN'],RU:['ru','RUB'],TR:['tr','TRY'],US:['en','USD'],DE:['de','EUR'],SE:['sv','SEK'],AE:['ar','AED'],UA:['uk','UAH']};
+ const panel=pane();let ready=[];let batch=[];
+ panel.innerHTML='<section class="panel vg-panel"><h3>Kataloq idxalı</h3><p class="vg-note">Real, razılıqlı elanları mövcud Studio mexanizmi ilə toplu yerləşdirin. Media admin hesabı ilə yüklənir; satıcı məlumatları razılıq qeydində saxlanılır.</p>'+field('JSON paketi (1–50 elan)','<input id="vgCatalogFile" type="file" accept=".json,application/json">')+field('İcazəli şəkillər (JSON-da fayl adları)','<input id="vgCatalogImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>')+button('JSON nümunəsi','id="vgCatalogSample"')+' '+button('Yoxla','id="vgCatalogCheck"')+' '+button('Razılıqlı elanlar / tarixçə','id="vgCatalogConsent"')+'<div id="vgCatalogResult" aria-live="polite"></div><label><input type="checkbox" id="vgCatalogConfirm"> Hər elanın aktivliyini, satıcının razılığını və şəkil hüquqlarını yoxladım.</label>'+button('Təsdiqlənmiş elanları idxal et','id="vgCatalogPublish" disabled')+'<div id="vgCatalogLog" aria-live="polite"></div></section>';
+ const sample={id:crypto.randomUUID(),vehicle_category:'car',brand:'',model:'',country_code:'AZ',language:'az',currency:'AZN',city:'',year:2020,price:null,condition:'used',mileage:0,phone:'',description:'',seller_name:'',source_url:'',consent_reference:'',consent_at:'',images:['01.webp','02.webp','03.webp'],vehicle_specs:{}};
+ $('#vgCatalogSample').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify([sample],null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='catalog-template.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ $('#vgCatalogConsent').onclick=()=>{moveTab('listings');render({force:true})};
+ const invalidate=()=>{ready=[];$('#vgCatalogPublish').disabled=true;$('#vgCatalogConfirm').checked=false;$('#vgCatalogResult').textContent='Yenidən yoxlayın.'};
+ $('#vgCatalogFile').onchange=invalidate;$('#vgCatalogImages').onchange=invalidate;
+ $('#vgCatalogCheck').onclick=async()=>{invalidate();try{
+ const f=$('#vgCatalogFile').files[0];if(!f||f.size>2*1024*1024)throw Error('2 MB-dan kiçik JSON seçin.');const rows=JSON.parse(await f.text());if(!Array.isArray(rows)||!rows.length||rows.length>50)throw Error('1–50 elan tələb olunur.');
+ const files=new Map();for(const file of $('#vgCatalogImages').files){if(files.has(file.name))throw Error('Təkrar şəkil adı: '+file.name);files.set(file.name,file)}
+ const ids=new Set(),sources=new Set(),output=[];batch=[];
+ for(const [i,r] of rows.entries()){
+ const errors=[];if(!r||typeof r!=='object')throw Error('Yanlış qeyd: '+(i+1));
+ const models=catalog[r.vehicle_category]?.[r.brand];if(!Object.hasOwn(categories,r.vehicle_category)||!Array.isArray(models)||!models.includes(r.model))errors.push('Marka/model');
+ const locale=locales[r.country_code];if(!locale||locale[0]!==r.language||locale[1]!==r.currency)errors.push('Ölkə/dil/valyuta');
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(r.id||'')||ids.has(r.id))errors.push('Unikal UUID');ids.add(r.id);
+ if(!Number.isFinite(r.price)||r.price<=0||!Number.isInteger(r.year)||r.year<1885||r.year>2100||!Number.isInteger(r.mileage)||r.mileage<0||!['new','used'].includes(r.condition))errors.push('Qiymət/il/yürüş/vəziyyət');
+ for(const k of ['city','phone','description','seller_name','consent_reference'])if(typeof r[k]!=='string'||!r[k].trim())errors.push(k);
+ if((r.seller_name||'').length<2||(r.consent_reference||'').length<5)errors.push('Razılıq');
+ if(!Number.isFinite(Date.parse(r.consent_at))||Date.parse(r.consent_at)>Date.now())errors.push('Razılıq tarixi');
+ try{const u=new URL(r.source_url);if(u.protocol!=='https:'||sources.has(u.href))throw Error();sources.add(u.href)}catch{errors.push('Mənbə linki/təkrar')}
+ if(!Array.isArray(r.images)||r.images.length<3||r.images.length>15||new Set(r.images).size!==r.images.length||r.images.some(n=>!files.has(n)||files.get(n).size>10*1024*1024||!files.get(n).size))errors.push('3–15 yerli şəkil');
+ if(!errors.length)batch.push({r,files:r.images.map(n=>files.get(n))});output.push('<p>'+esc((i+1)+'. '+r.brand+' '+r.model+' — '+(errors.join(', ')||'Format uyğundur'))+'</p>');
+ }
+ $('#vgCatalogResult').innerHTML=output.join('');if(batch.length!==rows.length)return;
+ const existing=check(await sb.from('vg_studio_consent').select('listing_id,source_url').in('listing_id',batch.map(x=>x.r.id)));const existingSources=check(await sb.from('vg_studio_consent').select('listing_id,source_url').in('source_url',batch.map(x=>x.r.source_url)));
+ const seen=new Set([...existing,...existingSources].map(x=>x.listing_id));if(seen.size)throw Error('Bu paketdə artıq idxal edilmiş elan və ya mənbə var.');ready=batch.slice();$('#vgCatalogPublish').disabled=false;
+ }catch(e){$('#vgCatalogResult').textContent=e.message}};
+ $('#vgCatalogPublish').onclick=async()=>{if(!ready.length||!$('#vgCatalogConfirm').checked){status('Razılığı təsdiqləyin.',true);return}if(!await confirmAction(ready.length+' real elanı idxal edək?'))return;
+ const work=ready.slice();ready=[];await run(async()=>{const log=$('#vgCatalogLog');log.textContent='';for(const {r,files} of work){const line=document.createElement('p');log.append(line);line.textContent=r.brand+' '+r.model+' — yüklənir';const paths=[],urls=[];let attempted=false;try{
+ for(const original of files){const file=await db.prepareImage(original,{maxWidth:1800,maxHeight:1800,quality:.90,maxBytes:4000000});const up=await db.upload('elan-images',me.id,file,'listings');paths.push(up.path);urls.push(up.url)}
+ const payload={user_id:me.id,status:'approved',brand:r.brand,model:r.model,year:r.year,price:r.price,currency:r.currency,country_code:r.country_code,city:r.city,state_name:r.state_name||null,district:r.district||null,description:r.description,phone:r.phone,whatsapp_phone:r.whatsapp_phone||'',is_new:r.condition==='new',mileage:r.mileage,vehicle_category:r.vehicle_category,vehicle_specs:r.vehicle_specs||{},image_urls:urls,video_url:'',generation:r.generation||'',trim:r.trim||'',market_origin:r.market_origin||'',vin:r.vehicle_category==='car'?(r.vin||''):'',body_type:r.body_type||'',color:r.color||'',fuel:r.fuel||'',transmission:r.transmission||'',drivetrain:r.drivetrain||'',equipment:Array.isArray(r.equipment)?r.equipment:[]};
+ attempted=true;const result=await sb.rpc('vg_studio_create_listing',{p_payload:payload,p_seller:r.seller_name,p_source:r.source_url,p_evidence:r.consent_reference,p_consent_at:new Date(r.consent_at).toISOString(),p_id:r.id});if(result.error){const existing=await sb.from('vg_studio_consent').select('listing_id').eq('listing_id',r.id).maybeSingle();if(!existing.data)throw Error(result.error.message+' — nəticəni tarixçədə yoxlayın: '+r.id)}line.textContent=r.brand+' '+r.model+' — yerləşdirildi';
+ }catch(e){if(!attempted&&paths.length)await db.removePaths('elan-images',paths).catch(()=>{});line.textContent=r.brand+' '+r.model+' — '+e.message;throw Error('İdxal dayandı. Tamamlanan elanları tarixçədə yoxlayın. '+e.message)}}},{refresh:false});$('#vgCatalogPublish').disabled=true;$('#vgCatalogConfirm').checked=false;
+ };
 }
 function listingsUI(rows){
  pane().innerHTML='<section class="panel vg-panel"><div class="vg-h"><h3>Sahibinin razılığı ilə yerləşdirilən elanlar</h3>'+button('Yeni razılıqlı elan','id="vgNewListing"')+'</div><p class="vg-note">Mövcud 8 kateqoriya və bütün texniki sahələrdən istifadə edilir. Razılıq qeydi yalnız adminə görünür.</p><div id="vgListingFrame" hidden></div><div class="vg-list">'+(rows.map(l=>'<div class="vg-record"><div><strong>'+esc(l.title||'Elan')+'</strong><p>'+esc(l.seller_name)+'</p><p>Razılıq: '+esc(date(l.consent_at))+'</p><details><summary>Razılıq qeydi</summary><p>'+esc(l.evidence)+'</p><p>'+esc(l.source_url)+'</p></details></div><div class="vg-record-actions"><a class="btn btn-outline btn-sm" href="../elan.html?id='+encodeURIComponent(l.listing_id)+'" target="_blank" rel="noopener">Elana bax</a>'+button('Redaktə et','data-listing-edit="'+esc(l.listing_id)+'"')+button('Sil','data-listing-delete="'+esc(l.listing_id)+'"')+'</div></div>').join('')||'Elan yoxdur.')+'</div>'+paging(rows)+'</section>';
