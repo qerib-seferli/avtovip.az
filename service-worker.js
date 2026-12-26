@@ -1,7 +1,7 @@
-const CACHE = 'avtovip-shell-vg38-static-1';
+const CACHE = 'avtovip-shell-vg39-static-1';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
-  "./assets/i18n/core.js?av=vg38",
+  "./assets/i18n/core.js?av=vg39",
   "./assets/i18n/ui.css?v=24",
   "./assets/img/flags/az.svg",
   "./assets/img/flags/en.svg",
@@ -11,17 +11,18 @@ const STATIC = [
   "./assets/img/flags/countries.svg",
   "./assets/img/flags/ar.svg",
 
-  "./assets/i18n/az.json?v=38",
-  "./assets/i18n/en.json?v=38",
-  "./assets/i18n/ru.json?v=38",
-  "./assets/i18n/tr.json?v=38",
-  "./assets/i18n/ka.json?v=38",
-  "./assets/i18n/ar.json?v=38",
+  "./assets/i18n/ui-vg39.json?v=39",
+  "./assets/i18n/az.json?v=39",
+  "./assets/i18n/en.json?v=39",
+  "./assets/i18n/ru.json?v=39",
+  "./assets/i18n/tr.json?v=39",
+  "./assets/i18n/ka.json?v=39",
+  "./assets/i18n/ar.json?v=39",
 
   "./admin/css/admin.css?av=524957ac547a",
   "./admin/js/admin-places.js?av=vg28",
   "./admin/js/admin.js?av=vg28",
-  "./admin/js/languages.js?av=vg38",
+  "./admin/js/languages.js?av=vg39",
   "./assets/css/app.css?av=3b6ed49f2a29",
   "./assets/css/chat-emoji.css?av=214056f56358",
   "./assets/css/detail-final-v124.css?av=vg38",
@@ -49,14 +50,14 @@ const STATIC = [
   "./assets/js/places/place-i18n.js?av=vg38",
   "./assets/js/places/places.js?av=vg37",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
-  "./assets/js/profile-final.js?av=vg31",
+  "./assets/js/profile-final.js?av=vg39",
   "./assets/js/settings-policies.js?av=vg29",
   "./assets/js/social.js?av=vg38",
   "./assets/js/supabase.js?av=vg32",
-  "./assets/js/ui-pro.js?av=vg31",
+  "./assets/js/ui-pro.js?av=vg39",
   "./assets/js/vehicle-categories.js?av=vg38",
   "./assets/js/velozago.js?av=9f802a9b6abd",
-  "./assets/js/plans.js?av=vg36",
+  "./assets/js/plans.js?av=vg39",
   "./assets/img/identity/vip-frame.webp",
   "./assets/img/identity/premium-frame.webp",
   "./assets/img/identity/vip-frame.gif",
@@ -131,7 +132,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!url.href.startsWith(scope)) return;
-  if(/^\/assets\/i18n\/[a-zA-Z-]+\.json$/.test(url.pathname)){
+  if(/^\/assets\/i18n\/[a-zA-Z0-9-]+\.json$/.test(url.pathname)){
     event.respondWith(networkFirst(request,request));return
   }
   if(/^\/assets\/img\/(?:vehicle-categories|brand-logos)\//.test(url.pathname)){

@@ -1,9 +1,17 @@
 (()=>{
   const root=document.querySelector('[data-tab="languages"]');
-  const read=async code=>{
+  let overlay={};
+  const readRaw=async code=>{
     const r=await fetch('../assets/i18n/'+code+'.json',{cache:'no-cache'});
     if(!r.ok)throw Error(String(r.status));
     return r.json();
+  };
+  const read=async code=>{
+    const raw=await readRaw(code);
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return raw;
+    // Eyni qayda core.js-də də tətbiq olunur: istifadəçinin tam faylı üstün tutulur.
+    const clean=Object.fromEntries(Object.entries(raw).filter(([k,v])=>typeof v==='string'&&v.trim()&&!["undefined","null"].includes(v)&&!["__proto__","constructor","prototype"].includes(k)));
+    return Object.assign({},overlay[code],clean);
   };
   function add(parent,tag,text){
     const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
@@ -35,7 +43,7 @@
       <div class="lget"><select aria-label="Tərcümə dili" data-draft-lang></select><button type="button" class="btn btn-outline" data-draft-run>Əskikləri tərcümə et</button><button type="button" class="btn btn-outline" data-draft-save disabled>JSON layihəsini endir</button></div>
       <p data-draft-status role="status"></p></details>
       <details><summary>Göstəricilər və fayllar nə üçündür?</summary>
-      <p><b>Mövcud</b> — Azərbaycan dili lüğətindəki mətnlərdən neçəsinin qarşılığı var. Faiz yalnız doluluğu göstərir. Tərcümənin mənasını ayrıca yoxlayın.</p>
+      <p><b>Mövcud</b> — Azərbaycan dili lüğətindəki mətnlərdən neçəsinin qarşılığı var. Faiz yalnız doluluğu göstərir. Əlavə UI lüğəti də hesablanır; mövcud dil faylındakı tərcümələr qorunur. Tərcümənin mənasını ayrıca yoxlayın.</p>
       <p><b>Çatışmır</b> — faylda olmayan və ya boş qalan mətnlər. <b>Dəyişən xətası</b> — məsələn, “Şəkil {0}” mətnindəki {0} tərcümədə itib və ya dəyişib.</p>
       <p><b>Əskiklər</b> yalnız çatışmayan və dəyişən xətası olan mətnləri Azərbaycan dilində endirir. Bu faylla tam dil faylını əvəz etməyin.</p>
       <p>Hazır tərcüməni GitHub-da assets/i18n/ qovluğunda uyğun faylla əvəz edin. Sayt yeniləndikdən sonra “Yenilə” düyməsini basın.</p></details>
@@ -52,10 +60,12 @@
     retry.onclick=()=>{done=false;window.loadLanguages()};
     input.nextElementSibling.onclick=()=>{input.value='';input.click()};
     try{
-      const [az,list,release]=await Promise.all([read('az'),read('published'),read('az-vg38-changes').catch(()=>null)]);
+      overlay=await readRaw('ui-vg39');
+      if(!overlay?.az||!overlay?.en)throw Error('UI dictionary');
+      const [az,list,release]=await Promise.all([read('az'),read('published'),read('az-vg39-changes').catch(()=>null)]);
       const keys=Object.keys(az),N=keys.length,queue=list.slice(),rows=[];
       download(q('.lget'),'az.json',az,'↓  az.json');
-      if(release){const recent=Object.fromEntries(Object.keys(release).filter(k=>Object.hasOwn(az,k)).map(k=>[k,az[k]]));const block=q('.lnew-body');q('.lnew summary').textContent='Son yeniləmə (VG38) · '+Object.keys(recent).length+' yeni mətn';download(block,'az-vg38-changes.json',recent,'Yeni mətnləri endir');const listEl=add(block,'ul','');listEl.style.cssText='max-height:210px;overflow:auto;padding-inline-start:20px';Object.keys(recent).forEach(k=>add(listEl,'li',k))}else q('.lnew-body').textContent='Son yeniləmə siyahısı oxunmadı.';
+      if(release){const recent=Object.fromEntries(Object.keys(release).filter(k=>Object.hasOwn(az,k)).map(k=>[k,az[k]]));const block=q('.lnew-body');q('.lnew summary').textContent='Son yeniləmə (VG39) · '+Object.keys(recent).length+' yeni mətn';download(block,'az-vg39-changes.json',recent,'Yeni mətnləri endir');const listEl=add(block,'ul','');listEl.style.cssText='max-height:210px;overflow:auto;padding-inline-start:20px';Object.keys(recent).forEach(k=>add(listEl,'li',k))}else q('.lnew-body').textContent='Son yeniləmə siyahısı oxunmadı.';
       const search=q('[type=search]'),filter=q('.ltools select');
       const names=new Intl.DisplayNames('az',{type:'language'});
       const name=c=>({ko:'Koreya',zh:'Çin',prs:'Dəri',bal:'Bəluc', 'zh-Hans':'Çin (sadələşdirilmiş)','zh-Hant':'Çin (ənənəvi)'})[c]||names.of(c);
