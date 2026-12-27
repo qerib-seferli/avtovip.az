@@ -173,3 +173,7 @@ body[data-page="home"] #filterPanel .quick-filters :is(.field > label,.vehicle-f
 #filterPanel #vehicleAdvancedSection[hidden]{display:none!important}
 
 html[data-theme="dark"] .vehicle-noncar-brands .vehicle-brand-chip img[src$="/avtovip_de_havilland_canada.png"]{filter:brightness(0) invert(1)!important}
+
+/* Mərhələli axtarış */
+#filterPanel #filterModelManual[hidden]{display:none!important}
+#filterPanel :is(.av-select-btn, input):disabled{opacity:.45;cursor:not-allowed}

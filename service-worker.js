@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg39-static-1';
+const CACHE = 'avtovip-shell-vg40-static-1';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
   "./assets/i18n/core.js?av=vg39",
@@ -31,7 +31,7 @@ const STATIC = [
   "./assets/css/profile-final.css?av=vg31",
   "./assets/css/profile-final.css?av=vg35",
   "./assets/css/ui-pro.css?av=vg37",
-  "./assets/css/vehicle-categories.css?av=996c2945047b",
+  "./assets/css/vehicle-categories.css?av=vg40",
   "./assets/data/places/categories.js?av=a4cbb381928a",
   "./assets/data/places/regional-pois.js?av=vg32",
   "./assets/img/brand/AvtoVIP-like-logo.webp",
@@ -39,7 +39,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg38",
+  "./assets/js/app.js?av=vg40",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=vg37",
   "./assets/js/reel-posters.js?av=vg33",
@@ -52,10 +52,10 @@ const STATIC = [
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=vg39",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg38",
+  "./assets/js/social.js?av=vg40",
   "./assets/js/supabase.js?av=vg32",
   "./assets/js/ui-pro.js?av=vg39",
-  "./assets/js/vehicle-categories.js?av=vg38",
+  "./assets/js/vehicle-categories.js?av=vg40",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./assets/js/plans.js?av=vg39",
   "./assets/img/identity/vip-frame.webp",

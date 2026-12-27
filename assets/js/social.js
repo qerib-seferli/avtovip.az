@@ -170,14 +170,43 @@
   }
   function setupDraftPersistence(){
     const page=document.body.dataset.page;
-    if(page==='home')persistFields('avtovip-filter-draft-v2',['filterBrand','filterModel','filterState','filterCity','filterCityAdvanced','filterDistrict','filterPriceMin','filterPriceMax','filterCurrency','filterYearMin','filterYearMax','filterCondition','filterMileageMin','filterMileageMax','filterEngineMin','filterEngineMax','filterPowerMin','filterPowerMax','filterFuel','filterTransmission','filterDrivetrain','filterBody','filterColor','filterSeatsMin','filterSeatsMax','filterOwnersMax','filterGeneration','filterTrim','filterMarketOrigin','filterVin','filterCredit','filterBarter','filterDamage','filterPainted','sortListings','vipOnly'],true);
+    if(page==='home')persistFields('avtovip-filter-draft-v2',['filterBrand','filterModel','filterModelManual','filterPriceMin','filterPriceMax','filterCurrency','filterYearMin','filterYearMax','filterCondition','filterMileageMin','filterMileageMax','filterEngineMin','filterEngineMax','filterPowerMin','filterPowerMax','filterFuel','filterTransmission','filterDrivetrain','filterBody','filterColor','filterSeatsMin','filterSeatsMax','filterOwnersMax','filterGeneration','filterTrim','filterMarketOrigin','filterVin','filterCredit','filterBarter','filterDamage','filterPainted','sortListings','vipOnly'],true);
     if(page==='create-listing'&&new URLSearchParams(location.search).get('studio')!=='1')persistForm('listingForm',(window.avSlots?.draft||'avtovip-listing-draft-v2'));
   }
   function persistFields(key,ids,trigger=false){
     let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
-    const restore=()=>{for(const id of ids){const e=document.getElementById(id);if(!e||saved[id]===undefined)continue;if(e.type==='checkbox')e.checked=!!saved[id];else if(e.tagName==='BUTTON')e.dataset.on=saved[id];else if([...e.options||[]].some(o=>o.value===saved[id])||e.tagName!=='SELECT')e.value=saved[id]}if(trigger)document.getElementById('filterBrand')?.dispatchEvent(new Event('change',{bubbles:true}))};
-    setTimeout(restore,900);setTimeout(restore,1800);
-    const save=()=>{const x={};for(const id of ids){const e=document.getElementById(id);if(!e)continue;x[id]=e.type==='checkbox'?e.checked:e.tagName==='BUTTON'?e.dataset.on:e.value}localStorage.setItem(key,JSON.stringify(x))};document.addEventListener('input',e=>{if(ids.includes(e.target.id))save()});document.addEventListener('change',e=>{if(ids.includes(e.target.id))save()});
+    let restored=false,restoring=false;
+    const restore=async()=>{
+      if(restored)return;restored=true;restoring=true;
+      try{
+        for(const id of ids){
+          if(['filterModel','filterModelManual'].includes(id))continue;
+          const e=document.getElementById(id);
+          if(!e||e.disabled||saved[id]===undefined)continue;
+          if(e.type==='checkbox')e.checked=!!saved[id];
+          else if(e.tagName==='BUTTON')e.dataset.on=saved[id];
+          else if([...e.options||[]].some(o=>o.value===saved[id])||e.tagName!=='SELECT')e.value=saved[id];
+          if(e.tagName==='SELECT')e.dispatchEvent(new Event('avtovip:select-sync'));
+        }
+        if(trigger){
+          const brand=document.getElementById('filterBrand'),model=document.getElementById('filterModel');
+          brand?.dispatchEvent(new Event('change',{bubbles:true}));
+          const make=brand?.value;
+          await brand?.avModelsReady;
+          if(make&&brand.value===make&&!model?.disabled&&saved.filterModel){
+            const other='__avtovip_other_model__';
+            const listed=[...model.options].some(o=>o.value===saved.filterModel);
+            model.value=listed?saved.filterModel:other;
+            model.dispatchEvent(new Event('change',{bubbles:true}));
+            const manual=document.getElementById('filterModelManual');
+            if(manual&&!manual.disabled)manual.value=saved.filterModel===other?(saved.filterModelManual||''):saved.filterModel;
+          }
+        }
+      }finally{restoring=false}
+    };
+    if(document.getElementById('filterPanel')?.dataset.searchReady==='1')restore();
+    else document.addEventListener('avtovip:category-filters-ready',restore,{once:true});
+    const save=()=>{if(restoring)return;const x={};for(const id of ids){const e=document.getElementById(id);if(!e)continue;x[id]=e.type==='checkbox'?e.checked:e.tagName==='BUTTON'?e.dataset.on:e.value}localStorage.setItem(key,JSON.stringify(x))};document.addEventListener('input',e=>{if(ids.includes(e.target.id))save()});document.addEventListener('change',e=>{if(ids.includes(e.target.id))save()});
     $('#resetFilters')?.addEventListener('click',()=>localStorage.removeItem(key));
   }
   function persistForm(id,key){
@@ -625,8 +654,13 @@
         sel.addEventListener('invalid',e=>{e.preventDefault();btn.focus();btn.setAttribute('aria-invalid','true');btn.click()});
       }
       const sync=()=>{const o=sel.selectedOptions?.[0];countryLabel(btn.querySelector('span'),o);
-        if(registration){btn.setAttribute('aria-label',sel.labels?.[0]?.textContent+' '+optionText(o));if(sel.value)btn.removeAttribute('aria-invalid')}btn.disabled=sel.disabled;};sync();
-      const open=()=>{closeAll();if(btn.disabled)return;const r=btn.getBoundingClientRect(), menu=document.createElement('div');menu.className='av-select-menu'+(sel.id==='exploreCountrySelect'?' vg-explore-country-menu':'');menu.setAttribute('role','listbox');const below=innerHeight-r.bottom-10,above=r.top-10,useAbove=below<190&&above>below;const h=Math.min(320,Math.max(140,useAbove?above:below));const top=useAbove?Math.max(8,r.top-h-5):Math.min(innerHeight-h-8,r.bottom+5);const width=Math.min(Math.max(r.width,sel.id==='exploreCountrySelect'?245:180),innerWidth-16);menu.style.left=`${Math.max(8,Math.min(innerWidth-width-8,r.left))}px`;menu.style.top=`${top}px`;menu.style.width=`${width}px`;menu.style.maxHeight=`${h}px`;menu.innerHTML=[...sel.options].map((o,i)=>`<button type="button" class="av-select-option ${o.selected?'active':''}" data-i="${i}" ${o.disabled?'disabled':''}>${esc(optionText(o))}</button>`).join('');document.body.append(menu);
+        if(registration){btn.setAttribute('aria-label',sel.labels?.[0]?.textContent+' '+optionText(o));if(sel.value)btn.removeAttribute('aria-invalid')}btn.disabled=sel.disabled;if(sel.disabled)btn.setAttribute('aria-disabled','true');else btn.removeAttribute('aria-disabled');};sync();
+      const open=()=>{closeAll();if(btn.disabled)return;const r=btn.getBoundingClientRect(), menu=document.createElement('div');menu.className='av-select-menu'+(sel.id==='exploreCountrySelect'?' vg-explore-country-menu':'');menu.setAttribute('role','listbox');const width=Math.min(Math.max(r.width,sel.id==='exploreCountrySelect'?245:180),innerWidth-16);
+      const gap=5,edge=8,below=Math.max(0,innerHeight-r.bottom-gap-edge),above=Math.max(0,r.top-gap-edge);
+      menu.style.left=`${Math.max(edge,Math.min(innerWidth-width-edge,r.left))}px`;
+      menu.style.width=`${width}px`;menu.style.visibility='hidden';menu.style.top='0px';menu.style.maxHeight='320px';
+      menu.innerHTML=[...sel.options].map((o,i)=>`<button type="button" class="av-select-option ${o.selected?'active':''}" data-i="${i}" ${o.disabled?'disabled':''}>${esc(optionText(o))}</button>`).join('');
+      document.body.append(menu);
       if(registration||language||isCountry()){
         menu.classList.add('registration-options');
         const buttons=[...menu.children];
@@ -636,8 +670,20 @@
           if(!['ArrowDown','ArrowUp'].includes(e.key))return;
           e.preventDefault();buttons[(buttons.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length].focus();
         };
+      }
+      // Measure the rendered menu before choosing its edge: short lists must
+      // sit next to the triggering control just like scrollable lists.
+      const naturalHeight=menu.getBoundingClientRect().height;
+      const useAbove=naturalHeight>below&&(naturalHeight<=above||above>below);
+      const h=Math.min(320,useAbove?above:below);
+      menu.style.maxHeight=`${h}px`;
+      const height=menu.getBoundingClientRect().height;
+      menu.style.top=`${useAbove?r.top-gap-height:r.bottom+gap}px`;
+      menu.style.visibility='';
+      if(registration||language||isCountry()){
+        const buttons=[...menu.children];
         buttons[sel.selectedIndex]?.focus({preventScroll:true});
-        if(buttons[sel.selectedIndex])menu.scrollTop=Math.max(0,buttons[sel.selectedIndex].offsetTop-h/2);
+        if(buttons[sel.selectedIndex])menu.scrollTop=Math.max(0,buttons[sel.selectedIndex].offsetTop-height/2);
       }
       menu.onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;sel.selectedIndex=Number(x.dataset.i);sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();menu.remove();if(registration)btn.focus()};setTimeout(()=>document.addEventListener('pointerdown',function closer(e){if(!menu.isConnected){document.removeEventListener('pointerdown',closer,true);return}if(!menu.contains(e.target)&&e.target!==btn){menu.remove();document.removeEventListener('pointerdown',closer,true)}},true),0)};
       btn.onclick=open;sel.addEventListener('avtovip:select-sync',sync);sel.addEventListener('change',sync);new MutationObserver(sync).observe(sel,{childList:true,subtree:true,attributes:true,characterData:true});

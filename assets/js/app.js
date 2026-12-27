@@ -1092,6 +1092,82 @@
     return msgs[lang]||msgs.en;
   }
   function scheduleSmartSearch(immediate=false){clearTimeout(smartSearchTimer);const run=()=>{smartSearchText=$('#smartSearchInput')?.value?.trim()||'';const out=$('#smartSearchResult');if(out)out.textContent=smartSearchText?smartMessage(parseSmart(smartSearchText)):'';loadHomeListings()};if(immediate)run();else smartSearchTimer=setTimeout(run,220)}
+  function bindHomeModels(){
+    const brand=$('#filterBrand'), model=$('#filterModel'), manual=$('#filterModelManual');
+    const other='__avtovip_other_model__';
+    let sequence=0,loadedBrand=null;
+    const updateManual=()=>{
+      const enabled=!model.disabled&&model.value===other;
+      manual.hidden=!enabled;manual.disabled=!enabled;
+      if(!enabled)manual.value='';
+    };
+    const reset=()=>{
+      const make=brand.value;
+      if(make===loadedBrand&&!model.disabled)return Promise.resolve();
+      const request=++sequence;
+      loadedBrand=null;
+      model.replaceChildren(new Option(staticText('Seçin'),''));
+      model.disabled=true;
+      updateManual();
+      if(!make)return Promise.resolve();
+      return (async()=>{
+        let names=[];
+        try{names=(await intl.models(makeIdByName(make),lang)).map(row=>row.name)}catch{}
+        if(request!==sequence||brand.value!==make)return;
+        for(const name of names)model.add(new Option(name,name));
+        model.add(new Option(staticText('Digər'),other));
+        loadedBrand=make;
+        model.value='';model.disabled=false;
+      })();
+    };
+    const load=()=>brand.avModelsReady=reset();
+    brand.addEventListener('change',load);
+    model.addEventListener('change',()=>{updateManual();if(!manual.hidden)manual.focus({preventScroll:true})});
+    load();
+    return ()=>{loadedBrand=null;load()};
+  }
+  function bindHomeLocation(){
+    const country=$('#filterCountryAdvanced'),quickCountry=$('#filterCountry');
+    const region=$('#filterState'),city=$('#filterCityAdvanced'),quickCity=$('#filterCity'),district=$('#filterDistrict');
+    const sync=(source,target)=>{
+      target.replaceChildren(...Array.from(source.options,option=>option.cloneNode(true)));
+      target.value=source.value;target.disabled=source.disabled;
+    };
+    const syncValue=(source,target)=>{target.value=source.value;target.dispatchEvent(new Event('avtovip:select-sync'))};
+    let sequence=0,hierarchy=null,flat=[];
+    const cityOptions=()=>{
+      const state=hierarchy?.states?.find(row=>row.name===region.value);
+      let rows=state?(state.cities||[]):flat;
+      const names=[...new Set(rows.map(row=>typeof row==='string'?row:row.name).filter(Boolean))];
+      fillSelectPairs(city,names.map(name=>({value:name,label:name})),'Şəhər');
+      city.disabled=!country.value||region.disabled;
+      sync(city,quickCity);
+    };
+    const load=async()=>{
+      const request=++sequence,iso=country.value;
+      syncValue(country,quickCountry);
+      hierarchy=null;flat=[];
+      region.disabled=true;district.disabled=true;district.value='';
+      fillSelectPairs(region,[],'Hamısı');cityOptions();
+      if(!iso)return;
+      const [data,cities]=await Promise.all([
+        intl.countryHierarchy(iso,lang).catch(()=>null),
+        intl.cities(iso,lang).catch(()=>[])
+      ]);
+      if(request!==sequence||country.value!==iso)return;
+      hierarchy=data;
+      flat=cities?.length?cities:(data?.states||[]).flatMap(row=>row.cities||[]);
+      fillSelectPairs(region,(data?.states||[]).map(st=>({value:st.name,label:st.native&&st.native!==st.name?st.native+' / '+st.name:st.name})),'Hamısı');
+      region.disabled=false;district.disabled=false;cityOptions();
+    };
+    quickCountry.addEventListener('change',()=>{country.value=quickCountry.value;country.dispatchEvent(new Event('avtovip:select-sync'));load()});
+    country.addEventListener('change',load);
+    region.addEventListener('change',()=>{district.value='';cityOptions()});
+    city.addEventListener('change',()=>syncValue(city,quickCity));
+    quickCity.addEventListener('change',()=>syncValue(quickCity,city));
+    const reset=()=>{country.value='';country.dispatchEvent(new Event('avtovip:select-sync'));load()};
+    reset();return reset;
+  }
   async function initHome(){
     const profileCountry = String(currentProfile?.country_code || '').toUpperCase();
     if (profileCountry) localStorage.setItem('avtovip-country', profileCountry);
@@ -1100,19 +1176,8 @@
     await brandRail($('#brandsRail')); await ensureCatalogs(); await populateMakes($('#filterBrand')); await populateCurrencies($('#filterCurrency'),''); fillSelect($('#filterFuel'),FUELS); fillSelect($('#filterTransmission'),TRANSMISSIONS); fillSelect($('#filterDrivetrain'),DRIVETRAINS); fillColorSelect($('#filterColor'),'Hamısı'); fillSelect($('#filterBody'),BODY_TYPES);
     const eq=$('#filterEquipmentGrid'); renderEquipment(eq,'');
     await populateCountries($('#filterCountry'),$('#filterCountryAdvanced'));
-    const pref=localStorage.getItem('avtovip-country')||'';
-    if(pref){if($('#filterCountry'))$('#filterCountry').value=pref;if($('#filterCountryAdvanced'))$('#filterCountryAdvanced').value=pref}
-    await bindLocation($('#filterCountryAdvanced'),$('#filterState'),$('#filterCityAdvanced'),$('#filterCityAdvancedList'),{mirror:$('#filterCountry')});
-    /* Apply the saved country as the initial filter, but preserve the user's
-       ability to select another country or clear the selection. */
-    if($('#filterCountry'))$('#filterCountry').value=pref;
-    if($('#filterCountryAdvanced'))$('#filterCountryAdvanced').value=pref;
-    if($('#filterState'))$('#filterState').value='';
-    if($('#filterCity'))$('#filterCity').value='';
-    if($('#filterCityAdvanced'))$('#filterCityAdvanced').value='';
-    if($('#filterCountry'))$('#filterCountry').addEventListener('change',async()=>{const iso=$('#filterCountry').value;if($('#filterCountryAdvanced')){$('#filterCountryAdvanced').value=iso;$('#filterCountryAdvanced').dispatchEvent(new Event('change'))}const cities=iso&&intl?await intl.cities(iso,lang):CITIES;fillDatalist($('#filterCityList'),cities)});
-    $('#filterCity')?.addEventListener('input',async()=>{const iso=$('#filterCountry')?.value;if(!iso)return;const cities=await intl.cities(iso,lang);const q=$('#filterCity').value.toLocaleLowerCase();fillDatalist($('#filterCityList'),cities.filter(x=>x.toLocaleLowerCase().includes(q)).slice(0,80))});
-    await bindModelAutocomplete($('#filterBrand'),$('#filterModel'),$('#filterModelList'));
+    const resetHomeLocation=bindHomeLocation();
+    const resetHomeModel=bindHomeModels();
     $('#brandsRail')?.addEventListener('click',e=>{
       const b=e.target.closest('[data-brand]'); if(!b)return;
       const select=$('#filterBrand'); if(!select)return;
@@ -1176,11 +1241,11 @@
       grid.dataset.ready='1';
     };
     document.addEventListener('avtovip:category-changed',e=>{
-      if(e.detail?.category!=='car')loadCategoryListings({category:e.detail.category,filters:{country:e.detail.country ?? profileCountry}});
+      if(e.detail?.category!=='car')loadCategoryListings({category:e.detail.category,filters:{country:e.detail.country ?? ''}});
     });
     document.addEventListener('avtovip:category-search',e=>loadCategoryListings(e.detail||{}));
-    document.addEventListener('avtovip:category-car',()=>{categoryRequestId++;const grid=$('#listingsGrid');if(grid){grid.dataset.ready='0';loadHomeListings()}});
-    $('#applyFilters')?.addEventListener('click',loadHomeListings); $('#resetFilters')?.addEventListener('click',()=>{ $$('#filterPanel input,#filterPanel select').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''}); $('#vipOnly').dataset.on='0';$('#vipOnly').classList.remove('btn-gold');loadHomeListings() });
+    document.addEventListener('avtovip:category-car',()=>{categoryRequestId++;resetHomeLocation();const grid=$('#listingsGrid');if(grid){grid.dataset.ready='0';loadHomeListings()}});
+    $('#applyFilters')?.addEventListener('click',loadHomeListings); $('#resetFilters')?.addEventListener('click',()=>{ $$('#filterPanel input,#filterPanel select').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value=''}); resetHomeLocation();resetHomeModel();$('#filterBrand').dispatchEvent(new Event('avtovip:select-sync'));$('#vipOnly').dataset.on='0';$('#vipOnly').classList.remove('btn-gold');loadHomeListings() });
     $('#vipOnly')?.addEventListener('click',e=>{e.currentTarget.classList.toggle('btn-gold');e.currentTarget.dataset.on=e.currentTarget.dataset.on==='1'?'0':'1';loadHomeListings()});
     let filterTimer=0;const scheduleFilter=()=>{clearTimeout(filterTimer);filterTimer=setTimeout(loadHomeListings,260)};$('#filterPanel')?.addEventListener('change',e=>{if(e.target.closest('#toggleAdvanced,#applyFilters,#resetFilters,#vipOnly'))return;scheduleFilter()});$('#filterPanel')?.addEventListener('input',e=>{if(['INPUT'].includes(e.target.tagName)&&['search','number','text'].includes(e.target.type))scheduleFilter()});
     $('#sortListings')?.addEventListener('change',loadHomeListings);
@@ -1189,6 +1254,7 @@
     $('#smartSearchInput')?.addEventListener('search',()=>scheduleSmartSearch(true));
     $('#smartSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();scheduleSmartSearch(true)}}); initVoice();
     bindCardActions($('#listingsGrid')||document);
+    $('#filterPanel').dataset.searchReady='1';
     document.dispatchEvent(new Event('avtovip:category-filters-ready'));
     await Promise.all([storyLoad, loadHomeListings()]);
   }
@@ -1209,14 +1275,15 @@
   }
   let homeListingsRequestId=0;
   async function loadHomeListings(){
-    const grid=$('#listingsGrid');if(!grid)return;
+    const grid=$('#listingsGrid');if(!grid||grid.dataset.categoryPending)return;
     const requestId=++homeListingsRequestId;
     /* Keep already rendered cards in place during background/filter refreshes.
        This removes the repeated card -> skeleton -> card flashing on PWA refresh. */
     if(grid.dataset.ready!=='1')grid.innerHTML='<div class="skeleton listing-card"></div><div class="skeleton listing-card"></div><div class="skeleton listing-card"></div>';
-    let q=sb.from('av_cards').select('*').eq('status','approved').eq('vehicle_category','car'); const v=id=>$(id)?.value?.trim()||'';
+    let q=sb.from('av_cards').select('*').eq('status','approved').eq('vehicle_category','car'); const v=id=>$(id)?.disabled?'':$(id)?.value?.trim()||'';
     const smart=smartSearchText?parseSmart(smartSearchText):null;
-    const country=v('#filterCountry')||v('#filterCountryAdvanced'),city=v('#filterCity')||v('#filterCityAdvanced');
+    const country=v('#filterCountry')||v('#filterCountryAdvanced'),city=country?(v('#filterCity')||v('#filterCityAdvanced')):'';
+    const model=v('#filterBrand')?(v('#filterModel')==='__avtovip_other_model__'?v('#filterModelManual'):v('#filterModel')):'';
     if(smart){
       if(smart.brand)q=filterListingBrand(q,'car',smart.brand);if(smart.priceMin)q=q.gte('price',smart.priceMin);if(smart.priceMax)q=q.lte('price',smart.priceMax);if(smart.yearMin)q=q.gte('year',smart.yearMin);if(smart.yearMax)q=q.lte('year',smart.yearMax);if(smart.mileageMax)q=q.lte('mileage',smart.mileageMax);
       if(smart.color)q=q.eq('color',smart.color);if(smart.fuel)q=q.eq('fuel',smart.fuel);if(smart.drivetrain)q=q.eq('drivetrain',smart.drivetrain);if(smart.credit)q=q.eq('is_credit',true);if(smart.barter)q=q.eq('is_barter',true);if(smart.condition==='new')q=q.eq('is_new',true);if(smart.condition==='used')q=q.eq('is_new',false);
@@ -1224,7 +1291,7 @@
       const searchable=['brand','model','generation','trim','city','state_name','district','market_origin','vin','description','fuel','transmission','drivetrain','body_type','color'];
       for(const token of smart.tokens||[]){const safe=String(token).replace(/[(),.*%]/g,'').trim();if(safe)q=q.or(searchable.map(col=>`${col}.ilike.%${safe}%`).join(','))}
     }
-    if(v('#filterBrand'))q=filterListingBrand(q,'car',v('#filterBrand')); if(v('#filterModel'))q=q.ilike('model',`%${v('#filterModel')}%`); if(country)q=q.eq('country_code',country); if(v('#filterState'))q=q.eq('state_name',v('#filterState')); if(city)q=q.ilike('city',city); if(v('#filterDistrict'))q=q.ilike('district',`%${v('#filterDistrict')}%`); if(v('#filterCurrency'))q=q.eq('currency',v('#filterCurrency'));
+    if(v('#filterBrand'))q=filterListingBrand(q,'car',v('#filterBrand')); if(model)q=q.ilike('model',`%${model}%`); if(country)q=q.eq('country_code',country); if(country&&v('#filterState'))q=q.eq('state_name',v('#filterState')); if(city)q=q.ilike('city',city); if(country&&v('#filterDistrict'))q=q.ilike('district',`%${v('#filterDistrict')}%`); if(v('#filterCurrency'))q=q.eq('currency',v('#filterCurrency'));
     if(v('#filterFuel'))q=q.eq('fuel',v('#filterFuel')); if(v('#filterTransmission'))q=q.eq('transmission',v('#filterTransmission')); if(v('#filterDrivetrain'))q=q.eq('drivetrain',v('#filterDrivetrain')); if(v('#filterColor'))q=q.eq('color',v('#filterColor')); if(v('#filterBody'))q=q.eq('body_type',v('#filterBody'));
     if(v('#filterGeneration'))q=q.ilike('generation',`%${v('#filterGeneration')}%`);if(v('#filterTrim'))q=q.ilike('trim',`%${v('#filterTrim')}%`);if(v('#filterMarketOrigin'))q=q.ilike('market_origin',`%${v('#filterMarketOrigin')}%`);if(v('#filterVin'))q=q.ilike('vin',`%${v('#filterVin').toUpperCase()}%`);
     if(v('#filterPriceMin'))q=q.gte('price',Number(v('#filterPriceMin')));if(v('#filterPriceMax'))q=q.lte('price',Number(v('#filterPriceMax')));if(v('#filterYearMin'))q=q.gte('year',Number(v('#filterYearMin')));if(v('#filterYearMax'))q=q.lte('year',Number(v('#filterYearMax')));if(v('#filterMileageMin'))q=q.gte('mileage',Number(v('#filterMileageMin')));if(v('#filterMileageMax'))q=q.lte('mileage',Number(v('#filterMileageMax')));if(v('#filterEngineMin'))q=q.gte('engine_volume',Number(v('#filterEngineMin')));if(v('#filterEngineMax'))q=q.lte('engine_volume',Number(v('#filterEngineMax')));if(v('#filterPowerMin'))q=q.gte('engine_power',Number(v('#filterPowerMin')));if(v('#filterPowerMax'))q=q.lte('engine_power',Number(v('#filterPowerMax')));if(v('#filterSeatsMin'))q=q.gte('seats',Number(v('#filterSeatsMin')));if(v('#filterSeatsMax'))q=q.lte('seats',Number(v('#filterSeatsMax')));if(v('#filterOwnersMax'))q=q.lte('owners_count',Number(v('#filterOwnersMax')));
