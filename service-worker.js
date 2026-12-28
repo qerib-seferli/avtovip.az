@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg40-static-1';
+const CACHE = 'avtovip-shell-vg41-push-2';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
   "./assets/i18n/core.js?av=vg39",
@@ -39,7 +39,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg40",
+  "./assets/js/app.js?av=vg41r2",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=vg37",
   "./assets/js/reel-posters.js?av=vg33",
@@ -52,9 +52,10 @@ const STATIC = [
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=vg39",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg40",
-  "./assets/js/supabase.js?av=vg32",
-  "./assets/js/ui-pro.js?av=vg39",
+  "./assets/js/social.js?av=vg41r2",
+  "./assets/js/supabase.js?av=vg41r2",
+  "./assets/js/push.js?av=vg41r2",
+  "./assets/js/ui-pro.js?av=vg41r2",
   "./assets/js/vehicle-categories.js?av=vg40",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./assets/js/plans.js?av=vg39",
@@ -172,3 +173,63 @@ async function asset(request,refresh=false){
 }
 
 async function catalogArt(request){const cache=await caches.open(CATALOG_CACHE);const hit=await cache.match(request);if(hit)return hit;const res=await fetch(request);if(res.ok&&!res.redirected)await cache.put(request,res.clone()).catch(()=>{});return res}
+
+// VG41 — sistem bildirişləri və PWA ikonu sayğacı.
+const PUSH_STATE_CACHE='vg-push-state-v1';
+const PUSH_STATE_URL=new URL('/__vg_push_state__',self.location.origin).href;
+const PUSH_LOGO=new URL('/assets/img/brand/icon-192.png',self.location.origin).href;
+async function pushState(){
+ try{const c=await caches.open(PUSH_STATE_CACHE);return await (await c.match(PUSH_STATE_URL))?.json()}catch{return null}
+}
+async function updatePushBadge(p){
+ const s=await pushState();if(!s||s.uid!==p.recipient||s.sid!==p.subscription)return;
+ const n=Math.max(0,Math.trunc(Number(p.count)||0)),at=Number(p.badgeAt)||0;
+ if(at<Number(s.badgeAt||0))return; // Gec gələn köhnə paket sayğacı geri qaytarmasın.
+ try{
+  const c=await caches.open(PUSH_STATE_CACHE);await c.put(PUSH_STATE_URL,new Response(JSON.stringify({...s,count:n,badgeAt:at})));
+ }catch{}
+ try{if(n>0)await self.navigator.setAppBadge?.(n);else await self.navigator.clearAppBadge?.()}catch{}
+}
+function safePushUrl(value){
+ try{const u=new URL(value,self.registration.scope);return u.origin===self.location.origin&&u.href.startsWith(self.registration.scope)&&!u.username&&!u.password?u.href:new URL('index.html?vgBell=1',self.registration.scope).href}catch{return self.registration.scope}
+}
+function safePushIcon(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:PUSH_LOGO}catch{return PUSH_LOGO}}
+self.addEventListener('push',event=>event.waitUntil((async()=>{
+ let p;try{p=event.data?.json()}catch{return}
+ if(!p||p.v!==1||typeof p.body!=='string'||typeof p.tag!=='string')return;
+ const s=await pushState();
+ // Köhnə hesabın abunəliyinə gec çatan push şəxsi məlumat göstərməməlidir.
+ if(!s||s.uid!==p.recipient||s.sid!==p.subscription)return;
+ const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ const foreground=windows.some(c=>c.visibilityState==='visible'&&c.focused);
+ const options={
+  body:p.body.slice(0,700),icon:safePushIcon(p.icon),badge:PUSH_LOGO,
+  tag:p.tag.slice(0,160),renotify:false,silent:p.silent===true||foreground,
+  lang:String(p.lang||'az'),dir:p.dir==='rtl'?'rtl':'ltr',
+  timestamp:Number(p.badgeAt)||Date.now(),
+  data:{url:safePushUrl(p.url),recipient:p.recipient,subscription:p.subscription}
+ };
+ // Native OS seçdiyi formada brend adı, ikon/avatar və status nişanını göstərir.
+ await self.registration.showNotification('VelozaGo',options);
+ await updatePushBadge(p);
+ windows.forEach(c=>c.postMessage({type:'vg-push-refresh'}));
+})()));
+self.addEventListener('notificationclick',event=>{
+ if(!event.notification.tag.startsWith('vg-'))return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+  const s=await pushState(),d=event.notification.data||{};
+  if(!s||s.uid!==d.recipient||s.sid!==d.subscription)return;
+  const url=safePushUrl(d.url);
+  const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  const exact=wins.find(c=>c.url===url);if(exact){await exact.focus();return}
+  const existing=wins.find(c=>c.focused)||wins.find(c=>c.visibilityState==='visible')||wins[0];
+  if(existing){try{const c=await existing.navigate(url);if(c){await c.focus();return}}catch{}}
+  await self.clients.openWindow(url);
+ })());
+});
+self.addEventListener('pushsubscriptionchange',event=>event.waitUntil((async()=>{
+ // Yeni endpoint yalnız aktiv auth sessiyası ilə serverdə qeyd edilə bilər.
+ const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+ wins.forEach(c=>c.postMessage({type:'vg-push-resubscribe'}));
+})()));

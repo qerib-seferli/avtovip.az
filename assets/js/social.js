@@ -58,6 +58,7 @@
     if(document.body.dataset.page==='favorites'){const empty=$('.empty-state');if(empty&&!/yüklən|loading|загруз|yüklen|იტვირთ/.test(empty.textContent.toLowerCase()))empty.textContent=L().favoriteEmpty}
   }
   function groupBell(notes,messages){
+    if(window.VGPush?.groupRows)return window.VGPush.groupRows(notes,messages);
     const counts=new Map(),groups=new Map();
     for(const m of messages||[])counts.set(m.sender_id,(counts.get(m.sender_id)||0)+1);
     for(const n of notes){
@@ -108,7 +109,7 @@
       }
     }
     const rows=groupBell(notes,messages),badge=$('#notificationBadge');
-    if(badge&&version===bellVersion){badge.textContent=rows.length>99?'99+':String(rows.length);badge.hidden=!rows.length}
+    if(version===bellVersion){if(badge){badge.textContent=rows.length>99?'99+':String(rows.length);badge.hidden=!rows.length}void window.VGPush?.setCount(rows.length,me.id)}
     return rows;
   }
   async function markBell(ids){
@@ -119,24 +120,18 @@
     refreshBell();
   }
   function notificationText(n){
-    const c=Number(n.group_count||1),type=n.type||'';
-    if(n.title==='Hekayə'){const sm={ar:{listing_like:'أعجب بقصتك.',listing_comment:'علّق على قصتك.'},az:{listing_like:'hekayənizi bəyəndi.',listing_comment:'hekayənizə şərh yazdı.'},en:{listing_like:'liked your story.',listing_comment:'commented on your story.'},ru:{listing_like:'оценил(а) вашу историю.',listing_comment:'прокомментировал(а) вашу историю.'},tr:{listing_like:'hikayenizi beğendi.',listing_comment:'hikayenize yorum yaptı.'},ka:{listing_like:'მოიწონა თქვენი ისტორია.',listing_comment:'დააკომენტარა თქვენი ისტორია.'}}[lang()]||{};if(sm[type])return sm[type]}
-    const map={
-      ar:{message:c>1?`أرسل إليك رسائل جديدة (${c}).`:'أرسل إليك رسالة جديدة.',follow:'بدأ بمتابعتك.',listing_like:'أعجب بإعلانك.',listing_comment:'علّق على إعلانك.'},
-      az:{message:c>1?`${c} yeni mesaj göndərdi.`:'sizə yeni mesaj göndərdi.',follow:'sizi izləməyə başladı.',listing_like:'elanınızı bəyəndi.',listing_comment:'elanınıza şərh yazdı.'},
-      en:{message:c>1?`sent you ${c} new messages.`:'sent you a new message.',follow:'started following you.',listing_like:'liked your listing.',listing_comment:'commented on your listing.'},
-      ru:{message:c>1?`отправил(а) вам ${c} новых сообщения.`:'отправил(а) вам новое сообщение.',follow:'подписался(ась) на вас.',listing_like:'оценил(а) ваше объявление.',listing_comment:'прокомментировал(а) ваше объявление.'},
-      tr:{message:c>1?`size ${c} yeni mesaj gönderdi.`:'size yeni bir mesaj gönderdi.',follow:'sizi takip etmeye başladı.',listing_like:'ilanınızı beğendi.',listing_comment:'ilanınıza yorum yaptı.'},
-      ka:{message:c>1?`${c} ახალი შეტყობინება გამოგიგზავნათ.`:'ახალი შეტყობინება გამოგიგზავნათ.',follow:'გამოგიწერათ.',listing_like:'მოიწონა თქვენი განცხადება.',listing_comment:'დააკომენტარა თქვენი განცხადება.'}
-    }[lang()]||{};return map[type]||n.body||n.title||'';
+    return window.VGPush?.text(n)||VG.t(n.body||n.title||'Bildirişlər');
   }
   async function toggleNotifications(){
     document.querySelectorAll('.lang-picker-menu').forEach(x=>x.hidden=true);document.documentElement.classList.remove('popover-open');
-    let pop=$('#notificationPopover');if(pop){pop.remove();document.documentElement.classList.remove('popover-open');return}pop=document.createElement('div');pop.id='notificationPopover';pop.className='notification-popover';pop.innerHTML=`<div class="notification-head"><strong>${L().notifications}</strong><button type="button" id="markAllRead">${L().markAll}</button></div><div class="notification-list"><div class="muted small">...</div></div>`;document.body.append(pop);document.documentElement.classList.add('popover-open');
+    let pop=$('#notificationPopover');if(pop){pop.remove();document.documentElement.classList.remove('popover-open');return}pop=document.createElement('div');pop.id='notificationPopover';pop.className='notification-popover';pop.innerHTML=`<div class="notification-head"><strong>${L().notifications}</strong><a href="ayarlar.html#vgPushSettings" title="Push"><i class="fa-solid fa-bell"></i> Push</a><button type="button" id="markAllRead">${L().markAll}</button></div><div class="notification-list"><div class="muted small">...</div></div>`;document.body.append(pop);document.documentElement.classList.add('popover-open');
     const btn=$('#notificationBtn'),r=btn.getBoundingClientRect(),margin=8,width=Math.min(380,innerWidth-margin*2);pop.style.width=`${width}px`;pop.style.top=`${Math.min(innerHeight-120,r.bottom+8)}px`;pop.style.left=`${Math.max(margin,Math.min(innerWidth-width-margin,r.right-width))}px`;
     const root=pop.querySelector('.notification-list');if(!me){root.innerHTML=`<div class="empty-notice">${L().noNotifications}</div>`;return}
     let rows;
     try{rows=await updateNotificationBadge()}catch(error){root.textContent=error.message;return}
+    // Köhnə bildirişlərdə post_id var, lakin Reels tipi yoxdur: düzgün açılış üçün yoxla.
+    const posts=[...new Set(rows.filter(n=>n.post_id&&window.VGPush?.kind(n)[1]==='post').map(n=>n.post_id))];
+    for(let i=0;i<posts.length;i+=80){const {data:r}=await sb.from('posts').select('id,is_reel').in('id',posts.slice(i,i+80));const reels=new Set((r||[]).filter(p=>p.is_reel).map(p=>p.id));for(const n of rows)if(reels.has(n.post_id))n.entity_type='reel'}
     const ids=[...new Set(rows.map(x=>x.actor_id).filter(Boolean))],actors={};if(ids.length){const {data:u}=await sb.from('av_people').select('id,name,surname,avatar_url,membership_tier,is_verified').in('id',ids);(u||[]).forEach(x=>actors[x.id]=x)}
     const followers=rows.filter(n=>n.type==='follow'&&n.actor_id&&n.actor_id!==me.id).map(n=>n.actor_id);
     const known=new Set();
@@ -145,7 +140,7 @@
       for(const f of data||[])known.add(f.following_id);
     }
     const back={az:'Qarşılıqlı izlə',en:'Follow back',ru:'Подписаться в ответ',tr:'Geri takip et',ka:'საპასუხო გამოწერა'}[lang()]||'Follow back';
-    root.innerHTML=rows.length?rows.map((n,index)=>{const a=actors[n.actor_id]||{},name=[a.name,a.surname].filter(Boolean).join(' ')||L().user,tier=String(a.membership_tier||'free').toLowerCase(),tierMark=tier==='vip'?'<i class="fa-solid fa-crown avatar-crown"></i>':tier==='premium'?'<i class="fa-solid fa-gem avatar-gem"></i>':'';return `<div style="display:flex;align-items:center"><a data-bell-row="${index}" style="flex:1" class="notification-row ${n.is_read?'':'unread'}" href="${esc(n.url||'#')}"><span class="notification-avatar-shell avatar-shell ${tier}${avatarVerifiedClass(a?.is_verified)}"><img class="notification-avatar" src="${esc(a.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierMark}</span><div><p><span class="notification-person"><strong class="notification-person-label">${esc(name)}</strong>${verifiedIcon(a)}</span> ${esc(notificationText(n))}</p><small>${new Date(n.created_at).toLocaleString()}</small></div></a>${n.type==='follow'&&followers.includes(n.actor_id)&&!known.has(n.actor_id)?`<button type="button" class="btn btn-sm notify-back" data-back="${index}">${back}</button>`:''}</div>`}).join(''):`<div class="empty-notice">${L().noNotifications}</div>`;
+    root.innerHTML=rows.length?rows.map((n,index)=>{const a=actors[n.actor_id]||{},name=[a.name,a.surname].filter(Boolean).join(' ')||(n.actor_id?L().user:'VelozaGo'),tier=String(a.membership_tier||'free').toLowerCase(),tierMark=tier==='vip'?'<i class="fa-solid fa-crown avatar-crown"></i>':tier==='premium'?'<i class="fa-solid fa-gem avatar-gem"></i>':'';return `<div style="display:flex;align-items:center"><a data-bell-row="${index}" style="flex:1" class="notification-row ${n.is_read?'':'unread'}" href="${esc(window.VGPush?.route(n)||n.url||'#')}"><span class="notification-avatar-shell avatar-shell ${tier}${avatarVerifiedClass(a?.is_verified)}"><img class="notification-avatar" src="${esc(a.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${tierMark}</span><div><p><span class="notification-person"><strong class="notification-person-label">${esc(name)}</strong>${verifiedIcon(a)}</span> ${esc(notificationText(n))}</p><small>${new Date(n.created_at).toLocaleString()}</small></div></a>${n.type==='follow'&&followers.includes(n.actor_id)&&!known.has(n.actor_id)?`<button type="button" class="btn btn-sm notify-back" data-back="${index}">${back}</button>`:''}</div>`}).join(''):`<div class="empty-notice">${L().noNotifications}</div>`;
     root.onclick=async e=>{
       const button=e.target.closest('[data-back]'),link=e.target.closest('[data-bell-row]');
       if(!link&&!button)return;
@@ -159,7 +154,7 @@
         button.textContent=L().following;
       }
       try{await markBell(n.ids)}catch(err){console.warn(err)}
-      if(link&&n.url&&['https:','http:'].includes(link.protocol))location.assign(link.href);
+      if(link&&link.origin===location.origin&&['https:','http:'].includes(link.protocol))location.assign(link.href);
     };
     pop.querySelector('#markAllRead').onclick=async()=>{
       const {error}=await sb.from('notifications').update({is_read:true}).eq('user_id',me.id).eq('is_read',false);

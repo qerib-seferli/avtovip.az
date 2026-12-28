@@ -1315,6 +1315,11 @@
     /* Expiry is filtered by expires_at; scheduled Worker performs server-side cleanup. */
     const {data,error}=await sb.from('stories').select('id,user_id,listing_id,media_url,media_type,caption,expires_at').eq('status','active').gt('expires_at',new Date().toISOString()).order('active_at',{ascending:false}).limit(300); if(error){console.warn(error.message);return}
     const active=(data||[]).filter(storyActive);
+    const requestedStory=qsParam('story');
+    if(currentUser&&/^[a-zA-Z0-9_-]{1,120}$/.test(requestedStory)&&!active.some(row=>String(row.id)===requestedStory)){
+      const own=await sb.from('stories').select('id,user_id,listing_id,media_url,media_type,caption,expires_at').eq('id',requestedStory).eq('user_id',currentUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).maybeSingle();
+      if(own.data&&storyActive(own.data))active.unshift(own.data);
+    }
     const userIds=[...new Set(active.map(row=>row.user_id))];
     const locked=!currentUser;
     const [profileResult,guestResult]=await Promise.all([
@@ -1328,7 +1333,7 @@
     if(storyCountry&&active.length){
       try{const ids=active.map(row=>row.id);const batches=[];for(let i=0;i<ids.length;i+=80)batches.push(sb.from('vg_studio_global_stories').select('story_id').in('story_id',ids.slice(i,i+80)));const rs=await Promise.all(batches);vgGlobalStoryIds=new Set(rs.flatMap(r=>r.error?[]:(r.data||[]).map(row=>row.story_id)))}catch{}
     }
-    const visibleStories=active.filter(row=>storyActive(row)&&(!storyCountry||vgGlobalStoryIds.has(row.id)||String(profiles[row.user_id]?.country_code||'').toUpperCase()===storyCountry));
+    const visibleStories=active.filter(row=>storyActive(row)&&(!storyCountry||row.id===requestedStory&&row.user_id===currentUser?.id||vgGlobalStoryIds.has(row.id)||String(profiles[row.user_id]?.country_code||'').toUpperCase()===storyCountry));
     if(locked&&visibleStories.length){
       const previews=guestResult.data;
       const byId=new Map((previews||[]).map(row=>[row.story_id,row.preview]));
@@ -1360,6 +1365,8 @@
       const story = visibleStories.find(row => row.id === event.target.closest('[data-story]')?.dataset.story);
       if (story && storyActive(story)) openStory(story, profiles[story.user_id], visibleStories, profiles);
     };
+    const pushStory=qsParam('story');
+    if(pushStory&&currentUser){const target=visibleStories.find(row=>String(row.id)===pushStory);if(target)void openStory(target,profiles[target.user_id],visibleStories,profiles);else toast('Aktiv hekayə yoxdur.','info');}
     const counts = await db.storyViewCounts(visibleStories.map(story => story.id), getStoryViewCount);
     for (const [id, button] of storyButtons) button.querySelector('[data-story-views]').textContent = counts.get(id) || 0;
   }

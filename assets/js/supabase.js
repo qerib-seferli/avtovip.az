@@ -15,8 +15,9 @@
   const base='avtovip-auth',valid=k=>/^avtovip-auth(-[a-f0-9]{32})?$/.test(k);
   const active=()=>valid(localStorage.avActive)?localStorage.avActive:base;
   const slot=active();
-  function switchTo(key,path='profile.html'){
+  async function switchTo(key,path='profile.html'){
     if(!valid(key))return;
+    await window.VGPush?.beforeSignOut?.();
     localStorage.removeItem('avtovip-account-cache');
     localStorage.avActive=key;location.replace(path)
   }
@@ -33,6 +34,10 @@
     },
     realtime: { params: { eventsPerSecond: 10 } }
   });
+
+  // Cihaz abunəliyi hesabdan çıxmazdan əvvəl ləğv edilir.
+  const rawSignOut=client.auth.signOut.bind(client.auth);
+  client.auth.signOut=async (...args)=>{try{await window.VGPush?.beforeSignOut?.()}catch{}return rawSignOut(...args)};
 
   let pendingUser;
   function getUser() {
@@ -151,7 +156,7 @@
   async function requireAuth(redirect = true) {
     const user = await getUser();
     if (!user && redirect) {
-      const next = encodeURIComponent(location.pathname.split('/').pop() + location.search);
+      const next = encodeURIComponent(location.pathname.split('/').pop() + location.search + (new URLSearchParams(location.search).has('vgPush')?location.hash:''));
       location.href = `login.html?next=${next}`;
     }
     if(user&&await checkAccount(user.id))return null;
