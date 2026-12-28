@@ -4116,3 +4116,26 @@ body[data-page="profile"] #pfTrust:has(.vg-head-icon) .pf-trust-copy strong{whit
  }
  body[data-page="profile"] #pfTrust .vg-head-icon[src$="premium-frame.gif"]{transform:translateY(-7%) scale(1.08)!important}
 }
+
+/* VG42 — yalnız bildiriş başlığı və səs tənzimləmələri. */
+.notification-head .vg-notification-heading{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.notification-head .vg-notification-heading strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notification-head .vg-push-indicator{display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;min-width:32px;min-height:36px;margin-inline-start:-7px;text-decoration:none}
+.notification-head .vg-push-indicator.is-active,#vgPushSettings [data-vg-push-mode].is-active{color:#22ad65!important}
+.notification-head .vg-push-indicator.is-inactive,#vgPushSettings [data-vg-push-mode].is-inactive{color:#e83851!important}
+.notification-head #markAllRead{flex:0 1 auto;max-width:55%;line-height:1.2;overflow-wrap:anywhere}
+.vg-sound-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+#vgPushSettings,#vgSoundModes{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:nowrap;margin:0}
+#vgSoundModes{margin-inline-start:auto;--sound-accent:#e83851}
+#vgSoundModes.vg-sound-vip{--sound-accent:#d6a52d}
+#vgSoundModes.vg-sound-premium{--sound-accent:#d9c397}
+#vgSoundModes.vg-sound-dealer{--sound-accent:#26a6d6}
+#vgPushSettings button,#vgSoundModes button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:36px;min-width:36px;height:36px;min-height:36px;padding:0!important;line-height:1}
+#vgPushSettings button[hidden],#vgPushStatus[hidden]{display:none!important}
+#vgPushSettings [data-vg-push-test].is-sent{color:#22ad65!important}
+#vgPushStatus:not([hidden]){margin:0 0 10px;overflow-wrap:anywhere}
+#vgSoundSettings .vg-sound-row{grid-template-columns:minmax(0,1fr) minmax(72px,44%) 38px}
+#vgSoundSettings .vg-sound-row>span{overflow-wrap:anywhere}
+#vgSoundSettings .vg-sound-row select:disabled{opacity:1;cursor:default}
+#vgSoundSettings .vg-sound-row button:disabled{opacity:.4;cursor:default}
+@media(max-width:360px){.vg-sound-toolbar{gap:5px}#vgPushSettings,#vgSoundModes{gap:4px}#vgPushSettings button,#vgSoundModes button{width:34px;min-width:34px;height:36px}#vgSoundSettings .vg-sound-row{gap:6px}}

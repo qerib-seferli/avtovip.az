@@ -24,27 +24,151 @@
   tr:{all:'Tümü',unread:'Okunmamış',buyers:'Alıcılar',sellers:'Satıcılar',searchMsg:'Mesajlarda ara...',popular:'Popüler markalar',recent:'Son aramalar',categories:'Kategoriler',settings:'Ayarlar',saved:'Kaydedilenler',history:'Geçmiş',payments:'Ödemeler',services:'Hizmetler',profileInfo:'Profil bilgileri',ads:'İlan',likes:'Beğenilenler',google:'Google ile devam et',or:'veya'},
   ka:{all:'ყველა',unread:'წაუკითხავი',buyers:'მყიდველები',sellers:'გამყიდველები',searchMsg:'შეტყობინებებში ძებნა...',popular:'პოპულარული ბრენდები',recent:'ბოლო ძიებები',categories:'კატეგორიები',settings:'პარამეტრები',saved:'შენახული',history:'ისტორია',payments:'გადახდები',services:'სერვისები',profileInfo:'პროფილის ინფორმაცია',ads:'განცხადებები',likes:'მოწონებული',google:'Google-ით გაგრძელება',or:'ან'}
  }; const t=k=>(T[lang()]||T.az)[k]||k;
- // Paketə uyğun orijinal qısa MP3 effektləri.
- const soundFiles={
- free:['std_sys_base','std_msg_classic','std_offer_alert','ui_like_pop','ui_reel_tap','ui_story_bloop'],
- vip:['vip_sys_badge','vip_msg_softclose','vip_offer_vroom','vip_like_click','vip_reel_turbo','vip_story_spark'],
- premium:['prem_sys_lounge','prem_msg_gong','prem_offer_vault','prem_like_crystal','prem_reel_silk','prem_story_chime'],
- dealer:['dealer_sys_booking','dealer_msg_desk','dealer_offer_lead','dealer_like_ping','dealer_reel_pulse','dealer_story_bell']};
- const soundNames={free:['Base Pulse','Classic Tık','Classic Alert','Mini Pop','Soft Tap','Bloop'],vip:['VIP Crest','Soft-Close Door','Start-Stop Vroom','Karbon Tık','Mini Turbo Pop','Qısa Qığılcım'],premium:['Lounge Sonar','Luxury Gong','Vault Chime','Kristal Toxunuş','İpək Damcı','Zərif Tını'],dealer:['Booking / Deal Bell','Showroom Ping','Hot Lead Engine','Şourum Tık','Vitrin İmpuls','Mini Zəng']};
+ // VG42: bütün daxil olan bildirişlər üçün bir hesab seçimi; Lent/Reels reaksiyası ayrıdır.
+ const toneLimits={free:1,vip:3,premium:5,dealer:10};
+ const oldTone={free:1,vip:2,premium:4,dealer:6};
+ const toneFile=n=>'notification-'+String(n).padStart(2,'0')+'.mp3';
+ const reactionFile='reaction.mp3';
  const soundText=v=>String(window.VG?.t?.(v)||v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const soundKinds=['notification','message','offer','like','reel','story'],soundLabels=['Bildiriş','Mesaj','Elan / Təklif','Elan bəyənməsi','Reels / Lent','Hekayə reaksiyası'],soundIcons=['bell','comment','car','heart','clapperboard','circle-play'];
- let soundUser='',soundTier='free',soundPrefs={},soundAudio=null;
+ let soundUser='',soundTier='free',soundPrefs={},soundAudio=null,soundContext=null,previewNode=null;
+ let tierExpiry=Infinity,profileRevision=0,profileReady=false;
  const soundKey=()=> 'vg-sounds:'+soundUser;
- function readSoundPrefs(){try{soundPrefs=JSON.parse(localStorage.getItem(soundKey())||'{}')||{}}catch{soundPrefs={}}}
- const soundMode=()=>soundPrefs.mode||(localStorage.getItem('avtovip-sounds')==='off'?'silent':'sound');
- function saveSoundPrefs(){localStorage.setItem(soundKey(),JSON.stringify(soundPrefs));window.dispatchEvent(new Event('vg-push-sound-change'))}
- function sound(kind='notification',preview=false){try{const i=Math.max(0,soundKinds.indexOf(kind)),mode=soundMode();if(!preview&&mode==='silent')return;if(!preview&&mode==='vibration'){navigator.vibrate?.(kind==='offer'?120:45);return}const selected=soundPrefs[kind]||soundTier,tier=selected==='free'||selected===soundTier?selected:'free';const audio=new Audio('assets/sounds/'+soundFiles[tier][i]+'.mp3');if(preview&&soundAudio)soundAudio.pause();soundAudio=audio;audio.volume=.52;audio.play().catch(()=>{if(preview)window.VGNotice('Səs brauzer tərəfindən bloklanıb.',{kind:'error'})})}catch{}}
- function renderSoundSettings(){const host=$('#vgSoundSettings');if(!host)return;host.className='vg-sound-settings vg-sound-'+soundTier;document.body.dataset.vgTier=soundTier;host.innerHTML='<div class="vg-sound-modes" role="group" aria-label="'+soundText('Səs rejimi')+'">'+[['silent','bell-slash','Səssiz'],['vibration','mobile-screen-button','Vibrasiya'],['sound','volume-high','Səs']].map(([m,i,l])=>'<button type="button" data-sound-mode="'+m+'" title="'+soundText(l)+'" aria-label="'+soundText(l)+'" aria-pressed="'+(soundMode()===m)+'" class="btn btn-outline btn-sm '+(soundMode()===m?'active':'')+'"><i class="fa-solid fa-'+i+'"></i></button>').join('')+'</div>'+soundKinds.map((k,i)=>'<div class="vg-sound-row"><span><i class="fa-solid fa-'+soundIcons[i]+'"></i> '+soundText(soundLabels[i])+'</span><select aria-label="'+soundText(soundLabels[i])+'" data-sound-kind="'+k+'">'+(soundTier==='free'?['free']:['free',soundTier]).map(t=>'<option value="'+t+'" '+((soundPrefs[k]||soundTier)===t?'selected':'')+'>'+soundText(soundNames[t][i])+'</option>').join('')+'</select><button type="button" class="btn btn-outline btn-sm" data-sound-preview="'+k+'" aria-label="'+soundText('Dinlə')+'"><i class="fa-solid fa-play"></i></button></div>').join('')+'<p class="muted small">'+soundText('Səs və vibrasiya cihazın və brauzerin icazəsindən asılıdır.')+'</p>';host.querySelectorAll('[data-sound-mode],[data-sound-preview]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();if(b.dataset.soundMode){soundPrefs.mode=b.dataset.soundMode;saveSoundPrefs();host.querySelectorAll('[data-sound-mode]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});if(soundPrefs.mode==='vibration')navigator.vibrate?.(45)}else sound(b.dataset.soundPreview,true)});host.onchange=e=>{if(e.target.dataset.soundKind){soundPrefs[e.target.dataset.soundKind]=e.target.value;saveSoundPrefs()}}}
- async function setupSoundAccount(id){soundUser=id;readSoundPrefs();try{const u=await window.avtoDb.getProfile(id);soundTier=soundFiles[u?.membership_tier]&&(!u.membership_expires_at||Date.parse(u.membership_expires_at)>Date.now())?u.membership_tier:'free'}catch{soundTier='free'}renderSoundSettings()}
+ const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
+ const modeOk=m=>['silent','vibration','sound'].includes(m);
+ function readSoundPrefs(){
+   let old={};try{old=JSON.parse(localStorage.getItem(soundKey())||'{}')||{}}catch{}
+   const tone=Number(old.tone);
+   soundPrefs={mode:modeOk(old.mode)?old.mode:(localStorage.getItem('avtovip-sounds')==='off'?'silent':'sound'),
+     tone:Number.isInteger(tone)&&tone>=1&&tone<=10?tone:(own(oldTone,old.notification)?oldTone[old.notification]:1),
+     reaction:old.reaction==='silent'?'silent':'sound'};
+ }
+ const soundMode=()=>soundPrefs.mode||'sound';
+ const effectiveLimit=()=>Date.now()<tierExpiry?(toneLimits[soundTier]||1):1;
+ // Aşağı paketdə standart səslənir, əvvəlki seçim yaddaşdan silinmir.
+ const effectiveTone=()=>soundPrefs.tone<=effectiveLimit()?soundPrefs.tone:1;
+ function saveSoundPrefs({syncMode=false}={}){
+   localStorage.setItem(soundKey(),JSON.stringify(soundPrefs));
+   if(syncMode)window.dispatchEvent(new Event('vg-push-sound-change'));
+ }
+ const audioURL=file=>new URL('assets/sounds/'+file,document.baseURI).href+'?av=vg42';
+ const buffers=new Map();
+ function audioBuffer(file){
+   if(!soundContext)return Promise.reject(Error('Audio unavailable'));
+   if(!buffers.has(file)){
+     const promise=fetch(audioURL(file)).then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.arrayBuffer()}).then(b=>soundContext.decodeAudioData(b)).catch(e=>{buffers.delete(file);throw e});
+     buffers.set(file,promise);
+   }
+   return buffers.get(file);
+ }
+ function primeSound(){
+   try{
+     const C=window.AudioContext||window.webkitAudioContext;
+     if(!C)return;
+     if(!soundContext)soundContext=new C();
+     if(soundContext.state!=='running')void soundContext.resume().catch(()=>{});
+     void audioBuffer(toneFile(effectiveTone())).catch(()=>{});
+     void audioBuffer(reactionFile).catch(()=>{});
+   }catch{}
+ }
+ // iOS/Android brauzerinin səs icazəsini ilk real istifadəçi toxunuşunda aç.
+ for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,primeSound,{passive:true,capture:true});
+ async function playFile(file,{preview=false,deadline=Date.now()+1200,guard=()=>true}={}){
+   try{
+     if(preview){try{previewNode?.stop()}catch{}soundAudio?.pause()}
+     if(soundContext?.state==='running'){
+       const remaining=Math.max(0,deadline-Date.now());
+       let timer;
+       const buffer=await Promise.race([audioBuffer(file),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),remaining)})]).finally(()=>clearTimeout(timer));
+       if(!buffer||Date.now()>deadline||!guard())return false;
+       if(soundContext.state==='running'){
+         const source=soundContext.createBufferSource(),gain=soundContext.createGain();
+         source.buffer=buffer;gain.gain.value=.52;source.connect(gain);gain.connect(soundContext.destination);
+         if(preview)previewNode=source;
+         source.start();return true;
+       }
+     }
+     if(Date.now()>deadline||!guard())return false;
+     // Web Audio mövcud deyilsə, brauzerin HTMLAudio icazəsi ilə ehtiyat.
+     const audio=new Audio(audioURL(file));audio.volume=.52;if(preview)soundAudio=audio;
+     let timer;const result=await Promise.race([audio.play().then(()=>true,()=>false),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),Math.max(0,deadline-Date.now()))})]).finally(()=>clearTimeout(timer));
+     if(!result||!guard()||Date.now()>deadline){audio.pause();return false}
+     return true;
+   }catch{return false}
+ }
+ const focused=()=>!document.hidden&&(!document.hasFocus||document.hasFocus());
+ const currentSlot=()=>!window.avSlots||window.avSlots.slot===(/^avtovip-auth(-[a-f0-9]{32})?$/.test(localStorage.avActive||'')?localStorage.avActive:'avtovip-auth');
+ async function sound(kind='notification',preview=false,deadline=Date.now()+1200){
+   // Yalnız Lent/Reels-də öz bəyənmə reaksiyasının ayrıca səsi var.
+   if(kind==='like'||kind==='story')return true;
+   const uid=soundUser,guard=()=>uid===soundUser&&currentSlot()&&(preview||focused());
+   if(kind==='reel'){
+     if(soundPrefs.reaction==='silent')return true;
+     return playFile(reactionFile,{preview,deadline,guard});
+   }
+   if(!preview){
+     if(!guard())return false;
+     if(soundMode()==='silent')return true;
+     if(soundMode()==='vibration'){try{navigator.vibrate?.(45)}catch{}return true}
+   }
+   return playFile(toneFile(effectiveTone()),{preview,deadline,guard});
+ }
+ // Realtime və sistem bildirişləri birlikdə gəldikdə eyni hadisə iki dəfə səslənməsin.
+ const recent=new Map();
+ function soundTag(n){
+   const row=window.VGPush?.normalize(n)||n,[kind]=window.VGPush?.kind(row)||[''];
+   const target=row.story_id||row.post_id||row.listing_id||row.comment_id;
+   return kind==='message'?'vg-dm-'+String(row.actor_id||row.id):kind==='follow'?'vg-follow-'+String(row.actor_id||row.id):
+     target&&row.actor_id&&['like','comment','share','save'].includes(kind)?'vg-'+kind+'-'+row.actor_id+'-'+target:'vg-note-'+row.id;
+ }
+ function incoming({tag,id='',source='realtime',deadline=Date.now()+1200,uid=soundUser}={}){
+   if(!uid||uid!==soundUser||!focused()||!currentSlot())return Promise.resolve(false);
+   const now=Date.now();for(const [k,v] of recent)if(now-v.at>12000)recent.delete(k);
+   const key=tag||id;if(!key)return sound('notification',false,deadline);
+   const previous=recent.get(key);
+   if(previous&&((id&&(previous.id===id||previous.pushId===id))||(!previous.paired&&previous.source!==source))){
+     if(previous.source!==source){previous.paired=true;if(source==='push'&&id)previous.pushId=id}
+     return previous.promise.then(ok=>ok||((source==='push'&&Date.now()<deadline)?sound('notification',false,deadline):false));
+   }
+   const promise=sound('notification',false,deadline);
+   recent.set(key,{id,source,at:now,promise});return promise;
+ }
+ function renderSoundSettings(){
+   const host=$('#vgSoundSettings');if(!host)return;
+   host.dataset.noStaticI18n='1';host.className='vg-sound-settings vg-sound-'+soundTier;document.body.dataset.vgTier=soundTier;
+   const modes=$('#vgSoundModes');
+   if(modes){
+     modes.dataset.noStaticI18n='1';modes.className='vg-sound-modes vg-sound-'+soundTier;modes.setAttribute('role','group');modes.setAttribute('aria-label',window.VG?.t?.('Səs rejimi')||'Səs rejimi');
+     modes.innerHTML=[['silent','bell-slash','Səssiz'],['vibration','mobile-screen-button','Vibrasiya'],['sound','volume-high','Səs']].map(([m,i,l])=>'<button type="button" data-sound-mode="'+m+'" title="'+soundText(l)+'" aria-label="'+soundText(l)+'" aria-pressed="'+(soundMode()===m)+'" class="btn btn-outline btn-sm '+(soundMode()===m?'active':'')+'"><i class="fa-solid fa-'+i+'" aria-hidden="true"></i></button>').join('');
+     modes.onclick=e=>{const b=e.target.closest('[data-sound-mode]');if(!b)return;soundPrefs.mode=b.dataset.soundMode;saveSoundPrefs({syncMode:true});renderSoundSettings();if(soundPrefs.mode==='vibration')try{navigator.vibrate?.(45)}catch{}};
+   }
+   const preview=k=>'<button type="button" class="btn btn-outline btn-sm" data-sound-preview="'+k+'" aria-label="'+soundText('Dinlə')+'" title="'+soundText('Dinlə')+'"><i class="fa-solid fa-play" aria-hidden="true"></i></button>';
+   const count=effectiveLimit();let number;try{number=new Intl.NumberFormat(lang(),{useGrouping:false})}catch{number=new Intl.NumberFormat('az',{useGrouping:false})}
+   const options=Array.from({length:count},(_,i)=>'<option value="'+(i+1)+'" '+(effectiveTone()===i+1?'selected':'')+'>'+soundText('Səs')+' '+number.format(i+1)+'</option>').join('');
+   host.innerHTML='<div class="vg-sound-row"><span><i class="fa-solid fa-bell" aria-hidden="true"></i> '+soundText('Bildiriş')+'</span><select aria-label="'+soundText('Bildiriş')+'" data-sound-kind="tone" '+(count===1||!profileReady?'disabled':'')+'>'+options+'</select>'+preview('notification')+'</div>'+
+    '<div class="vg-sound-row"><span><i class="fa-solid fa-clapperboard" aria-hidden="true"></i> '+soundText('Reels / Lent')+'</span><select aria-label="'+soundText('Reels / Lent')+'" data-sound-kind="reaction"><option value="silent" '+(soundPrefs.reaction==='silent'?'selected':'')+'>'+soundText('Səssiz')+'</option><option value="sound" '+(soundPrefs.reaction!=='silent'?'selected':'')+'>'+soundText('Səs')+'</option></select>'+preview('reel')+'</div>'+
+    '<p class="muted small">'+soundText('Səs və vibrasiya cihazın və brauzerin icazəsindən asılıdır.')+'</p>';
+   const reactionPreview=host.querySelector('[data-sound-preview="reel"]');reactionPreview.disabled=soundPrefs.reaction==='silent';
+   host.onclick=async e=>{const b=e.target.closest('[data-sound-preview]');if(!b||b.disabled)return;const ok=await sound(b.dataset.soundPreview,true);if(!ok)window.VGNotice('Səs brauzer tərəfindən bloklanıb.',{kind:'error'})};
+   host.onchange=e=>{const k=e.target.dataset.soundKind;if(k==='tone'){const n=Number(e.target.value);if(n>=1&&n<=effectiveLimit()){soundPrefs.tone=n;saveSoundPrefs();if(soundContext)void audioBuffer(toneFile(n)).catch(()=>{})}}
+     if(k==='reaction'){soundPrefs.reaction=e.target.value==='silent'?'silent':'sound';saveSoundPrefs();reactionPreview.disabled=soundPrefs.reaction==='silent'}};
+ }
+ async function setupSoundAccount(id){
+   const revision=++profileRevision;
+   if(soundUser!==id){soundUser=id;soundTier='free';tierExpiry=Infinity;profileReady=false;recent.clear();readSoundPrefs();renderSoundSettings()}
+   if(!id){profileReady=true;renderSoundSettings();return}
+   try{
+     const u=await window.avtoDb.getProfile(id);
+     if(revision!==profileRevision)return;
+     if(u){const exp=u.membership_expires_at?Date.parse(u.membership_expires_at):Infinity;
+       soundTier=own(toneLimits,u.membership_tier)&&exp>Date.now()?u.membership_tier:'free';tierExpiry=soundTier==='free'?Infinity:exp;profileReady=true}
+   }catch{}
+   if(revision===profileRevision){renderSoundSettings();if(soundContext)void audioBuffer(toneFile(effectiveTone())).catch(()=>{})}
+ }
  readSoundPrefs();renderSoundSettings();
  window.VG?.ready?.then(renderSoundSettings);
  addEventListener('avtovip:language',renderSoundSettings);
- window.AvtoVIPSounds={play:sound};
+ addEventListener('storage',e=>{if(e.key===soundKey()){readSoundPrefs();renderSoundSettings()}});
+ window.AvtoVIPSounds={play:sound,incoming};
  function explore(){ /* v24: extra category/popular shortcut block intentionally removed. */ }
  function messages(){const host=$('#avMessageToolsHost'),searchHost=$('#avMessageSearchHost'),list=$('#conversationList');if(!list||!host||host.dataset.ready==='1')return;host.dataset.ready='1';host.className='av-message-tools';host.innerHTML=`<button class="active" data-message-filter="all">${t('all')}</button><button data-message-filter="unread">${t('unread')}</button><button data-message-filter="buyers">${t('buyers')}</button><button data-message-filter="sellers">${t('sellers')}</button>`;window.__avMessageFilter=window.__avMessageFilter||'all';host.addEventListener('click',e=>{const b=e.target.closest('[data-message-filter]');if(!b)return;window.__avMessageFilter=b.dataset.messageFilter;host.querySelectorAll('[data-message-filter]').forEach(x=>x.classList.toggle('active',x===b));window.__avApplyMessageSearch?.()});searchHost.className='explore-search av-message-search';searchHost.innerHTML=`<i class="fa-solid fa-magnifying-glass"></i><input id="avMessageSearch" type="text" inputmode="search" autocomplete="off" placeholder="${t('searchMsg')}"><button id="avMessageSearchClear" class="av-message-search-clear" type="button" aria-label="Təmizlə" hidden><i class="fa-solid fa-xmark"></i></button>`;const input=searchHost.querySelector('input'),clear=searchHost.querySelector('#avMessageSearchClear');const apply=()=>{window.__avMessageSearchQuery=input.value||'';clear.hidden=!input.value;window.__avApplyMessageSearch?.()};input.addEventListener('input',apply);clear.addEventListener('click',()=>{input.value='';apply();input.focus({preventScroll:true})});
  if(window.visualViewport&&!window.__avMessageViewportReady){window.__avMessageViewportReady=true;const syncViewport=()=>{const vv=window.visualViewport;document.documentElement.style.setProperty('--av-visual-height',`${Math.round(vv.height)}px`);const keyboardOpen=(window.innerHeight-vv.height)>120;document.documentElement.classList.toggle('av-keyboard-open',keyboardOpen);if(keyboardOpen&&document.activeElement?.matches?.('#chatInput,#avMessageSearch'))setTimeout(()=>document.activeElement?.scrollIntoView?.({block:'nearest',behavior:'smooth'}),30)};window.visualViewport.addEventListener('resize',syncViewport,{passive:true});window.visualViewport.addEventListener('scroll',syncViewport,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(syncViewport,100),{passive:true});syncViewport()}
@@ -121,16 +245,33 @@
    };
  }
 
- let lastBellSound="",lastBellTime=0;
- function realtimeSounds(){if(!sb)return;sb.auth.getSession().then(({data})=>{const id=data.session?.user?.id;if(!id)return;setupSoundAccount(id);const c=sb.channel(`av-sound-${id}-${Date.now()}`).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${id}`},()=>sound('message')).on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${id}`},({new:n})=>{
-   if(n.type==='message')return;
-   const normalized=window.VGPush?.normalize(n)||n;
-   const key=JSON.stringify([n.actor_id,n.type,normalized.listing_id,normalized.story_id,normalized.post_id,normalized.comment_id,n.url,n.body]);
-   if(key===lastBellSound&&Date.now()-lastBellTime<2500)return;
-   lastBellSound=key;lastBellTime=Date.now();const type=String(n.type||''),[kind,entity]=window.VGPush?.kind(n)||['',''];
-   sound(/offer|order|buyer/.test(type)?'offer':kind==='like'&&entity==='story'?'story':kind==='like'&&(entity==='post'||entity==='reel')?'reel':kind==='like'&&entity==='listing'?'like':
-    (/story.*(like|reaction)/.test(type)||type==='listing_like'&&String(n.url||'').includes('#stories'))?'story':(/post.*like|reel.*like/.test(type)||type==='like'&&/post|reel/.test(String(n.entity_type||'')))?'reel':/listing.*like/.test(type)?'like':'notification');
- }).subscribe();addEventListener('pagehide',()=>sb.removeChannel(c).catch(()=>{}),{once:true})})}
+ let soundChannel=null,soundChannelId='';
+ function watchSounds(id){
+   if(soundChannelId===id&&soundChannel)return;
+   if(soundChannel){void sb.removeChannel(soundChannel).catch(()=>{});soundChannel=null}
+   soundChannelId=id;void setupSoundAccount(id);
+   if(!id)return;
+   soundChannel=sb.channel(`av-sound-${id}-${Date.now()}`)
+     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${id}`},({new:m})=>{
+       void incoming({tag:'vg-dm-'+String(m.sender_id||m.id),id:'message-'+m.id,uid:id});
+     })
+     .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${id}`},({new:n})=>{
+       if(n.type==='message'||n.actor_id===id||n.is_read)return;
+       void incoming({tag:soundTag(n),id:String(n.id),uid:id});
+     })
+     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'users',filter:`id=eq.${id}`},({new:u})=>{const exp=u.membership_expires_at?Date.parse(u.membership_expires_at):Infinity;const tier=own(toneLimits,u.membership_tier)&&exp>Date.now()?u.membership_tier:'free';if(tier!==soundTier||(tier!=='free'&&exp!==tierExpiry))void setupSoundAccount(id)})
+     .subscribe();
+ }
+ function realtimeSounds(){
+   if(!sb)return;
+   sb.auth.getSession().then(({data})=>watchSounds(data.session?.user?.id||''));
+   sb.auth.onAuthStateChange((event,session)=>{
+     if(['SIGNED_IN','SIGNED_OUT','INITIAL_SESSION','USER_UPDATED'].includes(event))setTimeout(()=>watchSounds(session?.user?.id||''),0);
+   });
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&soundUser)void setupSoundAccount(soundUser)});
+   addEventListener('pageshow',e=>{if(e.persisted)sb.auth.getSession().then(({data})=>watchSounds(data.session?.user?.id||''))});
+   addEventListener('pagehide',()=>{if(soundChannel)void sb.removeChannel(soundChannel).catch(()=>{});soundChannel=null});
+ }
  function syncMobileHeaderActions(){
    const a=$('.header-actions');if(!a)return;
    const mobile=matchMedia('(max-width:900px)').matches;

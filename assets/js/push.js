@@ -79,29 +79,41 @@ async function enable(){
  }catch{problem='Alınmadı. Yenidən cəhd et'}finally{busy=false;render()}
 }
 async function disable(){if(busy)return;busy=true;render();try{await deactivate()}finally{busy=false;render()}}
+let testFeedbackTimer;
 async function test(){
- if(!active||busy)return;busy=true;render();
- try{await call('vg_push_test',{p_device:getDevice()});problem='Göndərilib'}catch{problem='Alınmadı. Yenidən cəhd et'}finally{busy=false;render()}
+ if(!active||busy)return;clearTimeout(testFeedbackTimer);busy=true;problem='';render();
+ try{await call('vg_push_test',{p_device:getDevice()});problem='Göndərilib';testFeedbackTimer=setTimeout(()=>{if(problem==='Göndərilib'){problem='';render()}},1800)}catch{problem='Alınmadı. Yenidən cəhd et'}finally{busy=false;render()}
+}
+function isActive(){return Boolean(active&&user&&slotCurrent()&&support()&&Notification.permission==='granted'&&localStorage.getItem(ownerKey)===user)}
+function renderIndicator(){
+ const enabled=isActive(),label=t('Bildirişlər')+' · '+t(enabled?'Aktiv':'Aktiv deyil');
+ for(const el of document.querySelectorAll('[data-vg-push-indicator]')){
+  el.classList.toggle('is-active',enabled);el.classList.toggle('is-inactive',!enabled);
+  el.title=label;el.setAttribute('aria-label',label);
+  el.querySelector('i').className='fa-solid '+(enabled?'fa-bell':'fa-bell-slash');
+ }
 }
 function render(){
- const host=document.getElementById('vgPushSettings');if(!host)return;
- const enabled=active, requested=user&&localStorage.getItem(ownerKey)===user;
+ renderIndicator();const host=document.getElementById('vgPushSettings');if(!host)return;
+ const enabled=isActive(),requested=Boolean(user&&localStorage.getItem(ownerKey)===user);
  if(!host.firstElementChild){
   host.dataset.noStaticI18n='1';
-  host.style.cssText='display:grid;gap:9px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px';
-  const title=document.createElement('strong');title.dataset.vgPushTitle='';host.append(title);
-  const row=document.createElement('div');row.style.cssText='display:flex; flex-wrap:wrap; gap:8px;align-items:center';
-  const mode=document.createElement('button');mode.type='button';mode.className='btn btn-outline btn-sm';mode.dataset.vgPushMode='';row.append(mode);
-  const testButton=document.createElement('button');testButton.type='button';testButton.className='btn btn-outline btn-sm';testButton.dataset.vgPushTest='';testButton.onclick=test;row.append(testButton);
-  host.append(row);const p=document.createElement('p');p.className='muted small';p.dataset.vgPushStatus='';p.setAttribute('role','status');host.append(p);
+  const mode=document.createElement('button');mode.type='button';mode.className='btn btn-outline btn-sm';mode.dataset.vgPushMode='';host.append(mode);
+  const testButton=document.createElement('button');testButton.type='button';testButton.className='btn btn-outline btn-sm';testButton.dataset.vgPushTest='';testButton.onclick=test;host.append(testButton);
  }
- host.querySelector('[data-vg-push-title]').textContent=t('Bildirişlər')+' · Push';
- const b=host.querySelector('[data-vg-push-mode]');b.textContent=t(enabled||requested?'Dayandır':'Aktiv et');b.disabled=busy;b.onclick=enabled||requested?disable:enable;b.setAttribute('aria-pressed',String(enabled));
- const tb=host.querySelector('[data-vg-push-test]');tb.textContent=t('Göndər')+' · Push';tb.hidden=!enabled;tb.disabled=busy;
- let status=problem|| (enabled?'Aktiv':requested?'Alınmadı. Yenidən cəhd et':'Aktiv deyil');
- if(!support()||isIOS()&&!standalone())status='Brauzer quraşdırma pəncərəsini təqdim etmirsə, menyudan “Tətbiqi quraşdır / Ana ekrana əlavə et” seçin.';
- if(support()&&Notification.permission==='denied')host.querySelector('[data-vg-push-status]').textContent=t('Alınmadı. Yenidən cəhd et')+' · '+t('Tənzimləmələr');
- else host.querySelector('[data-vg-push-status]').textContent=t(status);
+ const b=host.querySelector('[data-vg-push-mode]'),modeLabel=t(enabled||requested?'Dayandır':'Aktiv et');
+ b.innerHTML='<i class="fa-solid '+(enabled?'fa-bell':'fa-bell-slash')+'" aria-hidden="true"></i>';
+ b.title=modeLabel;b.setAttribute('aria-label',modeLabel);b.disabled=busy;b.onclick=enabled||requested?disable:enable;b.setAttribute('aria-pressed',String(enabled));b.classList.toggle('is-active',enabled);b.classList.toggle('is-inactive',!enabled);
+ const tb=host.querySelector('[data-vg-push-test]'),sent=problem==='Göndərilib';
+ tb.innerHTML='<i class="fa-solid '+(sent?'fa-check':'fa-paper-plane')+'" aria-hidden="true"></i>';
+ tb.title=t(sent?'Göndərilib':'Göndər');tb.setAttribute('aria-label',tb.title);tb.hidden=!enabled;tb.disabled=busy;tb.classList.toggle('is-sent',sent);
+ const status=document.getElementById('vgPushStatus');
+ if(status){
+  let message=problem&& !sent?problem:'';
+  if(!support()||isIOS()&&!standalone())message='Brauzer quraşdırma pəncərəsini təqdim etmirsə, menyudan “Tətbiqi quraşdır / Ana ekrana əlavə et” seçin.';
+  if(support()&&Notification.permission==='denied')message=t('Alınmadı. Yenidən cəhd et')+' · '+t('Tənzimləmələr');
+  status.textContent=message?t(message):'';status.hidden=!message;
+ }
 }
 async function setCount(n,uid){
  if(user&&uid!==user||!slotCurrent())return;
@@ -249,7 +261,7 @@ function vgPushGroupRows(notes,messages){
   }
   return [...groups.values(),...older].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
 }
-window.VGPush={normalize:vgPushNormalize,groupRows:vgPushGroupRows,setCount,beforeSignOut,refresh:sync,kind:vgPushKind,text:n=>vgPushKind(n)[0]==='general'&&(n.body||n.title)?t(n.body||n.title):vgPushText(n,t,locale()),route:n=>vgPushRoute(n,origin).href};
+window.VGPush={normalize:vgPushNormalize,groupRows:vgPushGroupRows,setCount,beforeSignOut,refresh:sync,renderIndicator,isActive,kind:vgPushKind,text:n=>vgPushKind(n)[0]==='general'&&(n.body||n.title)?t(n.body||n.title):vgPushText(n,t,locale()),route:n=>vgPushRoute(n,origin).href};
 async function boot(){
  await window.VG?.ready;
  if(location.hash==='#vgPushSettings'){const box=document.getElementById('vgPushSettings');if(box?.closest('details'))box.closest('details').open=true;}
@@ -262,8 +274,18 @@ async function boot(){
 window.addEventListener('avtovip:language',()=>{render();void sync()});
 window.addEventListener('vg-push-sound-change',()=>void sync());
 window.addEventListener('online',()=>void sync());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(support()&&localStorage.getItem(ownerKey)===user&&Notification.permission!=='granted')void deactivate();else void sync();document.dispatchEvent(new Event('avtovip:refresh-bell'))}});
-window.addEventListener('storage',e=>{if(e.key==='avtovip-lang'||(user&&e.key==='vg-sounds:'+user))void sync()});
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='vg-push-refresh'){document.dispatchEvent(new Event('avtovip:refresh-bell'))}else if(e.data?.type==='vg-push-resubscribe')void sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(support()&&localStorage.getItem(ownerKey)===user&&Notification.permission!=='granted')void deactivate();else void sync();document.dispatchEvent(new Event('avtovip:refresh-bell'))}});
+window.addEventListener('storage',e=>{if(e.key==='avtovip-lang'||(user&&e.key==='vg-sounds:'+user))void sync();if(e.key===ownerKey||e.key===regKey){if(localStorage.getItem(ownerKey)!==user)active=false;render();void sync()}});
+navigator.serviceWorker?.addEventListener('message',e=>{
+ const p=e.data;
+ if(p?.type==='vg-push-refresh'){document.dispatchEvent(new Event('avtovip:refresh-bell'))}
+ else if(p?.type==='vg-push-resubscribe')void sync();
+ else if(p?.type==='vg-push-sound'&&e.ports?.[0]){
+  const port=e.ports[0];
+  // Yalnız cari hesab, qeydiyyat və görünən fokuslu pəncərə səs ötürməsini qəbul edir.
+  const ok=Boolean(user&&p.uid===user&&slotCurrent()&&localStorage.getItem(ownerKey)===user&&localStorage.getItem(regKey)===p.sid&&!document.hidden&&document.hasFocus()&&Date.now()<p.deadline);
+  Promise.resolve(ok&&window.AvtoVIPSounds?.incoming?.({tag:p.tag,id:p.id,source:'push',uid:user,deadline:p.deadline})).then(handled=>port.postMessage(Boolean(handled)),()=>port.postMessage(false)).finally(()=>port.close());
+ }
+});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>void boot());else void boot();
 })();

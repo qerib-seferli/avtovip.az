@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg41-push-2';
+const CACHE = 'avtovip-shell-vg42-sounds-1';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
   "./assets/i18n/core.js?av=vg39",
@@ -30,7 +30,7 @@ const STATIC = [
   "./assets/css/places/places.css?av=vg37",
   "./assets/css/profile-final.css?av=vg31",
   "./assets/css/profile-final.css?av=vg35",
-  "./assets/css/ui-pro.css?av=vg37",
+  "./assets/css/ui-pro.css?av=vg42",
   "./assets/css/vehicle-categories.css?av=vg40",
   "./assets/data/places/categories.js?av=a4cbb381928a",
   "./assets/data/places/regional-pois.js?av=vg32",
@@ -52,10 +52,10 @@ const STATIC = [
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
   "./assets/js/profile-final.js?av=vg39",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg41r2",
+  "./assets/js/social.js?av=vg42",
   "./assets/js/supabase.js?av=vg41r2",
-  "./assets/js/push.js?av=vg41r2",
-  "./assets/js/ui-pro.js?av=vg41r2",
+  "./assets/js/push.js?av=vg42",
+  "./assets/js/ui-pro.js?av=vg42",
   "./assets/js/vehicle-categories.js?av=vg40",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./assets/js/plans.js?av=vg39",
@@ -64,6 +64,17 @@ const STATIC = [
   "./assets/img/identity/vip-frame.gif",
   "./assets/img/identity/premium-frame.gif",
   "./assets/img/identity/velozago-verified-dealer.webp",
+  "./assets/sounds/notification-01.mp3?av=vg42",
+  "./assets/sounds/notification-02.mp3?av=vg42",
+  "./assets/sounds/notification-03.mp3?av=vg42",
+  "./assets/sounds/notification-04.mp3?av=vg42",
+  "./assets/sounds/notification-05.mp3?av=vg42",
+  "./assets/sounds/notification-06.mp3?av=vg42",
+  "./assets/sounds/notification-07.mp3?av=vg42",
+  "./assets/sounds/notification-08.mp3?av=vg42",
+  "./assets/sounds/notification-09.mp3?av=vg42",
+  "./assets/sounds/notification-10.mp3?av=vg42",
+  "./assets/sounds/reaction.mp3?av=vg42",
   "./site.webmanifest"
 ];
 const scope = self.registration.scope;
@@ -133,6 +144,10 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!url.href.startsWith(scope)) return;
+  // Eyni adlı MP3 GitHub-da dəyişdirilərsə növbəti açılışda yenisi alınır. Offline halda keş saxlanılır.
+  if(/^\/assets\/sounds\/(?:notification-(?:0[1-9]|10)|reaction)\.mp3$/.test(url.pathname)){
+    event.respondWith(networkFirst(request,request));return
+  }
   if(/^\/assets\/i18n\/[a-zA-Z0-9-]+\.json$/.test(url.pathname)){
     event.respondWith(networkFirst(request,request));return
   }
@@ -201,10 +216,23 @@ self.addEventListener('push',event=>event.waitUntil((async()=>{
  // Köhnə hesabın abunəliyinə gec çatan push şəxsi məlumat göstərməməlidir.
  if(!s||s.uid!==p.recipient||s.sid!==p.subscription)return;
  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
- const foreground=windows.some(c=>c.visibilityState==='visible'&&c.focused);
+ // Açıq, fokuslu tətbiq MP3-ü səsləndirib cavab verərsə sistem səsi təkrarlanmır.
+ // Cavab gəlmədikdə (kilid, bağlı tətbiq, autoplay bloklanması) OS bildirişi öz səsini saxlayır.
+ const foreground=windows.find(c=>c.visibilityState==='visible'&&c.focused);
+ let handled=false;
+ if(foreground){
+  handled=await new Promise(resolve=>{
+   const channel=new MessageChannel(),deadline=Date.now()+900;
+   const done=value=>{clearTimeout(timer);channel.port1.close();resolve(value===true)};
+   const timer=setTimeout(()=>done(false),1100);
+   channel.port1.onmessage=e=>done(e.data);
+   try{foreground.postMessage({type:'vg-push-sound',uid:p.recipient,sid:p.subscription,tag:p.tag,id:p.notification_id||p.tag,deadline},[channel.port2])}catch{done(false)}
+  });
+ }
+ const current=await pushState();if(!current||current.uid!==p.recipient||current.sid!==p.subscription)return;
  const options={
   body:p.body.slice(0,700),icon:safePushIcon(p.icon),badge:PUSH_LOGO,
-  tag:p.tag.slice(0,160),renotify:false,silent:p.silent===true||foreground,
+  tag:p.tag.slice(0,160),renotify:!!p.tag&&!handled&&p.silent!==true,silent:handled||p.silent===true,
   lang:String(p.lang||'az'),dir:p.dir==='rtl'?'rtl':'ltr',
   timestamp:Number(p.badgeAt)||Date.now(),
   data:{url:safePushUrl(p.url),recipient:p.recipient,subscription:p.subscription}
