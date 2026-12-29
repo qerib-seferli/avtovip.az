@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg42-sounds-1';
+const CACHE = 'avtovip-shell-vg43r2-1';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
   "./assets/i18n/core.js?av=vg39",
@@ -30,7 +30,7 @@ const STATIC = [
   "./assets/css/places/places.css?av=vg37",
   "./assets/css/profile-final.css?av=vg31",
   "./assets/css/profile-final.css?av=vg35",
-  "./assets/css/ui-pro.css?av=vg42",
+  "./assets/css/ui-pro.css?av=vg43r2",
   "./assets/css/vehicle-categories.css?av=vg40",
   "./assets/data/places/categories.js?av=a4cbb381928a",
   "./assets/data/places/regional-pois.js?av=vg32",
@@ -39,7 +39,7 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg41r2",
+  "./assets/js/app.js?av=vg43r2",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=vg37",
   "./assets/js/reel-posters.js?av=vg33",
@@ -50,12 +50,12 @@ const STATIC = [
   "./assets/js/places/place-i18n.js?av=vg38",
   "./assets/js/places/places.js?av=vg37",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
-  "./assets/js/profile-final.js?av=vg39",
+  "./assets/js/profile-final.js?av=vg43r2",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg42",
-  "./assets/js/supabase.js?av=vg41r2",
-  "./assets/js/push.js?av=vg42",
-  "./assets/js/ui-pro.js?av=vg42",
+  "./assets/js/social.js?av=vg43r2",
+  "./assets/js/supabase.js?av=vg43r2",
+  "./assets/js/push.js?av=vg43r2",
+  "./assets/js/ui-pro.js?av=vg43r2",
   "./assets/js/vehicle-categories.js?av=vg40",
   "./assets/js/velozago.js?av=9f802a9b6abd",
   "./assets/js/plans.js?av=vg39",
@@ -220,7 +220,7 @@ self.addEventListener('push',event=>event.waitUntil((async()=>{
  // Cavab gəlmədikdə (kilid, bağlı tətbiq, autoplay bloklanması) OS bildirişi öz səsini saxlayır.
  const foreground=windows.find(c=>c.visibilityState==='visible'&&c.focused);
  let handled=false;
- if(foreground){
+ if(foreground&&p.muted!==true){
   handled=await new Promise(resolve=>{
    const channel=new MessageChannel(),deadline=Date.now()+900;
    const done=value=>{clearTimeout(timer);channel.port1.close();resolve(value===true)};

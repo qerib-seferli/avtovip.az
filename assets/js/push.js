@@ -284,7 +284,7 @@ navigator.serviceWorker?.addEventListener('message',e=>{
   const port=e.ports[0];
   // Yalnız cari hesab, qeydiyyat və görünən fokuslu pəncərə səs ötürməsini qəbul edir.
   const ok=Boolean(user&&p.uid===user&&slotCurrent()&&localStorage.getItem(ownerKey)===user&&localStorage.getItem(regKey)===p.sid&&!document.hidden&&document.hasFocus()&&Date.now()<p.deadline);
-  Promise.resolve(ok&&window.AvtoVIPSounds?.incoming?.({tag:p.tag,id:p.id,source:'push',uid:user,deadline:p.deadline})).then(handled=>port.postMessage(Boolean(handled)),()=>port.postMessage(false)).finally(()=>port.close());
+  Promise.resolve((async()=>{if(!ok)return false;if(String(p.tag||'').startsWith('vg-dm-')&&await window.VG43Chat?.muted(user,String(p.tag).slice(6)))return true;return window.AvtoVIPSounds?.incoming?.({tag:p.tag,id:p.id,source:'push',uid:user,deadline:p.deadline})})()).then(handled=>port.postMessage(Boolean(handled)),()=>port.postMessage(false)).finally(()=>port.close());
  }
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>void boot());else void boot();

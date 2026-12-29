@@ -4139,3 +4139,36 @@ body[data-page="profile"] #pfTrust:has(.vg-head-icon) .pf-trust-copy strong{whit
 #vgSoundSettings .vg-sound-row select:disabled{opacity:1;cursor:default}
 #vgSoundSettings .vg-sound-row button:disabled{opacity:.4;cursor:default}
 @media(max-width:360px){.vg-sound-toolbar{gap:5px}#vgPushSettings,#vgSoundModes{gap:4px}#vgPushSettings button,#vgSoundModes button{width:34px;min-width:34px;height:36px}#vgSoundSettings .vg-sound-row{gap:6px}}
+
+/* VG43 — scoped theme, profile and chat presentation. */
+html[data-theme="light"] .vg-plan-dialog.vg-purchase-confirm{
+ background:#fff!important;color:#17202c!important;border-color:#cbd2da!important;color-scheme:light;
+}
+html[data-theme="light"] .vg-purchase-confirm :is(h3,p,.vg-purchase-amount){color:#17202c!important}
+html[data-theme="light"] .vg-plan-card.vg-vip{color:#8a5a05!important;border-color:#c39929!important}
+html[data-theme="light"] .vg-plan-card.vg-premium{color:#76581e!important;border-color:#b59a63!important}
+html[data-theme="light"] .vg-plan-card:is(.vg-dealer,.vg-verified){color:#08658d!important;border-color:#1989bb!important}
+#notificationBtn #notificationBadge{
+ display:grid!important;place-items:center!important;min-width:19px!important;height:19px!important;
+ border-radius:999px!important;padding:0 4px!important;font-weight:800!important;font-size:11px!important;
+ color:#fff!important;background:#c81732!important;border:2px solid #171b23!important;
+ box-shadow:0 1px 3px #0003!important;line-height:1!important;top:-5px!important;right:-5px!important;z-index:6!important;
+}
+html[data-theme="light"] #notificationBtn #notificationBadge{border-color:#fff!important}
+#notificationBtn #notificationBadge[hidden]{display:none!important}
+#notificationBtn{overflow:visible!important}
+@media(min-width:901px){body[data-page="public-user"] .public-social-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+:is(.pf-thumb,.mini-listing-media){position:relative}
+.vg43-profile-listing-badges{position:absolute!important;right:5px!important;bottom:5px!important;left:auto!important;top:auto!important;display:flex!important;gap:4px!important;z-index:4;pointer-events:none}
+.vg43-profile-listing-badges i{width:23px;height:23px;display:grid;place-items:center;font-size:11px;border-radius:50%;box-shadow:0 1px 4px #0005}
+.vg43-credit{background:#daa918!important;color:#17120a!important}
+.vg43-barter{background:#1c9c5b!important;color:#fff!important}
+.vg43-chat-actions{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.avBatch .vg43-chat-actions button{width:35px;min-width:35px;height:35px;padding:0!important;display:grid;place-items:center}
+#conversationList .conversation-item .avatar-shell{position:relative}
+.vg43-chat-pin{position:absolute;top:-3px;left:-3px;z-index:5;color:#1aba76;background:var(--surface,#17212a);font-size:11px!important;border-radius:50%;width:18px;height:18px;display:grid!important;place-items:center;transform:rotate(-20deg)}
+#conversationList .avChosen .vg43-chat-pin{top:-3px;left:16px}
+.vg43-chat-muted{position:absolute;right:13px;top:9px;color:#b58a18;font-size:12px!important;pointer-events:none}
+html[data-theme=light] .vg43-chat-muted{color:#8b6005}
+#conversationList .conversation-item[data-muted=true] .conversation-meta time{padding-inline-end:17px}
+.vg43-pin-active{color:#17b879}

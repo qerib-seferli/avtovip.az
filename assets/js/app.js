@@ -622,10 +622,11 @@
   }
 
   function renderCachedAccountButton(){
-    const a=$('#accountBtn'); if(!a)return;
+    const a=$('#accountBtn'); if(!a||page==='profile'||a.querySelector('.header-profile-avatar'))return;
     try{
       const cached=JSON.parse(localStorage.getItem('avtovip-account-cache')||'null');
-      if(!cached?.avatar)return;
+      const session=JSON.parse(localStorage.getItem(window.avSlots?.slot||'avtovip-auth')||'null');
+      if(!cached?.avatar||!cached.uid||cached.uid!==session?.user?.id||cached.slot!==window.avSlots?.slot)return;
       const name=String(cached.name||t('profile'));
       a.href=pathFor('profile.html');
       a.innerHTML=`<img class="header-profile-avatar" src="${esc(cached.avatar)}" alt="${esc(name)}"><span class="label">${esc(name)}</span>`;
@@ -642,7 +643,7 @@
     renderAccountButton(); updateMessageBadge();
   }
   function renderAccountButton(){
-    const a=$('#accountBtn'); if(!a)return;
+    const a=$('#accountBtn'); if(!a||a.classList.contains('profile-header-logout'))return;
     if(!currentUser){
       try{localStorage.removeItem('avtovip-account-cache')}catch{}
       a.href=pathFor('login.html');a.innerHTML=`<i class="fa-regular fa-user"></i><span class="label">${t('login')}</span>`;a.classList.add('account-hydrated');return
@@ -651,9 +652,10 @@
     /* Admin də daxil olmaqla bütün istifadəçilər əvvəlcə öz profilinə daxil olur.
        Admin panelinə keçid profil daxilində ayrıca göstərilir. */
     a.href=pathFor('profile.html');
-    const avatar=String(currentProfile?.avatar_url||'').trim();
+    const cached=(()=>{try{return JSON.parse(localStorage.getItem('avtovip-account-cache')||'null')}catch{return null}})();
+    const avatar=String(currentProfile?currentProfile.avatar_url||'':cached?.uid===currentUser.id&&cached?.slot===window.avSlots?.slot?cached.avatar||'':'').trim();
     if(avatar){
-      try{localStorage.setItem('avtovip-account-cache',JSON.stringify({avatar,name}))}catch{}
+      try{localStorage.setItem('avtovip-account-cache',JSON.stringify({avatar,name,uid:currentUser.id,slot:window.avSlots?.slot}))}catch{}
       const oldImg=a.querySelector('.header-profile-avatar');
       if(oldImg?.getAttribute('src')!==avatar)a.innerHTML=`<img class="header-profile-avatar" src="${esc(avatar)}" alt="${esc(name)}"><span class="label">${esc(name)}</span>`;
     }else{
@@ -1032,12 +1034,15 @@
         <div class="listing-card-actions"><button class="btn btn-outline btn-sm grow" data-compare="${x.id}"><i class="fa-solid fa-code-compare"></i><span>${cids.includes(x.id)?'✓':t('compare')}</span></button></div>
       </div></article>`;
   }
-  async function favoriteSet(){ if(!currentUser)return new Set(); const {data}=await sb.from('favorites').select('listing_id').eq('user_id',currentUser.id); return new Set((data||[]).map(x=>x.listing_id)); }
+  async function favoriteSet(){ if(!currentUser)return new Set(); const {data}=await sb.from('listing_likes').select('listing_id').eq('user_id',currentUser.id); return new Set((data||[]).map(x=>x.listing_id)); }
+  const favoritePending=new Set();
   async function toggleFavorite(id,btn){
     if(!currentUser){location.href=`login.html?next=${encodeURIComponent(location.pathname.split('/').pop()+location.search)}`;return}
     const active=btn?.classList.contains('active');
-    const q=active?sb.from('favorites').delete().eq('user_id',currentUser.id).eq('listing_id',id):sb.from('favorites').insert({user_id:currentUser.id,listing_id:id}); const {error}=await q; if(error){toast(error.message,'error');return}
-    btn?.classList.toggle('active',!active); if(btn)btn.innerHTML=`<i class="fa-${active?'regular':'solid'} fa-heart"></i>`; toast(active?'Sevimlilərdən çıxarıldı':'Sevimlilərə əlavə edildi','success');
+    if(btn?.disabled||favoritePending.has(String(id)))return; favoritePending.add(String(id));if(btn)btn.disabled=true;
+    let error;try{const q=active?sb.from('listing_likes').delete().eq('user_id',currentUser.id).eq('listing_id',id):sb.from('listing_likes').upsert({user_id:currentUser.id,listing_id:id},{onConflict:'user_id,listing_id',ignoreDuplicates:true});({error}=await q)}catch(e){error=e}finally{favoritePending.delete(String(id));if(btn)btn.disabled=false}if(error){toast(error.message,'error');return}
+    const hearts=new Set([...document.querySelectorAll('[data-fav]')].filter(heart=>heart.dataset.fav===String(id)));if(btn)hearts.add(btn);for(const heart of hearts){heart.classList.toggle('active',!active);heart.innerHTML=`<i class="fa-${active?'regular':'solid'} fa-heart"></i>`;} toast(active?'Sevimlilərdən çıxarıldı':'Sevimlilərə əlavə edildi','success');
+    if(active&&page==='favorites'){btn?.closest('.listing-card')?.remove();const grid=$('#favoritesGrid');if(grid&&!grid.querySelector('.listing-card'))grid.innerHTML='<div class="empty-state">'+esc(runtimeText('Sevimli elanınız yoxdur.'))+'</div>'}
   }
   function toggleCompare(id){let ids=compareIds(); if(ids.includes(id))ids=ids.filter(x=>x!==id);else if(ids.length<4)ids.push(id);else{toast('Maksimum 4 avtomobil müqayisə oluna bilər.','info');return} setCompareIds(ids); toast(ids.includes(id)?'Müqayisəyə əlavə edildi':'Müqayisədən çıxarıldı','success');}
   function bindCardActions(root=document){
@@ -2325,7 +2330,7 @@
   }
 
   async function initFavorites(){
-    const user=await db.requireAuth();if(!user)return;const root=$('#favoritesGrid');bindCardActions(root);const {data,error}=await sb.from('favorites').select('listing_id,notify_price_drop,elanlar(*)').eq('user_id',user.id).order('created_at',{ascending:false});if(error){root.innerHTML=`<div class="empty-state">${esc(error.message)}</div>`;return}const listings=(data||[]).map(x=>x.elanlar).filter(Boolean);root.innerHTML=listings.length?listings.map(x=>listingCard(x,new Set(listings.map(z=>z.id)))).join(''):`<div class="empty-state">${esc(runtimeText('Sevimli elanınız yoxdur.'))}</div>`;
+    const user=await db.requireAuth();if(!user)return;const root=$('#favoritesGrid');bindCardActions(root);const {data,error}=await sb.from('listing_likes').select('listing_id').eq('user_id',user.id).order('created_at',{ascending:false});if(error){root.innerHTML=`<div class="empty-state">${esc(error.message)}</div>`;return}const likedIds=(data||[]).map(x=>x.listing_id);const byId=new Map();for(let i=0;i<likedIds.length;i+=100){const result=await sb.from('av_cards').select('*').in('id',likedIds.slice(i,i+100));if(result.error){root.innerHTML=`<div class="empty-state">${esc(result.error.message)}</div>`;return}(result.data||[]).forEach(x=>byId.set(x.id,x))}const listings=likedIds.map(id=>byId.get(id)).filter(Boolean);root.innerHTML=listings.length?listings.map(x=>listingCard(x,new Set(listings.map(z=>z.id)))).join(''):`<div class="empty-state">${esc(runtimeText('Sevimli elanınız yoxdur.'))}</div>`;
   }
 
   async function initCompare(){
@@ -2409,6 +2414,7 @@
     window.__avApplyMessageSearch=applyConversationFilters;
     avBatch(user.id,async peer=>{
       const {error}=await sb.rpc('av_clear_conversation',{p_peer_id:peer});if(error)throw error;
+      try{await window.VG43Chat.set([peer],'pin',false)}catch{}
       threadClearCache.delete(user.id+'|'+peer);
       if($('#chatPane')?.dataset.peer===peer){threadSnapshot=null;$('#chatMessages').replaceChildren()}
       const r=await sb.rpc('av_mark_seen',{peer});
@@ -2593,16 +2599,20 @@
     try{return await conversationsInFlight}finally{conversationsInFlight=null}
   }
   async function renderConversationsNow(uid){
-    const root=$('#conversationList');const [{data,error},{data:clears},{data:hidden}]=await Promise.all([sb.from('av_inbox').select('id,sender_id,receiver_id,listing_id,created_at,is_read,media_type,media_url,body').or(`sender_id.eq.${uid},receiver_id.eq.${uid}`).is('deleted_at',null).order('created_at',{ascending:false}).limit(500),sb.from('conversation_clears').select('peer_id,cleared_at').eq('user_id',uid),sb.from('message_user_deletions').select('message_id').eq('user_id',uid)]);if(error){root.innerHTML=esc(error.message);return}const clearMap=new Map((clears||[]).map(x=>[x.peer_id,new Date(x.cleared_at).getTime()]));const hiddenIds=new Set((hidden||[]).map(row=>row.message_id));const groups=new Map();
-    for(const m of data||[]){
+    const root=$('#conversationList');const [{data,error},{data:clears},{data:hidden},prefs]=await Promise.all([sb.from('av_inbox').select('id,sender_id,receiver_id,listing_id,created_at,is_read,media_type,media_url,body').or(`sender_id.eq.${uid},receiver_id.eq.${uid}`).is('deleted_at',null).order('created_at',{ascending:false}).limit(500),sb.from('conversation_clears').select('peer_id,cleared_at').eq('user_id',uid),sb.from('message_user_deletions').select('message_id').eq('user_id',uid),(window.VG43Chat?.load(uid)||Promise.resolve(new Map()))]);if(error){root.innerHTML=esc(error.message);return}const clearMap=new Map((clears||[]).map(x=>[x.peer_id,new Date(x.cleared_at).getTime()]));const hiddenIds=new Set((hidden||[]).map(row=>row.message_id));const groups=new Map();
+    const addMessage=m=>{
       const peer=m.sender_id===uid?m.receiver_id:m.sender_id;
-      if(hiddenIds.has(m.id)||Date.parse(m.created_at)<=Number(clearMap.get(peer)||0))continue;
+      if(hiddenIds.has(m.id)||Date.parse(m.created_at)<=Number(clearMap.get(peer)||0))return;
       if(!groups.has(peer))groups.set(peer,{peer,listing:m.listing_id,last:m,messages:[],unread:0});
       const group=groups.get(peer);
       group.messages.push(m);
       if(m.receiver_id===uid&&!m.is_read)group.unread++;
-    }
-    const threads=[...groups.values()];
+    };
+    for(const m of data||[])addMessage(m);
+    // A pinned conversation remains visible even if it is older than the normal 500-row inbox window.
+    const pinnedMissing=[...prefs.values()].filter(x=>x.pinned_at&&!groups.has(x.peer_id)).slice(0,3);
+    await Promise.all(pinnedMissing.map(async pref=>{const peer=pref.peer_id;const r=await sb.from('av_inbox').select('id,sender_id,receiver_id,listing_id,created_at,is_read,media_type,media_url,body').or(`and(sender_id.eq.${uid},receiver_id.eq.${peer}),and(sender_id.eq.${peer},receiver_id.eq.${uid})`).is('deleted_at',null).order('created_at',{ascending:false}).limit(100);for(const m of r.data||[])addMessage(m)}));
+    const threads=[...groups.values()].sort((a,b)=>Number(!!prefs.get(b.peer)?.pinned_at)-Number(!!prefs.get(a.peer)?.pinned_at)||(Date.parse(prefs.get(b.peer)?.pinned_at||0)||0)-(Date.parse(prefs.get(a.peer)?.pinned_at||0)||0));
     chatRecentMedia.clear();
     for(const thread of threads){
       chatRecentMedia.set(thread.peer,thread.messages.filter(message=>privateMediaPattern.test(message.media_url||'')).slice(0,2).map(message=>message.media_url));
@@ -2622,7 +2632,7 @@
       const roleMessages=role=>g.messages.filter(message=>chatListings.get(message.listing_id)?.user_id===(role==='buyer'?uid:g.peer));
       const buyers=roleMessages('buyer'),sellers=roleMessages('seller');
       const unread=messages=>messages.filter(message=>message.receiver_id===uid&&!message.is_read).length;
-      return `<button class="conversation-item ${g.unread?'has-unread':''}" type="button" data-peer="${g.peer}" data-listing="${g.listing||''}" data-unread="${g.unread||0}" data-buyer-listing="${esc(buyers[0]?.listing_id||'')}" data-seller-listing="${esc(sellers[0]?.listing_id||'')}" data-buyer-unread="${unread(buyers)}" data-seller-unread="${unread(sellers)}"><span class="avatar-shell ${p.membership_tier||'free'}${avatarVerifiedClass(p.is_verified)}"><img class="conversation-avatar" src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${p.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown"></i>':p.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem"></i>':''}<i hidden class="presence-dot ${online?'online':'offline'}" aria-label="${online?'Onlayn':'Oflayn'}"></i></span><div class="conversation-copy"><strong><span class="conversation-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||staticText('İstifadəçi'))}</span>${p.is_verified?verifiedBadge():''}</strong><span>${esc(preview)}</span></div><div class="conversation-meta"><time class="tiny muted">${timeText(g.last.created_at)}</time>${g.unread?`<b class="conversation-unread-count">${g.unread>99?'99+':g.unread}</b>`:''}</div><span class="conversation-delete" role="button" tabindex="0" data-delete-conversation="${g.peer}" aria-label="${runtimeText('Yazışmanı sil')}" title="${runtimeText('Yazışmanı sil')}"><i class="fa-regular fa-trash-can"></i></span></button>`}).join(''):`<div class="empty-state" style="margin:10px">${esc(staticText('Mesaj yoxdur.'))}</div>`;if(root.innerHTML!==nextConversationMarkup)root.innerHTML=nextConversationMarkup;window.vgPaint?.();applyConversationFilters();root.onclick=async e=>{const del=e.target.closest('[data-delete-conversation]');if(del){e.preventDefault();e.stopPropagation();const peer=del.dataset.deleteConversation;const ok=await avMessageDialog({mode:'confirm',title:runtimeText('Yazışmanı sil'),text:'',confirmText:runtimeText('Sil')});if(!ok)return;const {error}=await sb.rpc('av_clear_conversation',{p_peer_id:peer});if(error)toast(error.message,'error');else{sb.functions.invoke('chat-cleanup',{body:{peer_id:peer}}).then(({data:cleanupData,error:cleanupError})=>{if(cleanupError){console.warn('[AvtoVIP chat cleanup]',cleanupError);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')}else console.info('[AvtoVIP chat cleanup]',cleanupData)}).catch(err=>{console.warn('[AvtoVIP chat cleanup]',err);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')});threadClearCache.delete(uid+'|'+peer);if($('#chatPane')?.dataset.peer===peer)threadSnapshot=null;await sb.rpc('av_mark_seen',{peer});await renderConversations(uid);updateMessageBadge()}return}const b=e.target.closest('[data-peer]');if(b){if(!history.state?.avChat)history.pushState({avChat:true},'',location.pathname+'#chat');openConversation(b.dataset.peer,(window.__avMessageFilter==='buyers'?b.dataset.buyerListing:window.__avMessageFilter==='sellers'?b.dataset.sellerListing:null)||b.dataset.listing)}};
+      return `<button class="conversation-item ${g.unread?'has-unread':''}" type="button" data-peer="${g.peer}" data-pinned="${!!prefs.get(g.peer)?.pinned_at}" data-muted="${prefs.get(g.peer)?.muted===true}" data-listing="${g.listing||''}" data-unread="${g.unread||0}" data-buyer-listing="${esc(buyers[0]?.listing_id||'')}" data-seller-listing="${esc(sellers[0]?.listing_id||'')}" data-buyer-unread="${unread(buyers)}" data-seller-unread="${unread(sellers)}"><span class="avatar-shell ${p.membership_tier||'free'}${avatarVerifiedClass(p.is_verified)}">${prefs.get(g.peer)?.pinned_at?'<i class="fa-solid fa-thumbtack vg43-chat-pin" aria-label="Pinned"></i>':''}<img class="conversation-avatar" src="${esc(p.avatar_url||'assets/img/brand/icon-192.png')}" alt="">${p.membership_tier==='vip'?'<i class="fa-solid fa-crown avatar-crown"></i>':p.membership_tier==='premium'?'<i class="fa-solid fa-gem avatar-gem"></i>':''}<i hidden class="presence-dot ${online?'online':'offline'}" aria-label="${online?'Onlayn':'Oflayn'}"></i></span><div class="conversation-copy"><strong><span class="conversation-name-text">${esc([p.name,p.surname].filter(Boolean).join(' ')||staticText('İstifadəçi'))}</span>${p.is_verified?verifiedBadge():''}</strong><span>${esc(preview)}</span></div><div class="conversation-meta"><time class="tiny muted">${timeText(g.last.created_at)}</time>${prefs.get(g.peer)?.muted?'<i class="fa-solid fa-volume-xmark vg43-chat-muted" aria-label="Muted"></i>':''}${g.unread?`<b class="conversation-unread-count">${g.unread>99?'99+':g.unread}</b>`:''}</div><span class="conversation-delete" role="button" tabindex="0" data-delete-conversation="${g.peer}" aria-label="${runtimeText('Yazışmanı sil')}" title="${runtimeText('Yazışmanı sil')}"><i class="fa-regular fa-trash-can"></i></span></button>`}).join(''):`<div class="empty-state" style="margin:10px">${esc(staticText('Mesaj yoxdur.'))}</div>`;if(root.innerHTML!==nextConversationMarkup)root.innerHTML=nextConversationMarkup;window.vgPaint?.();applyConversationFilters();root.onclick=async e=>{const del=e.target.closest('[data-delete-conversation]');if(del){e.preventDefault();e.stopPropagation();const peer=del.dataset.deleteConversation;const ok=await avMessageDialog({mode:'confirm',title:runtimeText('Yazışmanı sil'),text:'',confirmText:runtimeText('Sil')});if(!ok)return;const {error}=await sb.rpc('av_clear_conversation',{p_peer_id:peer});if(error)toast(error.message,'error');else{sb.functions.invoke('chat-cleanup',{body:{peer_id:peer}}).then(({data:cleanupData,error:cleanupError})=>{if(cleanupError){console.warn('[AvtoVIP chat cleanup]',cleanupError);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')}else console.info('[AvtoVIP chat cleanup]',cleanupData)}).catch(err=>{console.warn('[AvtoVIP chat cleanup]',err);toast('Mesaj fayllarının təmizlənməsi alınmadı.','error')});try{await window.VG43Chat.set([peer],'pin',false)}catch{}threadClearCache.delete(uid+'|'+peer);if($('#chatPane')?.dataset.peer===peer)threadSnapshot=null;await sb.rpc('av_mark_seen',{peer});await renderConversations(uid);updateMessageBadge()}return}const b=e.target.closest('[data-peer]');if(b){if(!history.state?.avChat)history.pushState({avChat:true},'',location.pathname+'#chat');openConversation(b.dataset.peer,(window.__avMessageFilter==='buyers'?b.dataset.buyerListing:window.__avMessageFilter==='sellers'?b.dataset.sellerListing:null)||b.dataset.listing)}};
   }
   const chatProfiles=new Map(),chatListings=new Map(),chatRecentMedia=new Map();
   let chatOpenVersion=0;

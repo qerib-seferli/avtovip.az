@@ -1089,13 +1089,20 @@ function init(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.avBatch=(uid,clear,refresh,ask)=>{
  const root=document.getElementById('conversationList');if(!root)return;
- const bar=el('div','','avBatch'),selected=new Set(),label=el('span'),cancel=btn('×',()=>{selected.clear();paint()}),del=btn(t(9),remove);
- cancel.ariaLabel=t(10);bar.append(cancel,label,del);root.before(bar);
+ const bar=el('div','','avBatch'),selected=new Set(),label=el('span'),cancel=btn('×',()=>{selected.clear();paint()}),del=btn('',remove),pin=btn('',()=>preference('pin')),mute=btn('',()=>preference('mute'));
+ del.innerHTML='<i class="fa-regular fa-trash-can"></i>';del.title=del.ariaLabel=t(9);
+ const actions=el('div','','vg43-chat-actions');actions.append(pin,mute,del);
+ cancel.ariaLabel=t(10);bar.append(cancel,label,actions);root.before(bar);
  let busy=false,timer,x,y,held;
  const item=e=>e.target.closest('.conversation-item[data-peer]:not([data-chat-result])');
  function paint(){
  bar.hidden=!selected.size&&!busy;label.textContent=busy?t(16):t(13)+' '+selected.size;
- del.disabled=cancel.disabled=busy;
+ del.disabled=cancel.disabled=pin.disabled=mute.disabled=busy;
+ const rows=[...root.querySelectorAll('.conversation-item[data-peer]')].filter(b=>selected.has(b.dataset.peer));
+ const allPinned=rows.length>0&&rows.every(b=>b.dataset.pinned==='true'),allMuted=rows.length>0&&rows.every(b=>b.dataset.muted==='true');
+ pin.innerHTML='<i class="fa-solid fa-thumbtack'+(allPinned?' vg43-pin-active':'')+'"></i>';pin.title=pin.ariaLabel=allPinned?'Unpin / Sancağı çıxar':'Pin / Sabitlə';
+ mute.innerHTML='<i class="fa-solid '+(allMuted?'fa-volume-high':'fa-volume-xmark')+'"></i>';mute.title=mute.ariaLabel=allMuted?'Unmute / Səsi aç':'Mute / Səssiz et';
+ pin.dataset.enabled=String(!allPinned);mute.dataset.enabled=String(!allMuted);
  root.querySelectorAll('.conversation-item[data-peer]').forEach(b=>{const on=selected.has(b.dataset.peer);b.classList.toggle('avChosen',on);b.setAttribute('aria-pressed',String(on))})
  }
  function toggle(b){const id=b.dataset.peer;if(!selected.delete(id))selected.add(id);paint()}
@@ -1108,6 +1115,10 @@ window.avBatch=(uid,clear,refresh,ask)=>{
  for(const ev of ['pointerup','pointercancel','pointerleave'])root.addEventListener(ev,()=>clearTimeout(timer));
  root.addEventListener('contextmenu',e=>{if(item(e))e.preventDefault()});
  root.addEventListener('click',e=>{const b=item(e);if(!b||(!busy&&!held&&!selected.size))return;e.preventDefault();e.stopImmediatePropagation();if(!busy&&held!==b)toggle(b);held=null},true);
+ async function preference(kind){
+ if(busy||!selected.size)return;const enabled=(kind==='pin'?pin:mute).dataset.enabled==='true';busy=true;paint();
+ try{await window.VG43Chat.set([...selected],kind,enabled);selected.clear();await refresh()}catch(e){if(window.VGNotice)await window.VGNotice(e.message||t(11),{kind:'error'});else alert(e.message||t(11))}finally{busy=false;paint()}
+ }
  async function remove(){
  if(busy||!selected.size||!await ask())return;busy=true;paint();let failed=false;
  try{for(const id of [...selected]){try{await clear(id);selected.delete(id)}catch{failed=true}}await refresh()}finally{busy=false;paint();if(failed){if(window.VGNotice)await window.VGNotice(t(11),{kind:'error'});else alert(t(11))}}
@@ -1157,4 +1168,24 @@ window.avLinks=(text,refs)=>{
  }
  return wrap.innerHTML
 };
+})();
+
+/* VG43 — profil elan nişanları və şəxsi yazışma seçimləri. */
+;(()=>{
+ function badges(row){return row.is_credit||row.is_barter?'<span class="vg43-profile-listing-badges">'+(row.is_credit?'<i class="fa-solid fa-hand-holding-dollar vg43-credit" title="Kredit" aria-label="Kredit"></i>':'')+(row.is_barter?'<i class="fa-solid fa-right-left vg43-barter" title="Barter" aria-label="Barter"></i>':'')+'</span>':''}
+ window.VG43ListingBadges=badges;
+ const sb=window.avtoDb?.client;if(!sb)return;
+ // Each account has an independent cache; push decision checks the DB for latest mute.
+ const chatCache=new Map();
+ async function chatPrefs(uid){
+  let r;try{r=await sb.from('vg43_chat_preferences').select('peer_id,muted,pinned_at').eq('user_id',uid)}catch{r={error:true}}
+  if(r.error){if(!chatCache.has(uid))chatCache.set(uid,new Map());return chatCache.get(uid)}
+  const map=new Map((r.data||[]).map(x=>[x.peer_id,x]));chatCache.set(uid,map);return map;
+ }
+ async function muted(uid,peer){
+  if(!uid||!peer)return false;
+  try{const r=await sb.from('vg43_chat_preferences').select('muted').eq('user_id',uid).eq('peer_id',peer).maybeSingle();if(!r.error)return r.data?.muted===true}catch{}
+  return chatCache.get(uid)?.get(peer)?.muted===true;
+ }
+ window.VG43Chat={load:chatPrefs,muted,async set(peers,kind,enabled){const r=await sb.rpc('vg43_chat_set',{p_peer_ids:peers,p_kind:kind,p_enabled:enabled});if(r.error)throw r.error}};
 })();

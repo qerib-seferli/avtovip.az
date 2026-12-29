@@ -253,7 +253,7 @@
    if(!id)return;
    soundChannel=sb.channel(`av-sound-${id}-${Date.now()}`)
      .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`receiver_id=eq.${id}`},({new:m})=>{
-       void incoming({tag:'vg-dm-'+String(m.sender_id||m.id),id:'message-'+m.id,uid:id});
+       void (async()=>{if(!await window.VG43Chat?.muted(id,m.sender_id))await incoming({tag:'vg-dm-'+String(m.sender_id||m.id),id:'message-'+m.id,uid:id})})();
      })
      .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:`user_id=eq.${id}`},({new:n})=>{
        if(n.type==='message'||n.actor_id===id||n.is_read)return;

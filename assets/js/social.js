@@ -522,14 +522,14 @@
     root.innerHTML=`<section class="public-profile-head panel ${u.membership_tier||'free'}"><div class="public-profile-map" aria-hidden="true"><div id="publicProfileMapCanvas"></div><span class="public-map-label">${esc([u.state_name,u.city].filter(Boolean).join(' · '))}</span></div>${tier}<div class="public-profile-main">${identityHtml}${nameHtml}</div>${actions}</section>${restricted?"":window.VGPlans?.identityExtras(u,extra)||""}${content}`;
     const bioEl=root.querySelector('.public-bio'),bioMore=root.querySelector('.public-bio-more');
     if(bioEl&&bioMore){requestAnimationFrame(()=>{const clipped=bioEl.scrollHeight>bioEl.clientHeight+2;if(clipped)bioMore.hidden=false});bioMore.onclick=()=>{const expanded=bioEl.classList.toggle('expanded');bioMore.textContent=VG.t(expanded?'Gizlət':'Davamına bax')};const measure=()=>{if(!bioEl.classList.contains('expanded'))bioMore.hidden=bioEl.scrollHeight<=bioEl.clientHeight+2};new MutationObserver(measure).observe(bioEl,{childList:true,characterData:true,subtree:true})}
-    try{
+    void (async()=>{try{
       const node=$('#publicProfileMapCanvas');
       if(!u.country_code)node?.parentElement.remove();
       if(node&&u.country_code){
         const waitLeaflet=async()=>{for(let i=0;i<30&&!window.L;i++)await new Promise(r=>setTimeout(r,50));return window.L};
         const Leaflet=await waitLeaflet();
         if(Leaflet){
-          const resolved=await window.AvtoVIPInternational.profileLocation(u.country_code,u.city,u.state_name,document.documentElement.lang||'az'),pos=resolved.pos;
+          const resolved=await window.AvtoVIPInternational.profileLocation(u.country_code,u.city,u.state_name,document.documentElement.lang||'az'),pos=resolved.pos;if(!node.isConnected)return;
           const map=Leaflet.map(node,{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,zoomSnap:.25,fadeAnimation:false,markerZoomAnimation:false});
           Leaflet.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,updateWhenIdle:true,keepBuffer:1}).addTo(map);
           map.setView([pos[0],pos[1]],pos[2],{animate:false});
@@ -542,7 +542,7 @@
           node.dataset.mapReady='1';
         }
       }
-    }catch(e){console.warn('[public-profile-map]',e?.message||e)}
+    }catch(e){console.warn('[public-profile-map]',e?.message||e)}})();
     root.querySelector('.public-avatar-btn').onclick=()=>avatarViewer(u.avatar_url||'assets/img/brand/icon-192.png');
     $('#followBtn')?.addEventListener('click',toggleFollow);
     $('#blockBtn')?.addEventListener('click',changeBlock);
@@ -554,26 +554,35 @@
       const list=lr.data||[],posts=pr.data||[];
       const publicListings=$('#publicListings');
       publicListings.addEventListener('click',event=>{const card=event.target.closest('.mini-listing.is-sold');if(!card)return;event.preventDefault();window.VGPlans?.showSoldNotice?.()});
-      const renderPublicListings=list=>{publicListings.innerHTML=list.length?list.map(x=>`<${x.status==='sold'?'button type="button"':'a'} class="mini-listing ${x.status==='sold'?'is-sold':''}" ${x.status==='sold'?'':'href="elan.html?id='+encodeURIComponent(x.id)+'"'}><div class="mini-listing-media"><img src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?window.VGPlans?.soldStamp?.()||'':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></${x.status==='sold'?'button':'a'}>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
+      const renderPublicListings=list=>{publicListings.innerHTML=list.length?list.map(x=>`<${x.status==='sold'?'button type="button"':'a'} class="mini-listing ${x.status==='sold'?'is-sold':''}" ${x.status==='sold'?'':'href="elan.html?id='+encodeURIComponent(x.id)+'"'}><div class="mini-listing-media"><img loading="lazy" decoding="async" src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VG43ListingBadges?.(x)||""}${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?window.VGPlans?.soldStamp?.()||'':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></${x.status==='sold'?'button':'a'}>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
       };let filterSeq=0;
       async function renderFiltered(category=''){const seq=++filterSeq;let q=sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']);if(category)q=q.eq('vehicle_category',category);const r=await q.order('created_at',{ascending:false}).limit(60);if(seq!==filterSeq)return;let rows=r.data||[];if(extra.pin){let pr=sb.from('av_cards').select('*').eq('id',extra.pin).eq('user_id',id).eq('status','approved');if(category)pr=pr.eq('vehicle_category',category);const pin=(await pr.maybeSingle()).data;if(seq!==filterSeq)return;if(pin)rows=[pin,...rows.filter(x=>x.id!==pin.id)]}renderPublicListings(rows)}
       renderPublicListings(list);if(extra.pin)await renderFiltered();if(u.membership_tier==='dealer'&&window.VGPlans)VGPlans.filters($('#vgPublicFilters'),renderFiltered);
-      const card=p=>{const url=p.media_urls?.[0]||'assets/img/brand/icon-512.png',isVideo=String(p.media_types?.[0]||'').startsWith('video'),href=`${p.is_reel?'reels.html':'lent.html'}#post=${encodeURIComponent(p.id)}&from=profile`,views=Number(p.view_count??p.views_count??p.views??0);return `<a class="public-social-card" href="${href}">${isVideo?`<video src="${esc(url)}" muted playsinline preload="metadata"></video>`:`<img src="${esc(url)}" alt="">`}<span class="public-social-view"><i class="fa-regular fa-eye"></i><b>${views}</b></span><span class="public-social-kind"><i class="fa-solid ${p.is_reel?'fa-clapperboard':'fa-layer-group'}"></i></span></a>`};
+      const card=p=>{const url=p.media_urls?.[0]||'assets/img/brand/icon-512.png',isVideo=String(p.media_types?.[0]||'').startsWith('video'),href=`${p.is_reel?'reels.html':'lent.html'}#post=${encodeURIComponent(p.id)}&from=profile`,views=Number(p.view_count??p.views_count??p.views??0);return `<a class="public-social-card" data-cover-id="${esc(p.id)}" href="${href}">${isVideo?`<video data-src="${esc(url)}" muted playsinline preload="none"></video>`:`<img src="${esc(url)}" loading="lazy" decoding="async" alt="">`}<span class="public-social-view"><i class="fa-regular fa-eye"></i><b>${views}</b></span><span class="public-social-kind"><i class="fa-solid ${p.is_reel?'fa-clapperboard':'fa-layer-group'}"></i></span></a>`};
       $('#publicFeed').innerHTML=posts.filter(p=>!p.is_reel).map(card).join('')||`<div class="empty-state">${publicCopy[3]}</div>`;
       $('#publicReels').innerHTML=posts.filter(p=>p.is_reel).map(card).join('')||`<div class="empty-state">${publicCopy[4]}</div>`;
       // Safari does not reliably paint the first frame of a paused video without a seek.
       // Load only the visible tab's thumbnails to avoid excessive mobile network/CPU work.
+      const showPublicVideoFrame=v=>{
+        if(!v.isConnected||v.closest('[data-public-pane]')?.hidden||v.dataset.avFrameReady)return;
+        observer?.unobserve(v);v.dataset.avFrameReady='1';
+        const src=v.dataset.src,id=v.closest('[data-cover-id]')?.dataset.coverId,poster=window.VGReelPosters?.get(id,src);
+        if(poster){v.poster=poster;return}
+        v.preload='metadata';v.setAttribute('webkit-playsinline','');
+        v.addEventListener('loadedmetadata',()=>{try{if(v.seekable.length)v.currentTime=Math.min(.12,Math.max(.01,(v.duration||1)-.02))}catch{}},{once:true});
+        v.src=src;v.load();
+      };
+      const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)showPublicVideoFrame(entry.target)},{rootMargin:'150px'}):null;
       const preparePublicVideoFrames=()=>{
-        root.querySelectorAll('.public-social-card video').forEach(v=>{
-          if(v.closest('[data-public-pane]')?.hidden)return;
-          if(v.dataset.avFrameReady)return;
-          v.dataset.avFrameReady='1';
-          v.preload='metadata';v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
-          const seek=()=>{try{if(v.seekable.length&&v.currentTime<.05)v.currentTime=Math.min(.12,Math.max(.01,(v.duration||1)-.02))}catch{}};
-          v.addEventListener('loadedmetadata',seek,{once:true});
-          if(v.readyState>=1)seek();
-          v.load();
-        });
+        const visible=[...root.querySelectorAll('.public-social-card video')].filter(v=>!v.closest('[data-public-pane]')?.hidden&&!v.dataset.avFrameReady&&!v.dataset.avFramePending);
+        if(!visible.length)return;
+        visible.forEach(v=>v.dataset.avFramePending='1');
+        const rows=visible.map(v=>({id:v.closest('[data-cover-id]').dataset.coverId,media_urls:[v.dataset.src]}));
+        const job=window.VGReelPosters?.hydrate(rows);
+        Promise.race([Promise.resolve(job).catch(()=>{}),new Promise(r=>setTimeout(r,500))]).finally(()=>visible.forEach(v=>{
+          delete v.dataset.avFramePending;
+          if(v.isConnected&&!v.closest('[data-public-pane]')?.hidden){if(observer)observer.observe(v);else showPublicVideoFrame(v)}
+        }));
       };
       preparePublicVideoFrames();
       const tabs=[...root.querySelectorAll('[data-public-tab]')];
