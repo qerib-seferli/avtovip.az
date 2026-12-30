@@ -1,4 +1,5 @@
-const CACHE = 'avtovip-shell-vg43r2-1';
+const CACHE = 'avtovip-shell-vg44-1';
+const PUBLIC_MEDIA_CACHE='avtovip-public-images-vg44';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
   "./assets/i18n/core.js?av=vg39",
@@ -30,7 +31,7 @@ const STATIC = [
   "./assets/css/places/places.css?av=vg37",
   "./assets/css/profile-final.css?av=vg31",
   "./assets/css/profile-final.css?av=vg35",
-  "./assets/css/ui-pro.css?av=vg43r2",
+  "./assets/css/ui-pro.css?av=vg44",
   "./assets/css/vehicle-categories.css?av=vg40",
   "./assets/data/places/categories.js?av=a4cbb381928a",
   "./assets/data/places/regional-pois.js?av=vg32",
@@ -39,10 +40,11 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg43r2",
+  "./assets/js/app.js?av=vg44",
+  "./assets/js/vg44-badge.js?av=vg44",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
-  "./assets/js/feed-v20.js?av=vg37",
-  "./assets/js/reel-posters.js?av=vg33",
+  "./assets/js/feed-v20.js?av=vg44",
+  "./assets/js/reel-posters.js?av=vg44",
   "./assets/css/reels-ios.css?av=vg34",
   "./assets/js/international.js?av=vg31",
   "./assets/js/patch11.js?av=vg28",
@@ -50,10 +52,10 @@ const STATIC = [
   "./assets/js/places/place-i18n.js?av=vg38",
   "./assets/js/places/places.js?av=vg37",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
-  "./assets/js/profile-final.js?av=vg43r2",
+  "./assets/js/profile-final.js?av=vg44",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg43r2",
-  "./assets/js/supabase.js?av=vg43r2",
+  "./assets/js/social.js?av=vg44",
+  "./assets/js/supabase.js?av=vg44",
   "./assets/js/push.js?av=vg43r2",
   "./assets/js/ui-pro.js?av=vg43r2",
   "./assets/js/vehicle-categories.js?av=vg40",
@@ -116,7 +118,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
-      if (name !== CACHE && name !== CATALOG_CACHE && name.startsWith('avtovip-')) await caches.delete(name);
+      if (name !== CACHE && name !== CATALOG_CACHE && name !== PUBLIC_MEDIA_CACHE && name.startsWith('avtovip-')) await caches.delete(name);
     }
     await self.clients.claim();
   })());
@@ -138,6 +140,11 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || request.headers.has('Authorization') || request.headers.has('Range') || request.destination==='video' || request.destination==='audio') return;
   const url = new URL(request.url);
   if (url.origin!==self.location.origin){
+    // Only anonymous, immutable-ID public images from the existing media hosts.
+    // Never persist authenticated/private media, video, signed URLs or opaque responses.
+    const publicMedia=(url.origin==='https://avtovip-media-api.seferovqerib09.workers.dev'&&/^\/v1\/media\/[0-9a-f-]{36}$/i.test(url.pathname))||(url.origin==='https://pihmvkhbeydfzfzjhjeb.supabase.co'&&url.pathname.startsWith('/storage/v1/object/public/'));
+    if(publicMedia&&!url.search&&request.destination==='image'){event.respondWith(publicImage(request,event));return}
+
     const fonts=url.origin==='https://cdnjs.cloudflare.com'&&url.pathname.startsWith('/ajax/libs/font-awesome/6.7.2/');
     const sdk=url.href==='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     if((fonts||sdk)&&request.credentials!=='include')event.respondWith(asset(request,sdk));
@@ -175,6 +182,26 @@ self.addEventListener('fetch', event => {
     event.respondWith(networkFirst(request,request));
   }
 });
+
+// A hard size/count limit bounds disk use; only explicitly public responses are stored.
+const MEDIA_MAX_BYTES=1024*1024,MEDIA_MAX_ITEMS=100;
+let mediaWrites=Promise.resolve(),mediaPending=0;
+async function publicImage(request,event){
+  const key=new Request(request.url,{mode:'cors',credentials:'omit'});let cache;
+  try{cache=await caches.open(PUBLIC_MEDIA_CACHE);const hit=await cache.match(key);if(hit){const expiry=Number(hit.headers.get('x-vg44-expiry'));if(expiry>Date.now())return hit;await cache.delete(key)}}catch{}
+  let response;
+  try{response=await fetch(key)}catch{return fetch(request)}
+  if(!response.ok||response.redirected)return fetch(request);
+  if(!cache)return response;
+  const cc=response.headers.get('cache-control')||'',age=Number(cc.match(/(?:^|,)\s*max-age=(\d+)/i)?.[1]||0),type=response.headers.get('content-type')||'';
+  if(!/^image\//i.test(type)||!/(?:^|,)\s*public(?:,|$)/i.test(cc)||/\b(?:private|no-store|no-cache)\b/i.test(cc)||!age||response.headers.get('vary')?.includes('*'))return response;
+  const size=Number(response.headers.get('content-length')||0);
+  if(size>MEDIA_MAX_BYTES||mediaPending>=4)return response;
+  const clone=response.clone();mediaPending++;
+  mediaWrites=mediaWrites.catch(()=>{}).then(async()=>{const reader=clone.body?.getReader();if(!reader)return;let total=0;const chunks=[];for(;;){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>MEDIA_MAX_BYTES){void reader.cancel();return}chunks.push(value)}const blob=new Blob(chunks,{type});const headers=new Headers({'content-type':type,'x-vg44-expiry':String(Date.now()+Math.min(age,3600)*1000)});await cache.put(key,new Response(blob,{headers}));const keys=await cache.keys();for(const old of keys.slice(0,Math.max(0,keys.length-MEDIA_MAX_ITEMS)))await cache.delete(old)}).catch(()=>{}).finally(()=>mediaPending--);
+  try{event.waitUntil(mediaWrites)}catch{}
+  return response;
+}
 
 async function asset(request,refresh=false){
  const cache=await caches.open(CACHE),hit=await cache.match(request);

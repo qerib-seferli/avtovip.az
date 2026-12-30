@@ -93,7 +93,7 @@ async function load(){
     }
    }
    if (next.length) {
-    if(reels&&iosReelPlayback)window.VGReelPosters?.hydrate(next);
+    if(reels)window.VGReelPosters?.hydrate(next);
     await loadPostDetails(next);
     const offset = posts.length;
     next.forEach(row => seen.add(row.id));
@@ -271,7 +271,7 @@ function setupPostViews(root,cards){
  cards.forEach(card=>root._avPostViewObserver.observe(card));
 }
 function reelMarkup(batch,offset){
- return batch.map((p,index)=>{const i=offset+index;const m=mediaFor(p).find(x=>x.video),poster=m&&window.VGReelPosters?.get(p.id,m.url);return `<button class="av-reel-tile${iosReelPlayback&&m?' av-ios-grid-tile'+(poster?' av-ios-poster-ready':''):''}" type="button" data-reel-index="${i}" aria-label="Videonu aç">${m?(iosReelPlayback?`<img class="av-ios-grid-frame" alt="" decoding="async" ${poster?'src="'+esc(poster)+'"':'hidden'}>`:`<video src="${esc(m.url)}" muted playsinline webkit-playsinline loop preload="${i<6?'metadata':'none'}" disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video>`):'<span class="av-reel-empty"><i class="fa-solid fa-video-slash"></i></span>'}<span class="av-reel-view-count"><i class="fa-regular fa-eye"></i><b data-view-count="${p.id}">${compactViews(viewsCount.get(p.id)||0)}</b></span></button>`}).join('');
+ return batch.map((p,index)=>{const i=offset+index;const m=mediaFor(p).find(x=>x.video);return `<button class="av-reel-tile" type="button" data-reel-index="${i}" aria-label="Videonu aç">${m?(window.VGReelPosters?.markup(p.id,m.url)||'<span class="vg44-cover-fallback"><i class="fa-solid fa-video"></i></span>')+(iosReelPlayback?'':`<video class="vg44-grid-preview" data-vg-preview-src="${esc(m.url)}" muted playsinline webkit-playsinline loop preload="none" disableRemotePlayback controlsList="noremoteplayback nodownload noplaybackrate" x-webkit-airplay="deny"></video>`):'<span class="av-reel-empty"><i class="fa-solid fa-video-slash"></i></span>'}<span class="av-reel-view-count"><i class="fa-regular fa-eye"></i><b data-view-count="${p.id}">${compactViews(viewsCount.get(p.id)||0)}</b></span></button>`}).join('');
 }
 function fitFeedMedia(media,slide){if(!media||!slide)return;const el=slide.querySelector('.av-media-main,.av-feed-video');if(!el)return;const apply=()=>{const w=Number(el.naturalWidth||el.videoWidth||0),h=Number(el.naturalHeight||el.videoHeight||0),box=Math.max(280,media.clientWidth||innerWidth);if(!w||!h)return;const ideal=box*(h/w),mobile=matchMedia('(max-width:800px)').matches,desktop=desktopFeedComments(),min=desktop?180:mobile?240:300,max=desktop?Math.min(innerHeight*.66,640):mobile?Math.min(innerHeight*.64,680):Math.min(innerHeight*.72,720),target=Math.max(min,Math.min(max,ideal));slide.classList.toggle('vg-feed-soft-fill',desktop&&Math.min(target/ideal,ideal/target)<.74);media.style.setProperty('--av-feed-media-h',`${Math.round(target)}px`)};if(el.tagName==='IMG'){el.complete?apply():el.addEventListener('load',apply,{once:true})}else{el.readyState>=1?apply():el.addEventListener('loadedmetadata',apply,{once:true})}}
 function syncVideoBackdrop(video){const bg=video?.closest('.av-feed-slide')?.querySelector('.av-video-backdrop');if(!bg)return;const sync=()=>{try{if(Math.abs((bg.currentTime||0)-(video.currentTime||0))>.3)bg.currentTime=video.currentTime||0}catch{}};video.addEventListener('play',()=>{sync();bg.play().catch(()=>{})});video.addEventListener('pause',()=>{sync();bg.pause()});video.addEventListener('seeking',sync);video.addEventListener('timeupdate',()=>{if(Math.abs((bg.currentTime||0)-(video.currentTime||0))>.6)sync()});bg.muted=true;bg.loop=true}
@@ -356,15 +356,16 @@ function setupIOSGridPlayback(root,cards){
  root._avIOSGrid(cards);
 }
 function setupGridPlayback(root,cards){
- if(iosReelPlayback){setupIOSGridPlayback(root,cards);return}
+ window.VGReelPosters?.bindGrid(root);if(iosReelPlayback)return;
  const incoming=cards.flatMap(card=>$$('video',card));
  if(!incoming.length)return;
  if(root._avVideoRegistry){root._avVideoRegistry(incoming);return}
  const videos=[];
  // Desktop-only hover preview. Preserve existing mobile/PWA intersection playback.
  const desktop=window.matchMedia('(min-width:901px) and (hover:hover) and (pointer:fine)');
- const pause=v=>{if(!v.paused)v.pause()};
+ const pause=v=>{if(!v.paused)v.pause();v.classList.remove('vg44-preview-playing')};
  const pauseAllTiles=()=>videos.forEach(pause);
+ const start=v=>{if(!v.src){v.src=v.dataset.vgPreviewSrc;v.preload='metadata'}v.muted=true;v.play().catch(()=>{})};
  const visible=new Map();
  function playNearest(){
    if(desktop.matches)return;
@@ -378,7 +379,7 @@ function setupGridPlayback(root,cards){
    const chosen=[...groups.values()].sort((a,b)=>b.ratio-a.ratio||a.top-b.top)[0]?.list.slice(0,iosReelPlayback?1:3)||[];
    for(const v of visible.keys()){
     if(!chosen.includes(v))pause(v);
-    else if(v.paused){v.muted=true;v.play().catch(()=>{})}
+    else if(v.paused)start(v);
    }
  }
  const io=new IntersectionObserver(entries=>{
@@ -391,11 +392,9 @@ function setupGridPlayback(root,cards){
  document.addEventListener('av-grid-resume',playNearest);
  document.addEventListener('visibilitychange',playNearest);
 
- // Fetch only metadata for visible tiles so a first frame appears without downloading every video.
- const thumbObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const v=entry.target;if(v.preload==='none'){v.preload='metadata';v.addEventListener('loadeddata',()=>{try{if(v.paused&&v.readyState>=2)v.currentTime=Math.min(.08,Number.isFinite(v.duration)?Math.max(0,v.duration-.01):.08)}catch{}},{once:true})}thumbObserver.unobserve(v)}},{rootMargin:'180px 0px',threshold:0});
  root._avVideoRegistry=elements=>{
   videos.push(...elements);
-  elements.forEach(v=>{hardenVideo(v);thumbObserver.observe(v);io.observe(v);v.addEventListener('mouseenter',()=>{if(!desktop.matches||document.hidden)return;pauseAllTiles();v.muted=true;v.play().catch(()=>{})});v.addEventListener('mouseleave',()=>{if(desktop.matches)pause(v)})});
+  elements.forEach(v=>{hardenVideo(v);io.observe(v);v.addEventListener('playing',()=>v.classList.add('vg44-preview-playing'));v.addEventListener('pause',()=>v.classList.remove('vg44-preview-playing'));v.addEventListener('error',()=>v.classList.remove('vg44-preview-playing'));v.closest('.av-reel-tile').addEventListener('mouseenter',()=>{if(!desktop.matches||document.hidden)return;pauseAllTiles();start(v)});v.closest('.av-reel-tile').addEventListener('mouseleave',()=>{if(desktop.matches)pause(v)})});
  };
  root._avVideoRegistry(incoming);
  const stopIfDesktop=()=>{if(desktop.matches)pauseAllTiles()};

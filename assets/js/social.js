@@ -109,7 +109,7 @@
       }
     }
     const rows=groupBell(notes,messages),badge=$('#notificationBadge');
-    if(version===bellVersion){if(badge){badge.textContent=rows.length>99?'99+':String(rows.length);badge.hidden=!rows.length}void window.VGPush?.setCount(rows.length,me.id)}
+    if(version===bellVersion){window.VG44Badge?.write(me.id,'bell',rows.length);if(badge){badge.textContent=rows.length>99?'99+':String(rows.length);badge.hidden=!rows.length}void window.VGPush?.setCount(rows.length,me.id)}
     return rows;
   }
   async function markBell(ids){
@@ -324,7 +324,7 @@
     const imgData=encodeURIComponent(JSON.stringify(images.slice(0,15)));
     const vehicle = window.AvtoVIPInternational;
     const meta=vehicle?.SPEC_FIELDS[x.vehicle_category]?vehicle.specialistCardMeta(x,lang()):[x.year,x.mileage?`${Number(x.mileage).toLocaleString()} km`:'',x.engine_volume?`${x.engine_volume} L`:'',x.fuel_type||x.fuel||'',x.transmission||''].filter(Boolean);
-    const score=Math.max(0,Math.min(100,Number(p.trust_score??50)));const stars=Math.max(0,Math.min(5,Math.round(score/10)/2));
+    const score=Math.max(0,Math.min(100,Number(p.trust_score??25)));const stars=Math.max(0,Math.min(5,Math.round(score/10)/2));
     const tier=String(p.membership_tier||'free').toLowerCase();
     const tierIcon=tier==='vip'?'<i class="fa-solid fa-crown explore-tier-mark vip" aria-label="VIP"></i>':tier==='premium'?'<i class="fa-solid fa-gem explore-tier-mark premium" aria-label="Premium"></i>':'';
     const trustStars=Array.from({length:5},(_,i)=>`<i class="fa-solid ${stars-i===.5?'fa-star-half-stroke':'fa-star'} ${i<stars?'earned':''}"></i>`).join('');
@@ -488,7 +488,7 @@
     const flag=u.country_code&&u.country_code.toUpperCase()!=='AM'?String.fromCodePoint(...u.country_code.toUpperCase().split('').map(c=>127397+c.charCodeAt())):'';
     const extra=restricted?{}:await window.VGPlans?.extras(id)||{};
     const tier=u.membership_tier==='dealer'?'<span class="member-badge dealer">'+esc(VG.t('Diler')).toUpperCase()+'</span>':u.membership_tier==='premium'?'<span class="member-badge premium">PREMIUM</span>':u.membership_tier==='vip'?'<span class="member-badge vip">VIP</span>':'';
-    const score=Math.max(0,Math.min(100,Math.round(Number(u.trust_score??50)))),stars=Math.max(0,Math.min(5,Math.round(score/10)/2));
+    const score=Math.max(0,Math.min(100,Math.round(Number(u.trust_score??25)))),stars=Math.max(0,Math.min(5,Math.round(score/10)/2));
     const trustTone=score>=80?'#37d38a':score>=60?'#e2b83c':score>=40?'#ff9f43':'#ef4d56';
     const trust=`<div class="public-trust"><span class="public-trust-circle" style="--score:${score};--trust:${trustTone}"><b>${score}%</b></span><span class="public-trust-copy"><strong>${VG.t('Etibar göstəricisi')}</strong><span>${score}/100</span><span class="public-trust-stars">${Array.from({length:5},(_,i)=>`<i class="fa-solid ${stars-i===.5?'fa-star-half-stroke':'fa-star'} ${i<stars?'earned':''}"></i>`).join('')}</span></span>${['vip','premium'].includes(u.membership_tier)?window.VGPlans?.icon(u.membership_tier,'vg-head-icon')||'':''}</div>`;
     const phone=String(u.phone||''),wa=String(u.whatsapp_phone||'').replace(/\D/g,'');
@@ -547,44 +547,22 @@
     $('#followBtn')?.addEventListener('click',toggleFollow);
     $('#blockBtn')?.addEventListener('click',changeBlock);
     if(!restricted){
-      const [lr,pr]=await Promise.all([
-        sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']).order('created_at',{ascending:false}).limit(60),
-        sb.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(60)
-      ]);
-      const list=lr.data||[],posts=pr.data||[];
+      const listingJob=Promise.resolve(sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']).order('created_at',{ascending:false}).limit(60));
+      const postJob=Promise.resolve(sb.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}).limit(60));
       const publicListings=$('#publicListings');
       publicListings.addEventListener('click',event=>{const card=event.target.closest('.mini-listing.is-sold');if(!card)return;event.preventDefault();window.VGPlans?.showSoldNotice?.()});
       const renderPublicListings=list=>{publicListings.innerHTML=list.length?list.map(x=>`<${x.status==='sold'?'button type="button"':'a'} class="mini-listing ${x.status==='sold'?'is-sold':''}" ${x.status==='sold'?'':'href="elan.html?id='+encodeURIComponent(x.id)+'"'}><div class="mini-listing-media"><img loading="lazy" decoding="async" src="${esc(x.image_urls?.[0]||'assets/img/brand/icon-512.png')}" alt="">${window.VG43ListingBadges?.(x)||""}${window.VGPlans?.listingTag(x,x.id===extra.pin)||''}${String(x.status)==='sold'?window.VGPlans?.soldStamp?.()||'':''}</div><div class="mini-listing-copy"><strong>${esc(x.brand)} ${esc(x.model)}</strong><span>${money(x.price,x.currency)}</span><time><i class="fa-regular fa-calendar"></i>${fmtDate(x.published_at||x.created_at)}</time></div></${x.status==='sold'?'button':'a'}>`).join(''):`<div class="empty-state">${publicCopy[2]}</div>`;
       };let filterSeq=0;
       async function renderFiltered(category=''){const seq=++filterSeq;let q=sb.from('av_cards').select('*').eq('user_id',id).in('status',['approved','sold']);if(category)q=q.eq('vehicle_category',category);const r=await q.order('created_at',{ascending:false}).limit(60);if(seq!==filterSeq)return;let rows=r.data||[];if(extra.pin){let pr=sb.from('av_cards').select('*').eq('id',extra.pin).eq('user_id',id).eq('status','approved');if(category)pr=pr.eq('vehicle_category',category);const pin=(await pr.maybeSingle()).data;if(seq!==filterSeq)return;if(pin)rows=[pin,...rows.filter(x=>x.id!==pin.id)]}renderPublicListings(rows)}
-      renderPublicListings(list);if(extra.pin)await renderFiltered();if(u.membership_tier==='dealer'&&window.VGPlans)VGPlans.filters($('#vgPublicFilters'),renderFiltered);
-      const card=p=>{const url=p.media_urls?.[0]||'assets/img/brand/icon-512.png',isVideo=String(p.media_types?.[0]||'').startsWith('video'),href=`${p.is_reel?'reels.html':'lent.html'}#post=${encodeURIComponent(p.id)}&from=profile`,views=Number(p.view_count??p.views_count??p.views??0);return `<a class="public-social-card" data-cover-id="${esc(p.id)}" href="${href}">${isVideo?`<video data-src="${esc(url)}" muted playsinline preload="none"></video>`:`<img src="${esc(url)}" loading="lazy" decoding="async" alt="">`}<span class="public-social-view"><i class="fa-regular fa-eye"></i><b>${views}</b></span><span class="public-social-kind"><i class="fa-solid ${p.is_reel?'fa-clapperboard':'fa-layer-group'}"></i></span></a>`};
-      $('#publicFeed').innerHTML=posts.filter(p=>!p.is_reel).map(card).join('')||`<div class="empty-state">${publicCopy[3]}</div>`;
-      $('#publicReels').innerHTML=posts.filter(p=>p.is_reel).map(card).join('')||`<div class="empty-state">${publicCopy[4]}</div>`;
-      // Safari does not reliably paint the first frame of a paused video without a seek.
-      // Load only the visible tab's thumbnails to avoid excessive mobile network/CPU work.
-      const showPublicVideoFrame=v=>{
-        if(!v.isConnected||v.closest('[data-public-pane]')?.hidden||v.dataset.avFrameReady)return;
-        observer?.unobserve(v);v.dataset.avFrameReady='1';
-        const src=v.dataset.src,id=v.closest('[data-cover-id]')?.dataset.coverId,poster=window.VGReelPosters?.get(id,src);
-        if(poster){v.poster=poster;return}
-        v.preload='metadata';v.setAttribute('webkit-playsinline','');
-        v.addEventListener('loadedmetadata',()=>{try{if(v.seekable.length)v.currentTime=Math.min(.12,Math.max(.01,(v.duration||1)-.02))}catch{}},{once:true});
-        v.src=src;v.load();
-      };
-      const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting)showPublicVideoFrame(entry.target)},{rootMargin:'150px'}):null;
-      const preparePublicVideoFrames=()=>{
-        const visible=[...root.querySelectorAll('.public-social-card video')].filter(v=>!v.closest('[data-public-pane]')?.hidden&&!v.dataset.avFrameReady&&!v.dataset.avFramePending);
-        if(!visible.length)return;
-        visible.forEach(v=>v.dataset.avFramePending='1');
-        const rows=visible.map(v=>({id:v.closest('[data-cover-id]').dataset.coverId,media_urls:[v.dataset.src]}));
-        const job=window.VGReelPosters?.hydrate(rows);
-        Promise.race([Promise.resolve(job).catch(()=>{}),new Promise(r=>setTimeout(r,500))]).finally(()=>visible.forEach(v=>{
-          delete v.dataset.avFramePending;
-          if(v.isConnected&&!v.closest('[data-public-pane]')?.hidden){if(observer)observer.observe(v);else showPublicVideoFrame(v)}
-        }));
-      };
-      preparePublicVideoFrames();
+      listingJob.then(lr=>{if(filterSeq!==0)return;if(lr.error){console.warn('[public listings]',lr.error.message);return}let list=lr.data||[];if(extra.pin){const pin=list.find(x=>x.id===extra.pin);if(pin)list=[pin,...list.filter(x=>x.id!==pin.id)];else{renderPublicListings(list);renderFiltered().catch(console.warn);return}}renderPublicListings(list)}).catch(console.warn);
+      if(u.membership_tier==='dealer'&&window.VGPlans)VGPlans.filters($('#vgPublicFilters'),renderFiltered);
+      const card=p=>{const url=p.media_urls?.[0]||'assets/img/brand/icon-512.png',isVideo=String(p.media_types?.[0]||'').startsWith('video'),href=`${p.is_reel?'reels.html':'lent.html'}#post=${encodeURIComponent(p.id)}&from=profile`,views=Number(p.view_count??p.views_count??p.views??0);return `<a class="public-social-card" data-cover-id="${esc(p.id)}" href="${href}">${isVideo?(window.VGReelPosters?.markup(p.id,url)||'<span class="vg44-cover-fallback"><i class="fa-solid fa-video"></i></span>'):`<img src="${esc(url)}" loading="lazy" decoding="async" alt="">`}<span class="public-social-view"><i class="fa-regular fa-eye"></i><b>${views}</b></span><span class="public-social-kind"><i class="fa-solid ${p.is_reel?'fa-clapperboard':'fa-layer-group'}"></i></span></a>`};
+      const preparePublicVideoFrames=()=>window.VGReelPosters?.bindGrid(root);
+      postJob.then(pr=>{if(pr.error){console.warn('[public posts]',pr.error.message);return}const posts=pr.data||[];
+        $('#publicFeed').innerHTML=posts.filter(p=>!p.is_reel).map(card).join('')||`<div class="empty-state">${publicCopy[3]}</div>`;
+        $('#publicReels').innerHTML=posts.filter(p=>p.is_reel).map(card).join('')||`<div class="empty-state">${publicCopy[4]}</div>`;
+        preparePublicVideoFrames();
+      }).catch(console.warn);
       const tabs=[...root.querySelectorAll('[data-public-tab]')];
       const selectTab=button=>{
         tabs.forEach(tab=>{

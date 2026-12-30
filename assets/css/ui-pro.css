@@ -4172,3 +4172,16 @@ html[data-theme="light"] #notificationBtn #notificationBadge{border-color:#fff!i
 html[data-theme=light] .vg43-chat-muted{color:#8b6005}
 #conversationList .conversation-item[data-muted=true] .conversation-meta time{padding-inline-end:17px}
 .vg43-pin-active{color:#17b879}
+
+/* VG44: stable media covers and compact chat multi-select. */
+.avBatch .vg44-selected-count{margin-inline-end:auto;font-weight:700;font-variant-numeric:tabular-nums;padding-inline:4px}
+.avBatch[aria-busy="true"] .vg43-chat-actions{opacity:.65}
+.vg44-cover{position:absolute;inset:0;display:block;overflow:hidden;background:var(--panel,#151820)}
+.vg44-cover-image{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;pointer-events:none}
+.vg44-cover-image[hidden],.vg44-cover-fallback[hidden]{display:none!important}
+.vg44-cover-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted,#9ca3af);font-size:22px}
+.av-reel-tile .vg44-grid-preview{position:absolute!important;inset:0;opacity:0;pointer-events:none;width:100%;height:100%;object-fit:cover}
+.av-reel-tile .vg44-grid-preview.vg44-preview-playing{opacity:1}
+.pf-thumb:has(.vg44-cover),.public-social-card:has(.vg44-cover),.av-reel-tile:has(.vg44-cover){position:relative}
+.vg44-cover video.av-ios-thumb-active{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;pointer-events:none;opacity:.01!important}
+.av-reel-tile .av-reel-view-count{z-index:3}
