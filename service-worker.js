@@ -1,4 +1,4 @@
-const CACHE = 'avtovip-shell-vg44-1';
+const CACHE = 'avtovip-shell-vg45-1';
 const PUBLIC_MEDIA_CACHE='avtovip-public-images-vg44';
 const CATALOG_CACHE='avtovip-catalog-art-vg38';
 const STATIC = [
@@ -26,12 +26,12 @@ const STATIC = [
   "./admin/js/languages.js?av=vg39",
   "./assets/css/app.css?av=3b6ed49f2a29",
   "./assets/css/chat-emoji.css?av=214056f56358",
-  "./assets/css/detail-final-v124.css?av=vg38",
+  "./assets/css/detail-final-v124.css?av=vg45",
   "./assets/css/patch11.css?av=03817c3c1c54",
   "./assets/css/places/places.css?av=vg37",
   "./assets/css/profile-final.css?av=vg31",
   "./assets/css/profile-final.css?av=vg35",
-  "./assets/css/ui-pro.css?av=vg44",
+  "./assets/css/ui-pro.css?av=vg45",
   "./assets/css/vehicle-categories.css?av=vg40",
   "./assets/data/places/categories.js?av=a4cbb381928a",
   "./assets/data/places/regional-pois.js?av=vg32",
@@ -40,11 +40,11 @@ const STATIC = [
   "./assets/img/brand/icon-512.png",
   "./assets/img/brand/logo.png",
   "./assets/img/loading/world.webp",
-  "./assets/js/app.js?av=vg44",
+  "./assets/js/app.js?av=vg45",
   "./assets/js/vg44-badge.js?av=vg44",
   "./assets/js/chat-emoji.js?av=df47cd086fc4",
   "./assets/js/feed-v20.js?av=vg44",
-  "./assets/js/reel-posters.js?av=vg44",
+  "./assets/js/reel-posters.js?av=vg45",
   "./assets/css/reels-ios.css?av=vg34",
   "./assets/js/international.js?av=vg31",
   "./assets/js/patch11.js?av=vg28",
@@ -52,15 +52,15 @@ const STATIC = [
   "./assets/js/places/place-i18n.js?av=vg38",
   "./assets/js/places/places.js?av=vg37",
   "./assets/js/places/profile-places.js?av=e1e0c81d7191",
-  "./assets/js/profile-final.js?av=vg44",
+  "./assets/js/profile-final.js?av=vg45",
   "./assets/js/settings-policies.js?av=vg29",
-  "./assets/js/social.js?av=vg44",
+  "./assets/js/social.js?av=vg45",
   "./assets/js/supabase.js?av=vg44",
-  "./assets/js/push.js?av=vg43r2",
-  "./assets/js/ui-pro.js?av=vg43r2",
+  "./assets/js/push.js?av=vg45",
+  "./assets/js/ui-pro.js?av=vg45",
   "./assets/js/vehicle-categories.js?av=vg40",
   "./assets/js/velozago.js?av=9f802a9b6abd",
-  "./assets/js/plans.js?av=vg39",
+  "./assets/js/plans.js?av=vg45",
   "./assets/img/identity/vip-frame.webp",
   "./assets/img/identity/premium-frame.webp",
   "./assets/img/identity/vip-frame.gif",
@@ -127,7 +127,7 @@ self.addEventListener('activate', event => {
 async function networkFirst(request, cacheKey) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request, {cache:'no-cache'});
+    const response = await fetch(request, {cache:request.mode==='navigate'&&new URL(request.url).pathname.endsWith('/ayarlar.html')?'reload':'no-cache'});
     if (response.ok && !response.redirected) void cache.put(cacheKey,response.clone()).catch(() => {});
     return response;
   } catch {

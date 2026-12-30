@@ -12,6 +12,7 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platfor
 const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const getDevice=()=>{let id=localStorage.getItem(deviceKey);if(!id){id=crypto.randomUUID();localStorage.setItem(deviceKey,id)}return id};
 const call=async(name,args={})=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const {data,error}=await db.rpc(name,args).abortSignal(controller.signal);if(error)throw error;return data}finally{clearTimeout(timer)}};
+let settingsReady=false;
 let user=null,flight=null,rerun=false,epoch=0,busy=false,active=false,problem='',count=0,hasCount=false,reg;
 async function worker(){
  if(reg?.active)return reg;
@@ -94,7 +95,7 @@ function renderIndicator(){
  }
 }
 function render(){
- renderIndicator();const host=document.getElementById('vgPushSettings');if(!host)return;
+ renderIndicator();const host=document.getElementById('vgPushSettings');if(!host)return;if(!settingsReady){host.dataset.vg45Pending='1';return}delete host.dataset.vg45Pending;
  const enabled=isActive(),requested=Boolean(user&&localStorage.getItem(ownerKey)===user);
  if(!host.firstElementChild){
   host.dataset.noStaticI18n='1';
@@ -122,17 +123,17 @@ async function setCount(n,uid){
  try{await state({uid,sid:localStorage.getItem(regKey),count,badgeAt:Date.now()});await appBadge(count)}catch{}
 }
 async function checkSession(session){
- const old=user;user=session?.user?.id||null;
+ const old=user;user=session?.user?.id||null;if(old!==user)settingsReady=false;
  if(!slotCurrent())return;
  if(old&&old!==user){epoch++;count=0;hasCount=false}
  if(localStorage.getItem(ownerKey)&&localStorage.getItem(ownerKey)!==user){
   // Başqa hesabın push məlumatları bu cihazda qalmasın.
-  await deactivate({remote:false});return;
+  await deactivate({remote:false});settingsReady=true;render();return;
  }
  if(user&&support()&&localStorage.getItem(ownerKey)===user){
   if(Notification.permission==='granted')await sync();else await deactivate();
  }
- render();
+ settingsReady=true;render();
 }
 async function handleClick(){
  const url=new URL(location.href),note=url.searchParams.get('vgPush');

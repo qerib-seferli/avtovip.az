@@ -2792,7 +2792,7 @@ body[data-page="public-user"] .profile-country-wave{display:inline-flex!importan
 body[data-page="public-user"] .public-trust{margin-top:8px;display:flex;align-items:center;gap:8px}.public-trust-stars{display:flex;gap:3px}.public-trust-stars i{font-size:11px;color:#46505e}.public-trust-stars i.earned{color:#ffc735}.public-trust-score{font-size:10px;color:var(--muted)}
 body[data-page="public-user"] .public-profile-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%!important}.public-contact-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.public-contact-actions .btn{width:100%!important}.public-contact-actions .public-wa{color:#2bd36f!important;border-color:rgba(43,211,111,.45)!important}
 body[data-page="public-user"] .public-content-tabs{display:flex;gap:6px;margin-bottom:10px}.public-content-tabs button{flex:1;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--muted);font-weight:800;cursor:pointer}.public-content-tabs button.active{border-color:var(--accent);color:var(--text)}
-body[data-page="public-user"] .public-social-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.public-social-card{display:block;position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:var(--surface-2);color:#fff}.public-social-card img,.public-social-card video{width:100%;height:100%;object-fit:cover}.public-social-card span{position:absolute;right:6px;top:6px;width:23px;height:23px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}.public-safe-buy{margin-top:10px}
+body[data-page="public-user"] .public-social-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.public-social-card{display:block;position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:var(--surface-2);color:#fff}.public-social-card img,.public-social-card video{width:100%;height:100%;object-fit:cover}.public-social-card> :is(.public-social-kind,.public-social-view){position:absolute;right:6px;top:6px;width:23px;height:23px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}.public-safe-buy{margin-top:10px}
 @media(max-width:900px){body[data-page="public-user"] .public-avatar-btn{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important}body[data-page="public-user"] .profile-country-wave{font-size:19px!important}body[data-page="public-user"] .public-profile-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}.public-contact-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.public-social-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 
 
@@ -3413,7 +3413,7 @@ body[data-page="create-listing"] .av-stepbar-live{position:relative!important;to
     grid-template-columns:repeat(4,minmax(0,1fr))!important;
   }
 }
-body[data-page="public-user"] .public-social-card>span{
+body[data-page="public-user"] .public-social-card>:is(.public-social-kind,.public-social-view){
   width:auto!important;
   height:auto!important;
   min-width:0!important;
@@ -4185,3 +4185,34 @@ html[data-theme=light] .vg43-chat-muted{color:#8b6005}
 .pf-thumb:has(.vg44-cover),.public-social-card:has(.vg44-cover),.av-reel-tile:has(.vg44-cover){position:relative}
 .vg44-cover video.av-ios-thumb-active{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;pointer-events:none;opacity:.01!important}
 .av-reel-tile .av-reel-view-count{z-index:3}
+
+
+/* VG45 — edge-to-edge profile cover, promotion modal and gapless Explore slides. */
+body[data-page="public-user"] .public-social-card>.vg44-cover,
+body[data-page="profile"] .pf-thumb>.vg44-cover {
+ position:absolute!important; inset:0!important; width:100%!important; height:100%!important;
+ padding:0!important; margin:0!important; border:0!important; border-radius:0!important; display:block!important;
+ overflow:hidden!important; background:var(--surface-2)!important;
+}
+body:is([data-page="public-user"],[data-page="profile"]) :is(.public-social-card,.pf-thumb) .vg44-cover-image {
+ position:absolute!important; inset:0!important; width:100%!important; height:100%!important; max-width:none!important; max-height:none!important;
+ object-fit:cover!important; object-position:center!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important;
+ opacity:1!important; filter:none!important; transform:none!important;
+}
+body:is([data-page="public-user"],[data-page="profile"]) .vg44-cover-image[hidden]{display:none!important}
+body[data-page="explore"] .explore-media{position:relative!important;overflow:hidden!important;isolation:isolate}
+body[data-page="explore"] .explore-media>img.vg45-explore-incoming{
+ position:absolute!important;inset:0!important;z-index:1!important;opacity:0!important;
+ transform:perspective(900px) translateX(5%) rotateY(-5deg) scale(1.09)!important;
+ transition:opacity .36s ease,transform .4s cubic-bezier(.2,.7,.2,1)!important;
+}
+body[data-page="explore"] .explore-media>img.vg45-explore-incoming.vg45-explore-enter{opacity:1!important;transform:perspective(900px) translateX(0) rotateY(0) scale(1)!important}
+@media(prefers-reduced-motion:reduce){body[data-page="explore"] .explore-media>img.vg45-explore-incoming{transition:none!important;transform:none!important;opacity:1!important}}
+html[data-theme="light"] .vg-plan-dialog.vg-promote-dialog{background:#fff!important;color:#17202c!important;border-color:#cbd2da!important;color-scheme:light}
+html[data-theme="light"] .vg-promote-dialog h3{color:#17202c!important}
+html[data-theme="light"] .vg-promote-dialog .vg-plan-card.vg-listing_vip{background:#fffaf0!important;color:#805604!important;border-color:#bf9227!important}
+html[data-theme="light"] .vg-promote-dialog .vg-plan-card.vg-listing_premium{background:#fffdf6!important;color:#705616!important;border-color:#ad9252!important}
+body[data-page="settings"] :is(#vgSoundModes,#vgSoundSettings,#vgPushSettings)[data-vg45-pending]{visibility:hidden!important;pointer-events:none!important}
+
+/* Settings only: don't paint the previous/default layout before language and controls initialize. */
+body[data-page="settings"] main[data-vg45-settings-pending]{visibility:hidden!important}

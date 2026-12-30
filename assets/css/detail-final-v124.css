@@ -44,3 +44,12 @@ body[data-page="detail"] .gallery-lightbox>img{width:100%!important;height:100%!
 @media(max-width:900px){body[data-page="detail"] .gallery-main{max-height:64dvh!important;min-height:0!important}}
 .vg-vin-dialog{border:1px solid var(--line,#41454d);border-radius:16px;color:var(--text,#f4f4f5);background:var(--surface,#171b22);width:min(92vw,440px);max-height:85dvh;overflow:auto;padding:20px;box-shadow:0 16px 60px #0006}
 .vg-vin-dialog::backdrop{background:#0009}.vg-vin-dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.vg-vin-dialog h3{margin:0;font-size:18px}.vg-vin-dialog [data-close]{font-size:26px;border:0;background:transparent;color:inherit;cursor:pointer}.vg-vin-dialog code{display:block;padding:12px;border-radius:8px;background:var(--surface-2,#292d35);overflow-wrap:anywhere;font-weight:700}.vg-vin-dialog p{margin:12px 0;line-height:1.5}.vg-vin-dialog .vg-vin-note{font-size:13px;opacity:.8}.vg-vin-dialog a{display:block;margin:12px 0;text-decoration:underline}.vg-vin-dialog dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}.vg-vin-dialog dd{margin:0;overflow-wrap:anywhere}
+
+/* VG45: the sharp, uncropped photo remains in front of its blurred copy. */
+body[data-page="detail"] .gallery-main{overflow:hidden!important;isolation:isolate!important}
+body[data-page="detail"] .gallery-main>#galleryBackdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;filter:blur(23px) brightness(.78)!important;transform:scale(1.13)!important;pointer-events:none!important;z-index:0!important}
+body[data-page="detail"] .gallery-main>#mainPhoto{position:relative!important;z-index:1!important}
+body[data-page="detail"] .gallery-main>:is(.gallery-vin,.gallery-fav,.gallery-nav,.gallery-photo-actions,.gallery-zoom-tools){z-index:3!important}
+body[data-page="detail"] .seller-name-text{color:inherit!important;text-decoration:none}
+body[data-page="detail"] a.seller-avatar-shell:hover,body[data-page="detail"] a.seller-name-text:hover{cursor:pointer}
+body[data-page="detail"] a.seller-name-text:hover{text-decoration:underline}

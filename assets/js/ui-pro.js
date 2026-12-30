@@ -133,7 +133,7 @@
    recent.set(key,{id,source,at:now,promise});return promise;
  }
  function renderSoundSettings(){
-   const host=$('#vgSoundSettings');if(!host)return;
+   const host=$('#vgSoundSettings');if(!host)return;const modeHost=$('#vgSoundModes');if(!profileReady){host.dataset.vg45Pending='1';if(modeHost)modeHost.dataset.vg45Pending='1';return}delete host.dataset.vg45Pending;if(modeHost)delete modeHost.dataset.vg45Pending;
    host.dataset.noStaticI18n='1';host.className='vg-sound-settings vg-sound-'+soundTier;document.body.dataset.vgTier=soundTier;
    const modes=$('#vgSoundModes');
    if(modes){
@@ -162,7 +162,7 @@
      if(u){const exp=u.membership_expires_at?Date.parse(u.membership_expires_at):Infinity;
        soundTier=own(toneLimits,u.membership_tier)&&exp>Date.now()?u.membership_tier:'free';tierExpiry=soundTier==='free'?Infinity:exp;profileReady=true}
    }catch{}
-   if(revision===profileRevision){renderSoundSettings();if(soundContext)void audioBuffer(toneFile(effectiveTone())).catch(()=>{})}
+   if(revision===profileRevision){if(!profileReady&&$('#vgSoundSettings')){const host=$('#vgSoundSettings');delete host.dataset.vg45Pending;host.textContent=window.VG?.t?.('Alınmadı. Yenidən cəhd et')||'Alınmadı. Yenidən cəhd et'}else renderSoundSettings();if(soundContext)void audioBuffer(toneFile(effectiveTone())).catch(()=>{})}
  }
  readSoundPrefs();renderSoundSettings();
  window.VG?.ready?.then(renderSoundSettings);
